@@ -17,8 +17,8 @@ static char msgbuf[180];
 static EXPORTENTRY *pool=NULL;
 #pragma align 4
 
-void (*COM_export)(char *name,void *dir,int nparms);
-void HYB_export(char *name,void *dir,int nparms);
+void (*COM_export)(char *name,void *addr,int nparms);
+void HYB_export(char *name,void *addr,int nparms);
 
 static EXPORTENTRY *findexportentry(char *name)
 {
@@ -243,7 +243,7 @@ void (*entryp)( void (*COM_export)() );
 return pefile;
 }
 
-void HYB_export(char *name,void *dir,int nparms){
-  DIV_export(name,dir);
+void HYB_export(char *name,void *addr,int nparms){
+  DIV_export(name,addr);
   nparms=nparms;
 }

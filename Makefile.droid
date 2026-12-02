@@ -25,7 +25,7 @@ RUN1SOURCES=$(wildcard src/div1run/*.c) ${SHAREDSRC} ${OSDEP} ${FMEMOPEN}
 # $(wildcard src/osdep/*.c)
 
 #*/
-VISOR_SOURCES=$(wildcard src/visor/*.c)
+VIEWER_SOURCES=$(wildcard src/viewer/*.c)
 #*/
 VPE_SOURCES=$(wildcard src/runtime/vpe/*.c)
 #*/
@@ -34,7 +34,7 @@ OBJS=$(SOURCES:%.c=divide/%.c.o)
 RUNOBJS=$(RUNSOURCES:%.c=div2/%.c.o)
 RUN1OBJS=$(RUN1SOURCES:%.c=div1/%.c.o)
 
-VISOROBJS=$(VISOR_SOURCES:.c=.o)
+VIEWEROBJS=$(VIEWER_SOURCES:.c=.o)
 VPEOBJS=$(VPE_SOURCES:.c=.o)
 
 
@@ -73,8 +73,8 @@ div2:
 	mkdir -p div2/src/osx
 
 ${EXECUTABLE}: CFLAGS = ${SCFLAGS} -DDIV2
-$(EXECUTABLE): $(OBJS) $(VISOROBJS) 
-	 $(CC) $(OBJS) $(VISOROBJS) $(DROIDLIBFLAGS) -o $@
+$(EXECUTABLE): $(OBJS) $(VIEWEROBJS) 
+	 $(CC) $(OBJS) $(VIEWEROBJS) $(DROIDLIBFLAGS) -o $@
 
 divide/%.c.o: %.c
 	$(CC) $(CFLAGS) -Isrc -c $< -o divide/$<.o
@@ -97,4 +97,4 @@ $(RUNTIME1): $(RUN1OBJS)
 
 
 clean:
-	 rm -f   $(EXECUTABLE) $(OBJS) $(RUNOBJS) $(RUN1OBJS) $(VISOROBJS) $(RUNTIME) $(VPEOBJS) $(RUNTIME1)
+	 rm -f   $(EXECUTABLE) $(OBJS) $(RUNOBJS) $(RUN1OBJS) $(VIEWEROBJS) $(RUNTIME) $(VPEOBJS) $(RUNTIME1)

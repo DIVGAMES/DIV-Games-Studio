@@ -30,12 +30,12 @@
 
 018     "Compile the configuration file ..."
 019     "video mode"
-020     "complete number"
-021     "SLOW, MEDIUM o FAST"
-022     "YES o NO"
-023     "one \"literal\""
+020     "an integer"
+021     "SLOW, MEDIUM or FAST"
+022     "YES or NO"
+023     "a \"literal\""
 024     "RED, GREEN, BLUE"
-025     "one variable"
+025     "a variable"
 026     "\nsetup.cfg %u lines, %u errors\n"
 027     "\n  Error, expecting %s (line %u)"
 
@@ -43,7 +43,7 @@
         MISCELLANEOUS
 ÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ
 
-# Temporal
+# Temporary
 
 015     "Menu"
 028     "Palettes"
@@ -89,12 +89,12 @@
 052     "Overwrite the map?"
 053     "The palette is different"
 054     "Activate the new palette?"
-055     "Adapt the map to the actual palette?"
+055     "Adapt the map to the current palette?"
 056     "Adapt the palette?"
 057     "Create a map copy?"
 059     "Close the trash-can?"
 
-060     "Eliminate this element?"
+060     "Delete this element?"
 061     "This is not a palette file"
 062     "Create a hardness map?"
 063     "Restore the map"
@@ -124,7 +124,7 @@
 082     "Overwrite the FPG file?"
 083     "Font Generator"
 084     "New font:"
-085     "Aspect:"
+085     "Typeface:"
 086     "Outline"
 087     "Shadow"
 088     "Yes"
@@ -139,7 +139,7 @@
 094     "Applying the effect..."
 095     "Percentages"
 096     "Grey Scale"
-097     "Introduce text"
+097     "Enter text"
 098     "View Font"
 099     "The file does not exist."
 
@@ -147,12 +147,12 @@
         BUTTONS
 ÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ
 
-100     "\# Accept "
+100     "\# OK "
 101     "\# Cancel "
 102     "\# Yes "
 103     "\# No "
 104     "\# Revert "
-105     "Gamma"
+105     "Gradient"
 106     "Copy"
 107     "Change"
 108     "Info"
@@ -191,7 +191,7 @@
 # New MAP
 
 132 "New map..."
-133 "Wide"
+133 "Width"
 134 "Height"
 135 "Size:"
 136 "Map "
@@ -220,11 +220,11 @@
 
 160 "Find text..."
 161 "Text:"
-162 "Substitute for:"
-163 "Complete word"
+162 "Replace with:"
+163 "Whole word"
 164 "Capital/small letters"
-165 "Substitute text..."
-# Mas textos
+165 "Replace text..."
+# More texts
 166 "Num "
 167 "Cap "
 168 "Small "
@@ -246,11 +246,11 @@
 183 "Edit gradient"
 
 186 "New program..."
-187 "Substitute the program?"
+187 "Replace the program?"
 188 "Close the program?"
 189 "No (more) occurrences were found."
-190 "Substitute the text?"
-191 "Substitution is ended"
+190 "Replace the text?"
+191 "Replacement finished"
 192 " change(s)was(ere) made"
 
 193 "Error in the Heap."
@@ -295,8 +295,8 @@
 225 "Help message."
 226 "Copyright."
 227 "Destination disk."
-228 "Directory by default."
-229 "Installation with success."
+228 "Default directory."
+229 "Successful installation."
 230 "File is not found (%s)."
 231 "Error while creating the installation."
 232 "Please insert a new disk."
@@ -320,17 +320,17 @@
 246 "123ABCabc!?¥¤"
 
 250 "Push a button to exit"
-251 "Introduce destination drive-disk :  "
-252 "Insert disk n§ %d."
+251 "Enter destination drive :  "
+252 "Insert disk %d."
 253 "Full installation."
-254 "Introduce directory : %s"
+254 "Enter directory : %s"
 255 "Free space on drive : %d Kbytes."
-256 "Disposed drive-disks : "
+256 "Available drives : "
 257 "Error in installation."
 258 "File is spoilt."
 259 "File is not found."
 260 "There is insufficient free space on the hard drive."
-261 "Incorrect drive-disk or directory."
+261 "Incorrect drive or directory."
 
 263 "Please select template file (IFS)."
 264 "Choose new file name"
@@ -395,7 +395,7 @@
 348 "The palette has changed"
 349 "Edit sound"
 
-# Miscelanea (ultimos textos metidos en lenguaje.div)
+# Miscellaneous (latest texts added to lenguaje.div)
 
 350 "Trash-can"
 
@@ -405,12 +405,12 @@
 353 "GAMES/"
 354 "Installation is complete, press any key to finish."
 
-# 355 Este texto esta definido tras el numero 351
+# 355 This text is defined after number 351
 
 356 "hard drive destination is invalid."
 357 "Error creating the installation. Insufficient memory."
 358 "Error creating the installation."
-359 "Installation disk(s) is prepared(s)."
+359 "Installation disk(s) prepared."
 360 "Executable created in "
 361 " "
 362 "Full disk or there is no disk."
@@ -433,7 +433,7 @@
 379 "Process list:"
 380 "Go to ..."
 381 "Error: "
-383 "Press Accept if you see the screen correctly."
+383 "Press OK if you see the screen correctly."
 384 "Video-mode test..."
 385 "Proceed with change of video-mode..."
 386 "If the screen is not seen correctly, wait a few seconds."
@@ -464,7 +464,7 @@
 400 "Search map"
 401 "Size of cells"
 402 "Hardness colour"
-403 "Eliminate minimum"
+403 "Remove minimums"
 404 "Creating map..."
 
 405 "Comments"
@@ -486,7 +486,7 @@
 
 419 "Images"
 
-420 "Gamma editor"
+420 "Gradient editor"
 
 421 "Volume"
 
@@ -559,7 +559,7 @@
 478 "Tizo, Sobakus, Juangake, Christian, Tomas Cuadra,"
 479 "Javier Carrion, David Picon, Pedro P. Aull¢, JB,"
 480 "Zeen, Jens Grobecker, J.C. Ar‚valo, Carlos Doral,"
-481 "Rafa S. Gago, Antonio Ruiz y Gonzalo Martin"
+481 "Rafa S. Gago, Antonio Ruiz and Gonzalo Martin"
 482 "DIV Games Studio (c) 1998-2001 Hammer Technologies."
 483 "DX Games studio (c) 2015 MikeDX"
 
@@ -623,22 +623,22 @@
 
 528 "The specified drive or path is invalid."
 529 "The installation was interruped by user."
-530 "The error was produced while reading the archives."
+530 "The error was produced while reading the files."
 531 "The error was produced while writting the files."
 532 "There is insufficient space on the selected drive."
 533 "Insufficient memory to create the installation."
-534 "The internal FPG is invalid (shortage of graphics or control points)."
+534 "The internal FPG is invalid (missing graphics or control points)."
 535 "A VESA was not found (screen controller)."
-536 "Was not found any hard-disk where to install."
+536 "No hard disk was found to install on."
 
 537 "Error messages from installer"
 
 538 "\# Default messags "
 
 539 "Second font"
-540 "Invalid file, shortage of graphic %d."
+540 "Invalid file, missing graphic %d."
 541 "Invalid file, the graphic %d must be 640x480."
-542 "Invalid file, shortage of control point %d of graphic %d."
+542 "Invalid file, missing control point %d of graphic %d."
 
 543 "Adapting installation..."
 
@@ -668,25 +668,25 @@
 560 "Record sound"
 561 "MIC"
 562 "CD"
-563 "Press ACCEPT to begin recording."
+563 "Press OK to begin recording."
 564 "Press ESC to finish recording."
 565 "Font:"
 566 "File:"
 567 "Test"
 
-568 "It has read a new palette ..."
-569 "Convert to the actual palette"
-570 "Merge with the actual palette"
+568 "A new palette was read ..."
+569 "Convert to the current palette"
+570 "Merge with the current palette"
 571 "Load the new palette"
 
 572 "Paintbrush\hl ... (system/brush.fpg)"
-573 "Textures on the desk ..."
+573 "Desktop textures ..."
 
 574 "Too many sounds copied onto desktop"
 
 575 "SB Pro or better required to record sounds"
 
-576 "Actual"
+576 "Current"
 577 "New"
 
 ÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ
@@ -695,7 +695,7 @@
 
 # The menus can have up to 25 options, the first start in the text
 # 750 and the others consecutively every 25 s, the texts that are defined for
-# Each menu are: nombre_icono.mnu, title bar, option 1, option 2, ...
+# Each menu are: icon_name.mnu, title bar, option 1, option 2, ...
 
 750     # Main MENU
 
@@ -824,7 +824,7 @@
         "Repeat [CTRL+G]"
         "Replace... [CTRL+R]"
 
-1000    # Menu de mapas 3D
+1000    # 3D maps menu
 
         "maps 3D"
         "3D MAP Menu"

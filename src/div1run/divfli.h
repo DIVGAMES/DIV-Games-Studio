@@ -16,7 +16,7 @@
 int StartFLI(char *name, char *Buffer, int width, int height, int cx, int cy);
 
 /*************************************************************************/
-/* Visualizes the next frame.                                            */
+/* Displays the next frame.                                              */
 /*************************************************************************/
 /* Output:  1 if the fli continues                                       */
 /*          0 if it's going to repeat.                                   */

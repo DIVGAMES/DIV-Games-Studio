@@ -13,7 +13,7 @@ extern "C" {
 static EXPORTENTRY *pool=NULL;
 
 // allow different extensions for different platforms
-void (*COM_export)(char *name,void *dir,int nparms);
+void (*COM_export)(char *name,void *addr,int nparms);
 
 char *dll_ext =
 #ifdef EMSCRIPTEN
@@ -33,12 +33,12 @@ char *dll_error="No error";
 
 PE      *pe[128];
 int     nDLL=0;
-void    *ExternDirs[1024];
+void    *ExternAddrs[1024];
 
 
-void HYB_export(char *name,void *dir,int nparms){
+void HYB_export(char *name,void *addr,int nparms){
 #ifdef DIVDLL
-	DIV_export(name,dir);
+	DIV_export(name,addr);
 	nparms=nparms;
 #endif
 }
