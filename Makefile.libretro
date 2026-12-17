@@ -65,7 +65,9 @@ override CFLAGS := -I$(CORE_DIR)/src/libretro/sdl $(CFLAGS) $(INCFLAGS)
 LIBS += -lm -lz
 
 OBJDIR := obj
-OBJECTS := $(addprefix $(OBJDIR)/,$(SOURCES_C:.c=.o))
+DIV1_OBJECTS := $(addprefix $(OBJDIR)/div1/,$(DIV1_SOURCES_C:.c=.o))
+OBJECTS := $(addprefix $(OBJDIR)/,$(SOURCES_C:.c=.o)) $(DIV1_OBJECTS)
+DIV1_HEADERS := $(wildcard $(CORE_DIR)/src/div1run/*.h) $(CORE_DIR)/src/libretro/div1_namespace.h
 
 all: $(TARGET)
 
@@ -75,6 +77,10 @@ $(TARGET): $(OBJECTS)
 $(OBJDIR)/%.o: %.c
 	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) -c -o $@ $<
+
+$(DIV1_OBJECTS): $(OBJDIR)/div1/%.o: %.c $(DIV1_HEADERS) $(CORE_DIR)/src/libretro/div_lr.h
+	@mkdir -p $(dir $@)
+	$(CC) $(filter-out -DDIV2 -DMODE8 -I$(CORE_DIR)/src/runtime,$(CFLAGS)) -DDIV1 -I$(CORE_DIR)/src/div1run -include $(CORE_DIR)/src/libretro/div1_namespace.h -c -o $@ $<
 
 clean:
 	rm -rf $(OBJDIR) $(TARGET_NAME)_libretro.so $(TARGET_NAME)_libretro.dylib $(TARGET_NAME)_libretro.dll

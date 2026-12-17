@@ -24,6 +24,7 @@ static int geom_h;
 static int run_count;
 static char content_dir[1024];
 static char content_exe[1024];
+static char previous_dir[4096];
 
 static unsigned pad_prev[2];
 static bool pad_bitmasks;
@@ -60,10 +61,65 @@ static int ft_fps;
 static int saw_frame_time;
 static int av_fps;
 
-extern double freloj;
+extern double freloj, ireloj;
 extern int dfps;
 extern int max_saltos;
 extern int get_reloj(void);
+extern double div1_freloj, div1_ireloj;
+extern int div1_dfps, div1_max_saltos;
+extern int div1_get_reloj(void);
+
+struct div_runtime {
+	int (*boot)(const char *path);
+	int (*frame)(void);
+	void (*unload)(void);
+	int (*clock)(void);
+	const double *next_frame;
+	const double *frame_period;
+	const int *fps;
+	const int *frameskip;
+	int ms_per_tick;
+	const char *name;
+};
+
+static int div2_frame(void) {
+	div_lr_frame();
+	return 1;
+}
+
+static const struct div_runtime div1 = {
+	div1_lr_boot, div1_lr_frame, div1_lr_unload, div1_get_reloj,
+	&div1_freloj, &div1_ireloj, &div1_dfps, &div1_max_saltos, 10, "DIV1",
+};
+
+static const struct div_runtime div2 = {
+	div_lr_boot, div2_frame, NULL, get_reloj,
+	&freloj, &ireloj, &dfps, &max_saltos, 1, "DIV2",
+};
+
+static const struct div_runtime *runtime = &div2;
+
+static int content_fps(void) {
+	int fps = *runtime->fps;
+	return fps >= 4 && fps <= 999 ? fps : 24;
+}
+
+static const struct div_runtime *detect_runtime(const char *path) {
+	unsigned char header[3];
+	FILE *file = fopen(path, "rb");
+	if (!file)
+		return NULL;
+	size_t bytes = fread(header, 1, sizeof(header), file);
+	fclose(file);
+	if (bytes != sizeof(header) || header[0] != 'M' || header[1] != 'Z')
+		return NULL;
+	switch (header[2]) {
+		case 's': return &div1;
+		case 'j':
+		case 144: return &div2;
+		default: return NULL;
+	}
+}
 
 static void fallback_log(enum retro_log_level level, const char *fmt, ...) {
 	va_list ap;
@@ -114,7 +170,7 @@ void retro_get_system_av_info(struct retro_system_av_info *info) {
 	info->geometry.max_width = DIV_LR_MAX_W;
 	info->geometry.max_height = DIV_LR_MAX_H;
 	info->geometry.aspect_ratio = 0.0f;
-	info->timing.fps = (dfps >= 4 && dfps <= 999) ? (double)dfps : 24.0;
+	info->timing.fps = content_fps();
 	info->timing.sample_rate = 44100.0;
 }
 
@@ -445,19 +501,26 @@ static void publish_fps(int fps) {
 	info.timing.fps = (double)fps;
 	av_fps = fps;
 	if (environ_cb(RETRO_ENVIRONMENT_SET_SYSTEM_AV_INFO, &info))
-		fprintf(stderr, "div_lr: set_fps %d frameskip %d\n", fps, max_saltos);
+		fprintf(stderr, "div_lr: set_fps %d frameskip %d\n", fps, *runtime->frameskip);
+}
+
+static void run_frame(void) {
+	game_frames++;
+	if (!runtime->frame()) {
+		booted = 0;
+		environ_cb(RETRO_ENVIRONMENT_SHUTDOWN, NULL);
+	}
 }
 
 static void run_due_frames(void) {
-	int budget = max_saltos + 1;
+	int budget = *runtime->frameskip + 1;
 	int ran = 0;
 	if (budget < 1)
 		budget = 1;
 	if (budget > 11)
 		budget = 11;
-	while (ran < budget && get_reloj() >= (int)freloj) {
-		div_lr_frame();
-		game_frames++;
+	while (booted && ran < budget && runtime->clock() >= (int)*runtime->next_frame) {
+		run_frame();
 		ran++;
 	}
 }
@@ -466,7 +529,6 @@ bool retro_load_game(const struct retro_game_info *game) {
 	struct retro_keyboard_callback keys;
 	enum retro_pixel_format fmt = RETRO_PIXEL_FORMAT_XRGB8888;
 	char dir[1024];
-	char previous_dir[4096];
 	const char *slash;
 
 	if (!game || !game->path)
@@ -475,6 +537,11 @@ bool retro_load_game(const struct retro_game_info *game) {
 		lr_log("div_lr: frontend rejected XRGB8888");
 	if (!prepare_content(game->path))
 		return false;
+	const struct div_runtime *detected = detect_runtime(content_exe);
+	if (!detected) {
+		fprintf(stderr, "div_lr: unsupported executable %s\n", content_exe);
+		return false;
+	}
 
 	strncpy(dir, content_exe, sizeof(dir) - 1);
 	dir[sizeof(dir) - 1] = 0;
@@ -485,12 +552,19 @@ bool retro_load_game(const struct retro_game_info *game) {
 		fprintf(stderr, "div_lr: chdir %s failed\n", dir);
 		return false;
 	}
-	fprintf(stderr, "div_lr: boot %s in %s\n", content_exe, dir);
-	if (div_lr_boot(content_exe) != 0) {
+	fprintf(stderr, "div_lr: boot %s (%s) in %s\n", content_exe, detected->name, dir);
+	div_lr_reset_clock();
+	if (detected->boot(content_exe) != 0) {
+		if (detected->unload)
+			detected->unload();
 		chdir(previous_dir);
 		return false;
 	}
+	runtime = detected;
 	booted = 1;
+	audio_usec = 0;
+	run_count = 0;
+	pad_prev[0] = pad_prev[1] = 0;
 	geom_w = div_lr_width ? div_lr_width : 320;
 	geom_h = div_lr_height ? div_lr_height : 200;
 
@@ -507,8 +581,15 @@ bool retro_load_game_special(unsigned type, const struct retro_game_info *info, 
 
 void retro_unload_game(void) {
 	fprintf(stderr, "div_lr: ran %d host frames, %d game frames, clock %dms, fps %d skip %d, last %dx%d\n",
-		run_count, game_frames, booted ? get_reloj() : 0,
-		dfps, max_saltos, div_lr_width, div_lr_height);
+		run_count, game_frames, runtime->clock() * runtime->ms_per_tick,
+		*runtime->fps, *runtime->frameskip, div_lr_width, div_lr_height);
+	if (runtime->unload)
+		runtime->unload();
+	runtime = &div2;
+	if (previous_dir[0]) {
+		chdir(previous_dir);
+		previous_dir[0] = 0;
+	}
 	booted = 0;
 	ft_registered = 0;
 	ft_fps = 0;
@@ -523,15 +604,15 @@ void retro_run(void) {
 		input_poll_cb();
 	if (booted) {
 		poll_pad();
-		fps = (dfps >= 4 && dfps <= 999) ? dfps : 24;
+		fps = content_fps();
 		install_frame_time(fps);
 		publish_fps(fps);
 		if (!saw_frame_time) {
 			if (!ft_registered) {
 				audio_usec += (int64_t)(1000000 / fps);
-				div_lr_advance_time();
-				div_lr_frame();
-				game_frames++;
+				double frame_ms = *runtime->frame_period * runtime->ms_per_tick;
+				div_lr_advance_time(frame_ms > 1.0 ? frame_ms : 1000.0 / fps);
+				run_frame();
 			} else {
 				float hz = 60.0f;
 				int64_t usec;

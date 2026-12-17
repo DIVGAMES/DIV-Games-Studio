@@ -20,3 +20,8 @@ SOURCES_C := \
 	$(CORE_DIR)/src/shared/lib/sdlgfx/SDL_rotozoom.c \
 	$(CORE_DIR)/src/libretro/sdl/sdl_shim.c \
 	$(CORE_DIR)/src/libretro/libretro.c
+
+# These files use DIV1's inter.h and must be compiled with its symbol namespace.
+DIV1_SOURCES_C := \
+	$(wildcard $(CORE_DIR)/src/div1run/*.c) \
+	$(addprefix $(CORE_DIR)/src/shared/run/,c.c divfli.c divkeybo.c divsound.c ia.c mouse.c v.c)
