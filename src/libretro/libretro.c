@@ -4,7 +4,6 @@
 #include <stdarg.h>
 #include <unistd.h>
 #include <sys/stat.h>
-#include <dirent.h>
 #include <SDL.h>
 #include "libretro.h"
 #include "unzip.h"
@@ -255,11 +254,11 @@ static int unpack_dx(const char *exe_path, char *out_exe, size_t out_exe_sz) {
 	return 1;
 }
 
-static int extract_zip(const char *zip_path) {
+static int extract_zip(const char *zip_path, char *exe, size_t exe_size) {
 	unzFile z;
 	char dest[1200];
 
-	mkdir(content_dir, 0755);
+	exe[0] = 0;
 	z = unzOpen(zip_path);
 	if (!z) {
 		fprintf(stderr, "div_lr: cannot open zip %s\n", zip_path);
@@ -272,8 +271,10 @@ static int extract_zip(const char *zip_path) {
 	do {
 		unz_file_info info;
 		char name[512];
+		char chunk[8192];
 		const char *base;
 		FILE *out;
+		int n, close_file, close_entry;
 		if (unzGetCurrentFileInfo(z, &info, name, sizeof(name), NULL, 0, NULL, 0) != UNZ_OK)
 			continue;
 		base = base_name(name);
@@ -283,54 +284,46 @@ static int extract_zip(const char *zip_path) {
 		if (unzOpenCurrentFile(z) != UNZ_OK)
 			continue;
 		out = fopen(dest, "wb");
-		if (out) {
-			char chunk[8192];
-			int n;
-			while ((n = unzReadCurrentFile(z, chunk, sizeof(chunk))) > 0)
-				fwrite(chunk, 1, n, out);
-			fclose(out);
+		if (!out) {
+			unzCloseCurrentFile(z);
+			continue;
 		}
-		unzCloseCurrentFile(z);
+
+		while ((n = unzReadCurrentFile(z, chunk, sizeof(chunk))) > 0) {
+			if (fwrite(chunk, 1, n, out) != (size_t)n)
+				break;
+		}
+		close_file = fclose(out);
+		close_entry = unzCloseCurrentFile(z);
+		if (n == 0 && close_file == 0 && close_entry == UNZ_OK &&
+		    !exe[0] && ends_with(base, ".exe") && strcasecmp(base, "setup.exe") != 0)
+			snprintf(exe, exe_size, "%s", dest);
 	} while (unzGoToNextFile(z) == UNZ_OK);
 	unzClose(z);
-	return 1;
-}
-
-static int find_exe(char *out, size_t out_sz) {
-	DIR *d;
-	struct dirent *de;
-	d = opendir(content_dir);
-	if (!d)
-		return 0;
-	while ((de = readdir(d))) {
-		if (de->d_name[0] == '.')
-			continue;
-		if (ends_with(de->d_name, ".exe") && strcasecmp(de->d_name, "setup.exe") != 0) {
-			snprintf(out, out_sz, "%s/%s", content_dir, de->d_name);
-			closedir(d);
-			return 1;
-		}
-	}
-	closedir(d);
-	return 0;
+	if (!exe[0])
+		lr_log("div_lr: zip has no extracted game exe");
+	return exe[0] != 0;
 }
 
 static int prepare_content(const char *path) {
-	char exe[1100];
+	char exe[1200];
 	const char *slash;
-	snprintf(content_dir, sizeof(content_dir), "/tmp/div-lr");
-	mkdir(content_dir, 0755);
 
 	if (ends_with(path, ".zip")) {
+		const char *tmpdir = getenv("TMPDIR");
 		char cmd_note[256];
+		int dir_len;
+		if (!tmpdir || !tmpdir[0])
+			tmpdir = "/tmp";
+		dir_len = snprintf(content_dir, sizeof(content_dir), "%s/div-lr", tmpdir);
+		if (dir_len < 0 || (size_t)dir_len >= sizeof(content_dir))
+			return 0;
+		mkdir(content_dir, 0755);
+
 		snprintf(cmd_note, sizeof(cmd_note), "div_lr: extracting %s", path);
 		lr_log(cmd_note);
-		if (!extract_zip(path))
+		if (!extract_zip(path, exe, sizeof(exe)))
 			return 0;
-		if (!find_exe(exe, sizeof(exe))) {
-			lr_log("div_lr: zip has no exe");
-			return 0;
-		}
 	} else {
 		strncpy(exe, path, sizeof(exe) - 1);
 		exe[sizeof(exe) - 1] = 0;
@@ -473,6 +466,7 @@ bool retro_load_game(const struct retro_game_info *game) {
 	struct retro_keyboard_callback keys;
 	enum retro_pixel_format fmt = RETRO_PIXEL_FORMAT_XRGB8888;
 	char dir[1024];
+	char previous_dir[4096];
 	const char *slash;
 
 	if (!game || !game->path)
@@ -487,13 +481,15 @@ bool retro_load_game(const struct retro_game_info *game) {
 	slash = strrchr(dir, '/');
 	if (slash)
 		dir[slash - dir] = 0;
-	if (chdir(dir) != 0) {
+	if (!getcwd(previous_dir, sizeof(previous_dir)) || chdir(dir) != 0) {
 		fprintf(stderr, "div_lr: chdir %s failed\n", dir);
 		return false;
 	}
 	fprintf(stderr, "div_lr: boot %s in %s\n", content_exe, dir);
-	if (div_lr_boot(content_exe) != 0)
+	if (div_lr_boot(content_exe) != 0) {
+		chdir(previous_dir);
 		return false;
+	}
 	booted = 1;
 	geom_w = div_lr_width ? div_lr_width : 320;
 	geom_h = div_lr_height ? div_lr_height : 200;
