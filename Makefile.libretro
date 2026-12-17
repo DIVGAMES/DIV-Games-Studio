@@ -3,6 +3,7 @@
 #   make -f Makefile.libretro
 #   make -f Makefile.libretro platform=osx
 #   make -f Makefile.libretro clean
+#   make -f Makefile.libretro run GAME_PATH="/path/to/game.zip"
 #
 # Needs zlib. SDL is a shim in src/libretro/sdl and is not linked.
 
@@ -78,4 +79,16 @@ $(OBJDIR)/%.o: %.c
 clean:
 	rm -rf $(OBJDIR) $(TARGET_NAME)_libretro.so $(TARGET_NAME)_libretro.dylib $(TARGET_NAME)_libretro.dll
 
-.PHONY: all clean
+.PHONY: all clean run
+
+GAME_PATH ?= $(HOME)/Downloads/DIV-ARENA-Games-Sonic the Hedgehog-SKON-dos.zip
+ifeq ($(suffix $(TARGET)),.dll)
+    RETROARCH ?= retroarch.exe
+else ifeq ($(suffix $(TARGET)),.dylib)
+    RETROARCH ?= /Applications/RetroArch.app/Contents/MacOS/RetroArch
+else
+    RETROARCH ?= retroarch
+endif
+
+run: $(TARGET)
+	"$(RETROARCH)" -L "$(abspath $(TARGET))" -v "$(GAME_PATH)"
