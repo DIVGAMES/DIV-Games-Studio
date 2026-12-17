@@ -2,6 +2,8 @@
 #include "SDL_mixer.h"
 #include "div_lr.h"
 
+#include <errno.h>
+#include <limits.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -105,7 +107,7 @@ SDL_Surface *SDL_CreateRGBSurface(Uint32 flags, int width, int height, int depth
 		bpp = 1;
 	if (bpp > 4)
 		bpp = 4;
-	if (bpp == 4 && !Rmask && !Gmask && !Bmask) {
+	if (bpp >= 3 && !Rmask && !Gmask && !Bmask) {
 		Rmask = 0x00ff0000u;
 		Gmask = 0x0000ff00u;
 		Bmask = 0x000000ffu;
@@ -406,21 +408,223 @@ int SDL_BlitSurface(SDL_Surface *src, SDL_Rect *srcrect, SDL_Surface *dst, SDL_R
 	return 0;
 }
 
-int SDL_SaveBMP(SDL_Surface *surface, const char *file) {
-	(void)surface;
-	(void)file;
-	set_err("SaveBMP is not implemented");
+static void bmp_write_u32(Uint8 *p, Uint32 value) {
+	p[0] = (Uint8)value;
+	p[1] = (Uint8)(value >> 8);
+	p[2] = (Uint8)(value >> 16);
+	p[3] = (Uint8)(value >> 24);
+}
+
+static int save_bmp(SDL_Surface *surface, SDL_RWops *dst) {
+	Uint8 header[54] = {'B', 'M'};
+	SDL_Palette *palette;
+	int bpp, colors, bmp_bpp, row_bytes, stride;
+	uint64_t image_size;
+	Uint32 pixel_offset;
+	Uint8 *row;
+
+	if (!surface || !surface->format || !surface->pixels || !dst || !dst->write) {
+		set_err("Invalid BMP surface or output stream");
+		return -1;
+	}
+	bpp = surface->format->BytesPerPixel;
+	palette = surface->format->palette;
+	colors = palette ? palette->ncolors : 0;
+	if (bpp < 1 || bpp > 4 || surface->w < 1 || surface->h < 1 ||
+	    surface->w > surface->pitch / bpp ||
+	    (bpp == 1 && (colors < 1 || colors > 256 || !palette->colors))) {
+		set_err("Unsupported BMP surface format");
+		return -1;
+	}
+	if (bpp != 1)
+		colors = 0;
+	bmp_bpp = bpp == 1 ? 1 : 3;
+	row_bytes = surface->w * bmp_bpp;
+	stride = (row_bytes + 3) & ~3;
+	image_size = (uint64_t)stride * surface->h;
+	pixel_offset = sizeof(header) + colors * 4;
+	if (image_size > UINT32_MAX - pixel_offset) {
+		set_err("BMP image is too large");
+		return -1;
+	}
+	row = calloc(1, (size_t)stride);
+	if (!row) {
+		set_err("Out of memory saving BMP");
+		return -1;
+	}
+
+	bmp_write_u32(header + 2, pixel_offset + (Uint32)image_size);
+	bmp_write_u32(header + 10, pixel_offset);
+	bmp_write_u32(header + 14, 40);
+	bmp_write_u32(header + 18, (Uint32)surface->w);
+	bmp_write_u32(header + 22, (Uint32)surface->h);
+	header[26] = 1;
+	header[28] = (Uint8)(bmp_bpp * 8);
+	bmp_write_u32(header + 34, (Uint32)image_size);
+	bmp_write_u32(header + 46, (Uint32)colors);
+	if (dst->write(dst, header, 1, sizeof(header)) != sizeof(header))
+		goto write_error;
+	for (int i = 0; i < colors; i++) {
+		const SDL_Color *color = &palette->colors[i];
+		Uint8 entry[4] = {color->b, color->g, color->r, 0};
+		if (dst->write(dst, entry, 1, sizeof(entry)) != sizeof(entry))
+			goto write_error;
+	}
+	for (int y = surface->h - 1; y >= 0; y--) {
+		const Uint8 *src = (const Uint8 *)surface->pixels + (size_t)y * surface->pitch;
+		if (bpp == 1) {
+			memcpy(row, src, (size_t)row_bytes);
+		} else {
+			for (int x = 0; x < surface->w; x++, src += bpp) {
+				Uint32 pixel;
+				if (bpp == 2) {
+					Uint16 value;
+					memcpy(&value, src, sizeof(value));
+					pixel = value;
+				} else if (bpp == 3) {
+					pixel = src[0] | ((Uint32)src[1] << 8) | ((Uint32)src[2] << 16);
+				} else {
+					memcpy(&pixel, src, sizeof(pixel));
+				}
+				Uint8 *bgr = row + x * 3;
+				SDL_GetRGB(pixel, surface->format, bgr + 2, bgr + 1, bgr);
+			}
+		}
+		if (dst->write(dst, row, 1, stride) != stride)
+			goto write_error;
+	}
+	free(row);
+	return 0;
+
+write_error:
+	free(row);
+	set_err("Could not write BMP data");
 	return -1;
 }
 
+int SDL_SaveBMP_RW(SDL_Surface *surface, SDL_RWops *dst, int freedst) {
+	int result = save_bmp(surface, dst);
+	if (freedst && dst && dst->close && dst->close(dst) != 0 && result == 0) {
+		set_err("Could not close BMP output");
+		return -1;
+	}
+	return result;
+}
+
+int SDL_SaveBMP(SDL_Surface *surface, const char *file) {
+	SDL_RWops *dst = SDL_RWFromFile(file, "wb");
+	return dst ? SDL_SaveBMP_RW(surface, dst, 1) : -1;
+}
+
 SDL_Surface *SDL_LoadBMP_RW(SDL_RWops *src, int freesrc) {
-	if (freesrc)
-		SDL_FreeRW(src);
+	if (freesrc && src && src->close)
+		src->close(src);
 	set_err("LoadBMP is not implemented");
 	return NULL;
 }
 
-static int rw_close(SDL_RWops *context) {
+static int rw_file_seek(SDL_RWops *context, int offset, int whence) {
+	FILE *file = context->hidden.file;
+	long pos;
+	if (fseek(file, offset, whence) != 0 || (pos = ftell(file)) < 0 || pos > INT_MAX) {
+		set_err("Could not seek in file stream");
+		return -1;
+	}
+	return (int)pos;
+}
+
+static int rw_file_read(SDL_RWops *context, void *ptr, int size, int count) {
+	if (size <= 0 || count <= 0)
+		return 0;
+	return (int)fread(ptr, (size_t)size, (size_t)count, context->hidden.file);
+}
+
+static int rw_file_write(SDL_RWops *context, const void *ptr, int size, int count) {
+	if (size <= 0 || count <= 0)
+		return 0;
+	return (int)fwrite(ptr, (size_t)size, (size_t)count, context->hidden.file);
+}
+
+static int rw_file_close(SDL_RWops *context) {
+	int result = fclose(context->hidden.file);
+	SDL_FreeRW(context);
+	if (result != 0)
+		set_err("Could not close file stream");
+	return result;
+}
+
+SDL_RWops *SDL_RWFromFile(const char *file, const char *mode) {
+	SDL_RWops *rw;
+	FILE *handle;
+	if (!file || !file[0] || !mode || !mode[0]) {
+		set_err("Invalid file name or open mode");
+		return NULL;
+	}
+	handle = fopen(file, mode);
+	if (!handle) {
+		set_err(strerror(errno));
+		return NULL;
+	}
+	rw = calloc(1, sizeof(*rw));
+	if (!rw) {
+		fclose(handle);
+		set_err("Out of memory opening file stream");
+		return NULL;
+	}
+	rw->seek = rw_file_seek;
+	rw->read = rw_file_read;
+	rw->write = rw_file_write;
+	rw->close = rw_file_close;
+	rw->hidden.file = handle;
+	return rw;
+}
+
+static int rw_mem_seek(SDL_RWops *context, int offset, int whence) {
+	Uint8 *base = context->hidden.mem.base;
+	int64_t size = context->hidden.mem.stop - base;
+	int64_t pos = offset;
+	switch (whence) {
+	case SEEK_SET: break;
+	case SEEK_CUR: pos += context->hidden.mem.here - base; break;
+	case SEEK_END: pos += size; break;
+	default:
+		set_err("Invalid seek origin");
+		return -1;
+	}
+	if (pos < 0)
+		pos = 0;
+	if (pos > size)
+		pos = size;
+	context->hidden.mem.here = base + pos;
+	return (int)pos;
+}
+
+static int rw_mem_count(SDL_RWops *context, int size, int count) {
+	if (size <= 0 || count <= 0)
+		return 0;
+	int available = (int)(context->hidden.mem.stop - context->hidden.mem.here) / size;
+	return count < available ? count : available;
+}
+
+static int rw_mem_read(SDL_RWops *context, void *ptr, int size, int count) {
+	int copied = rw_mem_count(context, size, count);
+	if (copied > 0) {
+		memcpy(ptr, context->hidden.mem.here, (size_t)copied * size);
+		context->hidden.mem.here += copied * size;
+	}
+	return copied;
+}
+
+static int rw_mem_write(SDL_RWops *context, const void *ptr, int size, int count) {
+	int copied = rw_mem_count(context, size, count);
+	if (copied > 0) {
+		memcpy(context->hidden.mem.here, ptr, (size_t)copied * size);
+		context->hidden.mem.here += copied * size;
+	}
+	return copied;
+}
+
+static int rw_mem_close(SDL_RWops *context) {
 	SDL_FreeRW(context);
 	return 0;
 }
@@ -429,13 +633,16 @@ SDL_RWops *SDL_RWFromMem(void *mem, int size) {
 	SDL_RWops *rw;
 	if (!mem || size < 0)
 		return NULL;
-	rw = (SDL_RWops *)calloc(1, sizeof(*rw));
+	rw = calloc(1, sizeof(*rw));
 	if (!rw)
 		return NULL;
-	rw->hidden.base = (Uint8 *)mem;
-	rw->hidden.here = (Uint8 *)mem;
-	rw->hidden.stop = (Uint8 *)mem + size;
-	rw->close = rw_close;
+	rw->hidden.mem.base = mem;
+	rw->hidden.mem.here = mem;
+	rw->hidden.mem.stop = (Uint8 *)mem + size;
+	rw->seek = rw_mem_seek;
+	rw->read = rw_mem_read;
+	rw->write = rw_mem_write;
+	rw->close = rw_mem_close;
 	return rw;
 }
 
@@ -507,6 +714,11 @@ static Mix_Channel_Finished_t finished_cb;
 typedef struct {
 	Mix_Chunk *chunk;
 	int playing;
+	Uint32 position;
+	int loops;
+	/* A zero limit means the sample or its loop count controls playback. */
+	uint64_t frames_left;
+	unsigned generation;
 	int volume;
 	int left, right;
 	Mix_EffectFunc_t effect;
@@ -546,14 +758,16 @@ int Mix_AllocateChannels(int numchans) {
 }
 
 static int rd16(const Uint8 *p) { return p[0] | (p[1] << 8); }
-static int rd32(const Uint8 *p) {
-	return p[0] | (p[1] << 8) | (p[2] << 16) | (p[3] << 24);
+static Uint32 rd32(const Uint8 *p) {
+	return p[0] | ((Uint32)p[1] << 8) | ((Uint32)p[2] << 16) | ((Uint32)p[3] << 24);
 }
 
 static Mix_Chunk *wav_to_chunk(const Uint8 *p, int len) {
 	const Uint8 *fmt = NULL, *data = NULL;
 	int fmt_sz = 0, data_sz = 0, pos;
-	int format, channels, rate, bits, src_frames, out_frames, i, ch;
+	int format, channels, bits, src_frames, out_frames, i, ch;
+	Uint32 rate;
+	int64_t resampled_frames;
 	int16_t *src, *out;
 	Mix_Chunk *chunk;
 	double step;
@@ -562,14 +776,11 @@ static Mix_Chunk *wav_to_chunk(const Uint8 *p, int len) {
 	if (memcmp(p, "RIFF", 4) != 0 || memcmp(p + 8, "WAVE", 4) != 0)
 		return NULL;
 	pos = 12;
-	while (pos + 8 <= len) {
-		int sz = rd32(p + pos + 4);
+	while (len - pos >= 8) {
+		Uint32 declared_size = rd32(p + pos + 4);
 		const Uint8 *id = p + pos;
-		if (sz < 0)
-			break;
 		pos += 8;
-		if (pos + sz > len)
-			sz = len - pos;
+		int sz = declared_size > (Uint32)(len - pos) ? len - pos : (int)declared_size;
 		if (memcmp(id, "fmt ", 4) == 0) {
 			fmt = p + pos;
 			fmt_sz = sz;
@@ -577,7 +788,9 @@ static Mix_Chunk *wav_to_chunk(const Uint8 *p, int len) {
 			data = p + pos;
 			data_sz = sz;
 		}
-		pos += sz + (sz & 1);
+		pos += sz;
+		if ((sz & 1) && pos < len)
+			pos++;
 	}
 	if (!fmt || fmt_sz < 16 || !data || data_sz <= 0)
 		return NULL;
@@ -590,19 +803,20 @@ static Mix_Chunk *wav_to_chunk(const Uint8 *p, int len) {
 	src_frames = data_sz / (channels * (bits / 8));
 	if (src_frames < 1)
 		return NULL;
+	resampled_frames = (int64_t)src_frames * MIX_RATE / rate;
+	if (resampled_frames > UINT32_MAX / 4)
+		return NULL;
+	out_frames = resampled_frames > 0 ? (int)resampled_frames : 1;
 	src = (int16_t *)malloc((size_t)src_frames * channels * sizeof(int16_t));
 	if (!src)
 		return NULL;
 	if (bits == 8) {
 		for (i = 0; i < src_frames * channels; i++)
-			src[i] = (int16_t)(((int)data[i] - 128) << 8);
+			src[i] = (int16_t)(((int)data[i] - 128) * 256);
 	} else {
 		for (i = 0; i < src_frames * channels; i++)
 			src[i] = (int16_t)rd16(data + i * 2);
 	}
-	out_frames = (int)((int64_t)src_frames * MIX_RATE / rate);
-	if (out_frames < 1)
-		out_frames = 1;
 	out = (int16_t *)malloc((size_t)out_frames * 2 * sizeof(int16_t));
 	if (!out) {
 		free(src);
@@ -640,20 +854,25 @@ static Mix_Chunk *wav_to_chunk(const Uint8 *p, int len) {
 
 Mix_Chunk *Mix_LoadWAV_RW(SDL_RWops *src, int freesrc) {
 	Mix_Chunk *chunk = NULL;
-	if (src && src->hidden.base && src->hidden.stop >= src->hidden.base)
-		chunk = wav_to_chunk(src->hidden.base, (int)(src->hidden.stop - src->hidden.base));
-	if (freesrc)
-		SDL_FreeRW(src);
+	if (src && src->read == rw_mem_read) {
+		const Uint8 *start = src->hidden.mem.here;
+		chunk = wav_to_chunk(start, (int)(src->hidden.mem.stop - start));
+	} else if (src && src->read && src->seek) {
+		int start = src->seek(src, 0, SEEK_CUR);
+		int end = src->seek(src, 0, SEEK_END);
+		if (start >= 0 && end > start && src->seek(src, start, SEEK_SET) == start) {
+			int size = end - start;
+			Uint8 *data = malloc((size_t)size);
+			if (data && src->read(src, data, 1, size) == size)
+				chunk = wav_to_chunk(data, size);
+			free(data);
+		}
+	}
+	if (freesrc && src && src->close)
+		src->close(src);
 	if (!chunk)
 		mix_err = "not a PCM wav";
 	return chunk;
-}
-
-void Mix_FreeChunk(Mix_Chunk *chunk) {
-	if (!chunk)
-		return;
-	free(chunk->abuf);
-	free(chunk);
 }
 
 static void halt_one(int i) {
@@ -673,30 +892,52 @@ static void halt_one(int i) {
 		finished_cb(i);
 }
 
-int Mix_PlayChannel(int channel, Mix_Chunk *chunk, int loops) {
-	int i;
-	(void)loops;
+void Mix_FreeChunk(Mix_Chunk *chunk) {
 	if (!chunk)
+		return;
+	for (int i = 0; i < MIX_CH; i++) {
+		if (mix_ch[i].chunk == chunk)
+			halt_one(i);
+	}
+	if (chunk->allocated)
+		free(chunk->abuf);
+	free(chunk);
+}
+
+int Mix_PlayChannelTimed(int channel, Mix_Chunk *chunk, int loops, int ticks) {
+	if (!chunk || !chunk->abuf || chunk->alen < 4) {
+		mix_err = "Invalid audio chunk";
 		return -1;
-	if (channel < 0) {
-		for (i = 0; i < MIX_CH; i++) {
+	}
+	if (channel == -1) {
+		for (int i = 0; i < MIX_CH; i++) {
 			if (!mix_ch[i].playing) {
 				channel = i;
 				break;
 			}
 		}
 	}
-	if (channel < 0 || channel >= MIX_CH)
+	if (channel < 0 || channel >= MIX_CH) {
+		mix_err = "No valid mixer channel available";
 		return -1;
-	mix_ch[channel].chunk = chunk;
-	mix_ch[channel].playing = 1;
-	mix_ch[channel].volume = 128;
-	mix_ch[channel].left = 255;
-	mix_ch[channel].right = 255;
-	mix_ch[channel].effect = NULL;
-	mix_ch[channel].done = NULL;
-	mix_ch[channel].udata = NULL;
+	}
+	halt_one(channel);
+	MixChan *voice = &mix_ch[channel];
+	*voice = (MixChan) {
+		.chunk = chunk,
+		.playing = 1,
+		.loops = loops,
+		.frames_left = ticks > 0 ? ((uint64_t)ticks * MIX_RATE + 999) / 1000 : 0,
+		.generation = voice->generation + 1,
+		.volume = 128,
+		.left = 255,
+		.right = 255,
+	};
 	return channel;
+}
+
+int Mix_PlayChannel(int channel, Mix_Chunk *chunk, int loops) {
+	return Mix_PlayChannelTimed(channel, chunk, loops, -1);
 }
 
 int Mix_Playing(int channel) {
@@ -787,6 +1028,28 @@ int Mix_PlayMusic(Mix_Music *music, int loops) {
 int Mix_HaltMusic(void) { return 0; }
 int Mix_PlayingMusic(void) { return 0; }
 
+static int read_channel(MixChan *voice, int16_t *dst, int frames) {
+	Uint32 chunk_frames = voice->chunk->alen / 4;
+	int copied = 0;
+	while (copied < frames) {
+		Uint32 available = chunk_frames - voice->position;
+		int count = frames - copied;
+		if ((Uint32)count > available)
+			count = (int)available;
+		memcpy(dst + copied * 2, voice->chunk->abuf + voice->position * 4, (size_t)count * 4);
+		copied += count;
+		voice->position += count;
+		if (voice->position == chunk_frames) {
+			if (voice->loops == 0)
+				break;
+			if (voice->loops > 0)
+				voice->loops--;
+			voice->position = 0;
+		}
+	}
+	return copied;
+}
+
 static void mix_n(int16_t *dst, int frames) {
 	int32_t acc[MIX_CHUNK * 2];
 	int16_t tmp[MIX_CHUNK * 2];
@@ -794,18 +1057,33 @@ static void mix_n(int16_t *dst, int frames) {
 	nch = frames * 2;
 	memset(acc, 0, (size_t)nch * sizeof(acc[0]));
 	for (i = 0; i < MIX_CH; i++) {
-		int vol, left, right;
-		if (!mix_ch[i].playing || !mix_ch[i].effect)
+		MixChan *voice = &mix_ch[i];
+		int count = frames;
+		int finished = 0;
+		if (!voice->playing)
 			continue;
-		memset(tmp, 0, (size_t)nch * sizeof(tmp[0]));
-		mix_ch[i].effect(i, tmp, nch * (int)sizeof(int16_t), mix_ch[i].udata);
-		vol = mix_ch[i].volume;
-		left = mix_ch[i].left;
-		right = mix_ch[i].right;
-		for (s = 0; s < nch; s++) {
+		if (voice->frames_left > 0) {
+			if ((uint64_t)count >= voice->frames_left) {
+				count = (int)voice->frames_left;
+				finished = 1;
+			}
+			voice->frames_left -= count;
+		}
+		count = read_channel(voice, tmp, count);
+		finished |= voice->position == voice->chunk->alen / 4;
+
+		unsigned generation = voice->generation;
+		int vol = voice->volume * voice->chunk->volume / 128;
+		int left = voice->left;
+		int right = voice->right;
+		if (voice->effect)
+			voice->effect(i, tmp, count * 4, voice->udata);
+		for (s = 0; s < count * 2; s++) {
 			int pan = (s & 1) ? right : left;
 			acc[s] += (int32_t)tmp[s] * vol * pan / (128 * 255);
 		}
+		if (finished && generation == voice->generation)
+			halt_one(i);
 	}
 	for (s = 0; s < nch; s++) {
 		int32_t v = acc[s];
@@ -839,35 +1117,4 @@ int SDL_UpperBlit(
 )
 {
     return SDL_BlitSurface(src, srcrect, dst, dstrect);
-}
-
-SDL_RWops *SDL_RWFromFile(const char *file, const char *mode)
-{
-    (void)file;
-    (void)mode;
-    // TODO: implement
-    return NULL;
-}
-
-int SDL_SaveBMP_RW(
-    SDL_Surface *surface,
-    SDL_RWops *dst,
-    int freedst
-)
-{
-    (void)surface;
-    (void)dst;
-    (void)freedst;
-    // TODO: implement
-    return -1;
-}
-
-int Mix_PlayChannelTimed(int channel, Mix_Chunk *chunk, int loops, int ticks)
-{
-    (void)channel;
-    (void)chunk;
-    (void)loops;
-    (void)ticks;
-    // TODO: implement
-    return -1;
 }

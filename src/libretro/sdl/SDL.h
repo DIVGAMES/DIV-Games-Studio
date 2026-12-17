@@ -4,6 +4,7 @@
 #define _SDL_H
 
 #include <stdint.h>
+#include <stdio.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -300,10 +301,13 @@ struct SDL_RWops {
 	int (*write)(struct SDL_RWops *context, const void *ptr, int size, int num);
 	int (*close)(struct SDL_RWops *context);
 	Uint32 type;
-	struct {
-		Uint8 *base;
-		Uint8 *here;
-		Uint8 *stop;
+	union {
+		struct {
+			Uint8 *base;
+			Uint8 *here;
+			Uint8 *stop;
+		} mem;
+		FILE *file;
 	} hidden;
 };
 
@@ -342,8 +346,10 @@ void SDL_GetRGB(Uint32 pixel, const SDL_PixelFormat *fmt, Uint8 *r, Uint8 *g, Ui
 int SDL_SetColorKey(SDL_Surface *surface, Uint32 flag, Uint32 key);
 int SDL_SetAlpha(SDL_Surface *surface, Uint32 flag, Uint8 alpha);
 int SDL_SaveBMP(SDL_Surface *surface, const char *file);
+int SDL_SaveBMP_RW(SDL_Surface *surface, SDL_RWops *dst, int freedst);
 SDL_Surface *SDL_LoadBMP_RW(SDL_RWops *src, int freesrc);
 
+SDL_RWops *SDL_RWFromFile(const char *file, const char *mode);
 SDL_RWops *SDL_RWFromMem(void *mem, int size);
 void SDL_FreeRW(SDL_RWops *area);
 
