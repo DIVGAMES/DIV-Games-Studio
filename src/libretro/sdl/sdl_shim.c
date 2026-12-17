@@ -8,6 +8,10 @@
 #include <stdlib.h>
 #include <string.h>
 
+#ifdef HAVE_LIBOPENMPT
+#include <libopenmpt/libopenmpt.h>
+#endif
+
 #define MAX_SURFACE_DIMENSION 4096
 #define MIX_RATE 44100
 #define MIX_CH 32
@@ -975,7 +979,17 @@ Uint8 SDL_JoystickGetHat(SDL_Joystick *joystick, int hat) {
 /* Mixer. WAV and raw PCM become 16-bit stereo at MIX_RATE. freqEffect in
    divsound.c then pitches that buffer, the same way SDL_mixer did. */
 
+struct Mix_Music {
+	Mix_Chunk *pcm;
+#ifdef HAVE_LIBOPENMPT
+	openmpt_module *module;
+#endif
+};
+
 static const char *mix_err = "";
+static int music_volume = 128;
+static int music_init_flags;
+static Mix_Music *playing_music;
 static int audio_open;
 static Mix_Channel_Finished_t finished_cb;
 
@@ -995,10 +1009,18 @@ typedef struct {
 } MixChan;
 
 static MixChan mix_ch[MIX_CH];
+static MixChan music_pcm;
 
 const char *Mix_GetError(void) { return mix_err; }
 
-int Mix_Init(int flags) { return flags; }
+int Mix_Init(int flags) {
+#ifdef HAVE_LIBOPENMPT
+	music_init_flags |= flags & MIX_INIT_MOD;
+#endif
+	if (flags & ~music_init_flags)
+		mix_err = "Requested music decoder is unavailable";
+	return music_init_flags;
+}
 
 static const SDL_version mix_ver = {1, 2, 12};
 const SDL_version *Mix_Linked_Version(void) { return &mix_ver; }
@@ -1012,12 +1034,20 @@ int Mix_OpenAudio(int frequency, Uint16 format, int channels, int chunksize) {
 	return 0;
 }
 
-void Mix_CloseAudio(void) { audio_open = 0; }
-void Mix_Quit(void) {}
+void Mix_CloseAudio(void) {
+	Mix_HaltMusic();
+	audio_open = 0;
+}
+
+void Mix_Quit(void) {
+	music_init_flags = 0;
+}
 
 int Mix_VolumeMusic(int volume) {
-	(void)volume;
-	return 0;
+	int previous = music_volume;
+	if (volume >= 0)
+		music_volume = volume > 128 ? 128 : volume;
+	return previous;
 }
 
 int Mix_AllocateChannels(int numchans) {
@@ -1115,22 +1145,35 @@ static Mix_Chunk *wav_to_chunk(const Uint8 *p, int len) {
 	return chunk;
 }
 
-Mix_Chunk *Mix_LoadWAV_RW(SDL_RWops *src, int freesrc) {
-	Mix_Chunk *chunk = NULL;
-	if (src && src->read == rw_mem_read) {
-		const Uint8 *start = src->hidden.mem.here;
-		chunk = wav_to_chunk(start, (int)(src->hidden.mem.stop - start));
-	} else if (src && src->read && src->seek) {
-		int start = src->seek(src, 0, SEEK_CUR);
-		int end = src->seek(src, 0, SEEK_END);
-		if (start >= 0 && end > start && src->seek(src, start, SEEK_SET) == start) {
-			int size = end - start;
-			Uint8 *data = malloc((size_t)size);
-			if (data && src->read(src, data, 1, size) == size)
-				chunk = wav_to_chunk(data, size);
-			free(data);
-		}
+/* Save a copy only for streams that cannot expose their bytes directly. */
+static const Uint8 *rw_audio_data(SDL_RWops *src, int *size, Uint8 **owned) {
+	if (!src || !src->read)
+		return NULL;
+	if (src->read == rw_mem_read) {
+		*size = (int)(src->hidden.mem.stop - src->hidden.mem.here);
+		return src->hidden.mem.here;
 	}
+	if (!src->seek)
+		return NULL;
+	int start = src->seek(src, 0, SEEK_CUR);
+	if (start < 0)
+		return NULL;
+	int end = src->seek(src, 0, SEEK_END);
+	if (src->seek(src, start, SEEK_SET) != start || end <= start)
+		return NULL;
+	*size = end - start;
+	*owned = malloc((size_t)*size);
+	if (!*owned || src->read(src, *owned, 1, *size) != *size)
+		return NULL;
+	return *owned;
+}
+
+Mix_Chunk *Mix_LoadWAV_RW(SDL_RWops *src, int freesrc) {
+	Uint8 *owned = NULL;
+	int size = 0;
+	const Uint8 *data = rw_audio_data(src, &size, &owned);
+	Mix_Chunk *chunk = wav_to_chunk(data, size);
+	free(owned);
 	if (freesrc && src && src->close)
 		src->close(src);
 	if (!chunk)
@@ -1275,21 +1318,87 @@ void Mix_ChannelFinished(Mix_Channel_Finished_t channel_finished) {
 }
 
 Mix_Music *Mix_LoadMUS_RW(SDL_RWops *src) {
-	(void)src;
-	mix_err = "module music is not decoded";
-	return NULL;
+	int size = 0;
+	Uint8 *owned = NULL;
+	const Uint8 *data = rw_audio_data(src, &size, &owned);
+	Mix_Music *music = NULL;
+	if (!data || size == 0) {
+		mix_err = "Could not read music stream";
+		goto done;
+	}
+
+	music = calloc(1, sizeof(*music));
+	if (!music) {
+		mix_err = "Out of memory loading music";
+		goto done;
+	}
+
+	if (size >= 12 && memcmp(data, "RIFF", 4) == 0 && memcmp(data + 8, "WAVE", 4) == 0) {
+		music->pcm = wav_to_chunk(data, size);
+		if (music->pcm)
+			goto done;
+		mix_err = "Unsupported or invalid PCM WAV music";
+	} else {
+#ifdef HAVE_LIBOPENMPT
+		music->module = openmpt_module_create_from_memory2(data, (size_t)size,
+			openmpt_log_func_silent, NULL, NULL, NULL, NULL, NULL, NULL);
+		if (music->module)
+			goto done;
+		mix_err = "Unsupported or invalid tracker module";
+#else
+		mix_err = "Tracker music requires a build with libopenmpt";
+#endif
+	}
+	free(music);
+	music = NULL;
+done:
+	free(owned);
+	return music;
 }
 
-void Mix_FreeMusic(Mix_Music *music) { (void)music; }
+void Mix_FreeMusic(Mix_Music *music) {
+	if (!music)
+		return;
+	if (playing_music == music)
+		Mix_HaltMusic();
+#ifdef HAVE_LIBOPENMPT
+	if (music->module)
+		openmpt_module_destroy(music->module);
+#endif
+	Mix_FreeChunk(music->pcm);
+	free(music);
+}
 
 int Mix_PlayMusic(Mix_Music *music, int loops) {
-	(void)music;
-	(void)loops;
-	return -1;
+	if (!music || !audio_open) {
+		mix_err = music ? "Audio is not open" : "Invalid music object";
+		return -1;
+	}
+	if (loops < 0)
+		loops = -1;
+#ifdef HAVE_LIBOPENMPT
+	if (music->module) {
+		openmpt_module_set_position_seconds(music->module, 0.0);
+		if (!openmpt_module_set_repeat_count(music->module, loops)) {
+			mix_err = "Could not set tracker repeat count";
+			return -1;
+		}
+	}
+#endif
+	music_pcm = (MixChan){.chunk = music->pcm, .loops = loops};
+	playing_music = music;
+	return 0;
 }
 
-int Mix_HaltMusic(void) { return 0; }
-int Mix_PlayingMusic(void) { return 0; }
+int Mix_HaltMusic(void) {
+	playing_music = NULL;
+	music_pcm = (MixChan){0};
+	return 0;
+}
+
+int Mix_PlayingMusic(void) {
+	return playing_music != NULL;
+}
 
 static int read_channel(MixChan *voice, int16_t *dst, int frames) {
 	Uint32 chunk_frames = voice->chunk->alen / 4;
@@ -1313,12 +1422,33 @@ static int read_channel(MixChan *voice, int16_t *dst, int frames) {
 	return copied;
 }
 
+static int read_music(int16_t *dst, int frames) {
+	if (!playing_music)
+		return 0;
+#ifdef HAVE_LIBOPENMPT
+	if (playing_music->module) {
+		int count = (int)openmpt_module_read_interleaved_stereo(
+			playing_music->module, MIX_RATE, (size_t)frames, dst);
+		if (count < frames)
+			Mix_HaltMusic();
+		return count;
+	}
+#endif
+	int count = read_channel(&music_pcm, dst, frames);
+	if (music_pcm.position == music_pcm.chunk->alen / 4)
+		Mix_HaltMusic();
+	return count;
+}
+
 static void mix_n(int16_t *dst, int frames) {
 	int32_t acc[MIX_CHUNK * 2];
 	int16_t tmp[MIX_CHUNK * 2];
 	int i, s, nch;
 	nch = frames * 2;
 	memset(acc, 0, (size_t)nch * sizeof(acc[0]));
+	int music_frames = read_music(tmp, frames);
+	for (s = 0; s < music_frames * 2; s++)
+		acc[s] = (int32_t)tmp[s] * music_volume / 128;
 	for (i = 0; i < MIX_CH; i++) {
 		MixChan *voice = &mix_ch[i];
 		int count = frames;

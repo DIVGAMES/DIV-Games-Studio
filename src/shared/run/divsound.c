@@ -1,5 +1,8 @@
 #include "inter.h"
 #include "divsound.h"
+#if defined(LIBRETRO) && defined(DIV2)
+#include "div_lr.h"
+#endif
 
 tSonido  sonido[128];
 tCancion cancion[128];
@@ -53,7 +56,13 @@ void InitSound(void)
 #ifndef GP2X
 #ifndef PS2
 #ifndef PSP
-  int flags = MIX_INIT_FLAC | MIX_INIT_MOD | MIX_INIT_MP3 | MIX_INIT_OGG ;
+#if defined(LIBRETRO) && defined(HAVE_LIBOPENMPT)
+  int flags = MIX_INIT_MOD;
+#elif defined(LIBRETRO)
+  int flags = 0;
+#else
+  int flags = MIX_INIT_FLAC | MIX_INIT_MOD | MIX_INIT_MP3 | MIX_INIT_OGG;
+#endif
   
   initted=Mix_Init(flags);
 
@@ -630,6 +639,22 @@ int IsPlayingSound(int NumChannel)
 #ifdef DIV2
 int LoadSong(char *ptr, int Len, int Loop)
 {
+#ifdef LIBRETRO
+  for (int con = 0; con < 128; con++) {
+    if (cancion[con].music)
+      continue;
+    SDL_RWops *rw = SDL_RWFromMem(ptr, Len);
+    if (!rw)
+      return -1;
+    Mix_Music *music = Mix_LoadMUS_RW(rw);
+    rw->close(rw);
+    if (!music)
+      return -1;
+    cancion[con].music = music;
+    cancion[con].loop = Loop;
+    return con;
+  }
+#else
 #if ! defined( __EMSCRIPTEN__ ) || defined (SDL2)
 #ifdef MIXER
   int con=0;
@@ -700,11 +725,17 @@ int LoadSong(char *ptr, int Len, int Loop)
   return(con);
 #endif
 #endif
+#endif
 return -1;
 }
 
 int PlaySong(int NumSong)
 {
+#ifdef LIBRETRO
+  if (NumSong < 0 || NumSong >= 128 || !cancion[NumSong].music)
+    return -1;
+  return Mix_PlayMusic(cancion[NumSong].music, cancion[NumSong].loop ? -1 : 0) == 0 ? 1 : -1;
+#else
   if(NumSong>127 || !cancion[NumSong].ptr) return(-1);
 
   StopSong();
@@ -742,6 +773,7 @@ int PlaySong(int NumSong)
 
 #endif
   return(1);
+#endif
 }
 
 void StopSong(void)
@@ -766,6 +798,13 @@ Mix_HaltMusic();
 
 void UnloadSong(int NumSong)
 {
+#ifdef LIBRETRO
+  if (NumSong < 0 || NumSong >= 128)
+    return;
+  Mix_FreeMusic(cancion[NumSong].music);
+  cancion[NumSong].music = NULL;
+  cancion[NumSong].loop = 0;
+#else
   if(NumSong>127 || !cancion[NumSong].ptr) return;
 #ifdef MIXER
 Mix_FreeMusic(cancion[NumSong].music);
@@ -777,8 +816,17 @@ Mix_FreeMusic(cancion[NumSong].music);
 #endif  
   cancion[NumSong].ptr=NULL;
   cancion[NumSong].loop=0;
-
+#endif
 }
+
+#ifdef LIBRETRO
+void div_lr_unload_music(void)
+{
+  StopSong();
+  for (int i = 0; i < 128; i++)
+    UnloadSong(i);
+}
+#endif
 
 void SetSongPos(int SongPat)
 {
