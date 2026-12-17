@@ -93,7 +93,7 @@ static const struct div_runtime div1 = {
 };
 
 static const struct div_runtime div2 = {
-	div_lr_boot, div2_frame, NULL, get_reloj,
+	div_lr_boot, div2_frame, div_lr_unload_music, get_reloj,
 	&freloj, &ireloj, &dfps, &max_saltos, 1, "DIV2",
 };
 

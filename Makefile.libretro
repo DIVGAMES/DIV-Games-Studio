@@ -5,7 +5,8 @@
 #   make -f Makefile.libretro clean
 #   make -f Makefile.libretro run GAME_PATH="/path/to/game.zip"
 #
-# Needs zlib. SDL is a shim in src/libretro/sdl and is not linked.
+# Needs zlib. Native builds use libopenmpt for tracker music when pkg-config finds it.
+# SDL is a shim in src/libretro/sdl and is not linked.
 
 STATIC_LINKING = 0
 CORE_DIR := .
@@ -59,6 +60,17 @@ ifeq ($(DEBUG),1)
 endif
 
 include $(CORE_DIR)/Makefile.common
+
+# Cross builds can supply OPENMPT_CFLAGS and OPENMPT_LIBS for the target.
+PKG_CONFIG ?= pkg-config
+ifneq ($(CROSS_COMPILE),1)
+  OPENMPT_CFLAGS ?= $(shell $(PKG_CONFIG) --cflags 'libopenmpt >= 0.3' 2>/dev/null)
+  OPENMPT_LIBS ?= $(shell $(PKG_CONFIG) --libs 'libopenmpt >= 0.3' 2>/dev/null)
+endif
+ifneq ($(strip $(OPENMPT_LIBS)),)
+  CFLAGS += -DHAVE_LIBOPENMPT $(OPENMPT_CFLAGS)
+  LIBS += $(OPENMPT_LIBS)
+endif
 
 # Shim headers must win over a system SDL include from the environment.
 override CFLAGS := -I$(CORE_DIR)/src/libretro/sdl $(CFLAGS) $(INCFLAGS)

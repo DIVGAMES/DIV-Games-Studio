@@ -12,6 +12,7 @@ extern int div_lr_height;
 
 int div_lr_boot(const char *path);
 void div_lr_frame(void);
+void div_lr_unload_music(void);
 
 int div1_lr_boot(const char *path);
 int div1_lr_frame(void);
