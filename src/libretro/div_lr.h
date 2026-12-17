@@ -12,10 +12,16 @@ extern int div_lr_height;
 
 int div_lr_boot(const char *path);
 void div_lr_frame(void);
+
+int div1_lr_boot(const char *path);
+int div1_lr_frame(void);
+void div1_lr_unload(void);
+void div1_lr_exit(int status);
 /* Add real elapsed time, in microseconds, to the DIV clock. */
 void div_lr_add_usec(int64_t usec);
-/* Advance the DIV clock by one game frame (1000/fps ms). */
-void div_lr_advance_time(void);
+void div_lr_reset_clock(void);
+/* Advance the DIV clock by one game frame in milliseconds. */
+void div_lr_advance_time(double frame_ms);
 /* Mix DIV sound effects into interleaved stereo S16 frames. */
 void div_lr_mix_audio(int16_t *stereo, int frames);
 

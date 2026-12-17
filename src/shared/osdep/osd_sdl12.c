@@ -6,7 +6,6 @@
 #include "div_lr.h"
 #include <stdio.h>
 #include <stdlib.h>
-extern double ireloj;
 #endif
 
 
@@ -43,6 +42,14 @@ static uint32_t div_lr_ticks;
 static uint32_t div_lr_usec_frac;
 static double div_lr_frame_frac;
 
+void div_lr_reset_clock(void) {
+	div_lr_ticks = 0;
+	div_lr_usec_frac = 0;
+	div_lr_frame_frac = 0;
+	div_lr_width = 0;
+	div_lr_height = 0;
+}
+
 void div_lr_add_usec(int64_t usec) {
 	uint64_t sum;
 	if (usec <= 0)
@@ -52,9 +59,8 @@ void div_lr_add_usec(int64_t usec) {
 	div_lr_usec_frac = (uint32_t)(sum % 1000);
 }
 
-void div_lr_advance_time(void) {
-	double step_us = (ireloj > 1.0 ? ireloj : (1000.0 / 24.0)) * 1000.0;
-	div_lr_frame_frac += step_us;
+void div_lr_advance_time(double frame_ms) {
+	div_lr_frame_frac += frame_ms * 1000.0;
 	if (div_lr_frame_frac >= 1.0) {
 		int64_t whole = (int64_t)div_lr_frame_frac;
 		div_lr_frame_frac -= (double)whole;
@@ -128,10 +134,9 @@ void OSDEP_Init(void) {
 }
 
 void OSDEP_Quit(void) {
-	if(OSDEP_screen != NULL) {
+	if (OSDEP_screen && OSDEP_screen != OSDEP_surface)
 		SDL_FreeSurface(OSDEP_screen);
-		OSDEP_screen = NULL;
-	}
+	OSDEP_screen = NULL;
 
 	if(OSDEP_surface != NULL) {
 		SDL_FreeSurface(OSDEP_surface);

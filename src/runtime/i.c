@@ -2183,12 +2183,8 @@ switch(DIV_VER) {
 	break;
 	case 's':
 		fclose(f);
-#ifdef LIBRETRO
-		fprintf(stderr, "div_lr: %s is a DIV1 executable. This core requires DIV2.\n", argv[1]);
-		return 26;
-#else
 		exit(26);
-#endif
+	break;
 	case 144:
 //	case -112:
 		//printf("Found Div Windows exe\n");

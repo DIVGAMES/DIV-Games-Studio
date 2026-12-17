@@ -389,6 +389,7 @@ GLOBAL struct t_g { // Estructura para un fpg
 
 GLOBAL int next_map_code,max_grf;
 
+#define MAP_HEADER_OFFSET (1394 - 64)
 #define max_fpgs 64     // Numero máximo de fpgs cargados
 
 GLOBAL struct t_g g[max_fpgs]; // Array de los fpg
@@ -465,7 +466,7 @@ GLOBAL struct t_texto {
   int an,al;    // para los volcados parciales
 } _t_texto;
 
-GLOBAL struct t_texto texto[max_textos];
+GLOBAL struct t_texto texto[max_textos + 1]; // Última entrada reservada para el texto de demo.
 
 //═════════════════════════════════════════════════════════════════════════════
 // Sistema de volcados parciales (juegos sin scroll) - Aún no implementado
