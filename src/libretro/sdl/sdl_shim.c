@@ -830,3 +830,44 @@ void div_lr_mix_audio(int16_t *dst, int frames) {
 		frames -= n;
 	}
 }
+
+int SDL_UpperBlit(
+    SDL_Surface *src,
+    SDL_Rect *srcrect,
+    SDL_Surface *dst,
+    SDL_Rect *dstrect
+)
+{
+    return SDL_BlitSurface(src, srcrect, dst, dstrect);
+}
+
+SDL_RWops *SDL_RWFromFile(const char *file, const char *mode)
+{
+    (void)file;
+    (void)mode;
+    // TODO: implement
+    return NULL;
+}
+
+int SDL_SaveBMP_RW(
+    SDL_Surface *surface,
+    SDL_RWops *dst,
+    int freedst
+)
+{
+    (void)surface;
+    (void)dst;
+    (void)freedst;
+    // TODO: implement
+    return -1;
+}
+
+int Mix_PlayChannelTimed(int channel, Mix_Chunk *chunk, int loops, int ticks)
+{
+    (void)channel;
+    (void)chunk;
+    (void)loops;
+    (void)ticks;
+    // TODO: implement
+    return -1;
+}
