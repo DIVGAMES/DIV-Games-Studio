@@ -11,6 +11,10 @@
 #include "divsound.h"
 #include "cdrom.h"
 #include "net.h"
+#ifdef LIBRETRO
+#include <setjmp.h>
+#include "div_lr.h"
+#endif
 #ifndef __APPLE__
 #include <malloc.h>
 #endif
@@ -127,6 +131,106 @@ extern int datastartpos;
 extern char exebin[255];
 #endif
 
+#ifdef LIBRETRO
+extern int alt_x;
+extern byte *sys06x08;
+void initialization(void);
+static jmp_buf div1_exit_state;
+
+void div1_lr_exit(int status) {
+  longjmp(div1_exit_state, status != 0 ? status : 1);
+}
+
+int div1_lr_boot(const char *path) {
+  const long stub_size = 8819;
+  FILE *f = fopen(path, "rb");
+  if (!f)
+    return 1;
+
+  mem = calloc(imem_max, sizeof(*mem));
+  size_t bytes = 0;
+  if (mem && fseek(f, stub_size, SEEK_SET) == 0)
+    bytes = fread(mem, 1, imem_max * sizeof(*mem), f);
+  fclose(f);
+
+  if (bytes < 9 * sizeof(*mem))
+    return 1;
+
+  trace_program = (mem[0] & 128) != 0;
+  mem[0] &= ~128;
+  int64_t local_size = (int64_t)mem[5] + mem[6];
+  int64_t program_end = (int64_t)mem[7] + mem[8];
+  if ((mem[0] != 0 && mem[0] != 1) ||
+      mem[1] < 9 || mem[1] >= mem[2] || mem[2] >= mem[7] ||
+      mem[5] < 0 || mem[6] <= 0 || mem[8] < 0 ||
+      (int64_t)mem[2] + mem[6] > mem[7] ||
+      program_end > (int64_t)(bytes / sizeof(*mem)) ||
+      program_end + 2 * local_size + 5 >= imem_max)
+    return 1;
+
+  if (setjmp(div1_exit_state))
+    return 1;
+
+  OSDEP_Init();
+  kbdInit();
+  if (mem[0] == 0)
+    InitSound();
+  vga_width = 320;
+  vga_height = 200;
+  game_fps = dfps = 24;
+  iclock = 100.0 / dfps;
+  splashtime = 0;
+  initialization();
+  return 0;
+}
+
+int div1_lr_frame(void) {
+  if (!processes || alt_x || (kbdFLAGS[_ESC] && kbdFLAGS[_L_CTRL]) ||
+      setjmp(div1_exit_state))
+    return 0;
+  mainloop();
+  return processes != 0;
+}
+
+void div1_lr_unload(void) {
+  EndFli();
+  for (int n = 0; n < 128; n++)
+    UnloadSound(n);
+  for (int n = 0; n < max_fonts; n++)
+    free(fonts[n]);
+  if (g[0].grf) {
+    for (int n = 1000; n < next_map_code; n++) {
+      if (g[0].grf[n])
+        free((byte *)g[0].grf[n] - MAP_HEADER_OFFSET);
+    }
+  }
+  for (int n = 0; n < max_fpgs; n++) {
+    free(g[n].fpg);
+    free(g[n].grf);
+  }
+  for (int n = 0; n < 10; n++) {
+    free(iscroll[n]._scr1);
+    free(iscroll[n]._scr2);
+    free(iscroll[n].fast);
+  }
+  memset(iscroll, 0, sizeof(iscroll));
+  memset(im7, 0, sizeof(im7));
+  memset(g, 0, sizeof(g));
+  memset(fonts, 0, sizeof(fonts));
+  free(sys06x08);
+  free(squares);
+  free(ghost);
+  free(copy_buffer);
+  free(copy_buffer2);
+  free(mem);
+  sys06x08 = squares = ghost = copy_buffer = copy_buffer2 = NULL;
+  mem = NULL;
+  processes = alt_x = dll_loaded = 0;
+  kbdReset();
+  OSDEP_Quit();
+}
+
+#else
 int main(int argc,char * argv[]) {
 
   FILE * f;
@@ -284,6 +388,7 @@ printf("exesize: %d datasize: %d exestart: %d datstart: %d filepos:%d\n ",exesiz
 
   } else exer(1);
 }
+#endif
 
 //═════════════════════════════════════════════════════════════════════════════
 // Initialization
@@ -411,7 +516,13 @@ void initialization (void) {
     (m7+n)->focus=256;
   }
 
+#ifdef LIBRETRO
+  last_clock = get_clock();
+  fclock = last_clock + iclock;
+  max_skips = 0;
+#else
   get_clock(); last_clock=0; fclock=iclock=5.5; max_skips=0;
+#endif
 	
 #ifdef __EMSCRIPTEN__
 max_skips=2;
@@ -1126,7 +1237,9 @@ void frame_start(void) {
       skip_blit=0;
     }
   } else {
+#ifndef LIBRETRO
     do { } while (get_clock()<(int)fclock); // Wait so as not to exceed "n" fps
+#endif
     skipped_blits=0;
     skip_blit=0;
     fclock+=iclock;
@@ -1473,6 +1586,9 @@ void exer(int e) {
   //printf("*** Execution error:\n\n\tcurrent no. of processes = %u\n\tmaximum no. of processes = %u",
   //processes,(id_end-id_start)/iloc_len+1);
 
+#ifdef LIBRETRO
+  div1_lr_exit(1);
+#else
 #ifdef NETLIB
   if (network_initialization) net_end();
 #endif
@@ -1483,6 +1599,7 @@ void exer(int e) {
   kbdReset();
 
   exit(0);
+#endif
 }
 
 //════════════════════════════════════════════════════════════════════════════
@@ -1520,9 +1637,12 @@ void e(char * texts) {
   if (v_function==-1) return;
 
   if (v_function>=0)
-       printf("DIV Execution error: %s (%s)",texts,fname[v_function]);
-  else printf("DIV Execution error: %s",texts);
+       fprintf(stderr,"DIV Execution error: %s (%s)\n",texts,fname[v_function]);
+  else fprintf(stderr,"DIV Execution error: %s\n",texts);
 
+#ifdef LIBRETRO
+  div1_lr_exit(1);
+#else
 #ifdef NETLIB
   if (network_initialization) net_end();
 #endif
@@ -1534,6 +1654,7 @@ void e(char * texts) {
   kbdReset();
 
   exit(0);
+#endif
 }
 
 #endif

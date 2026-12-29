@@ -55,6 +55,7 @@ int Mix_AllocateChannels(int numchans);
 Mix_Chunk *Mix_LoadWAV_RW(SDL_RWops *src, int freesrc);
 void Mix_FreeChunk(Mix_Chunk *chunk);
 int Mix_PlayChannel(int channel, Mix_Chunk *chunk, int loops);
+int Mix_PlayChannelTimed(int channel, Mix_Chunk *chunk, int loops, int ticks);
 int Mix_Playing(int channel);
 int Mix_HaltChannel(int channel);
 int Mix_Volume(int channel, int volume);

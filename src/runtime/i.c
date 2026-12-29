@@ -2182,7 +2182,6 @@ switch(DIV_VER) {
 	case 'j':
 	break;
 	case 's':
-//		printf("Cannot load DIV1 exe (yet!)\n");
 		fclose(f);
 		exit(26);
 	break;

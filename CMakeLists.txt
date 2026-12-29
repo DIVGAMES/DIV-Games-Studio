@@ -418,8 +418,26 @@ set(RUNTIME_BUILD_SOURCES
 )
 
 if(LIBRETRO)
+	set(LIBRETRO_DIV1_SHARED_RUN ${SHARED_RUN})
+	list(REMOVE_ITEM LIBRETRO_DIV1_SHARED_RUN
+		"${CMAKE_CURRENT_SOURCE_DIR}/src/shared/run/pcmtowav.c"
+		"src/shared/unzip.c")
+	add_library(div1-libretro OBJECT ${DIV1RUN_SOURCES} ${LIBRETRO_DIV1_SHARED_RUN})
+	set_target_properties(div1-libretro PROPERTIES POSITION_INDEPENDENT_CODE ON)
+	target_include_directories(div1-libretro PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src/div1run")
+	target_compile_definitions(div1-libretro PRIVATE DIV1)
+	target_compile_options(div1-libretro PRIVATE -include "${CMAKE_CURRENT_SOURCE_DIR}/src/libretro/div1_namespace.h")
+
 	list(APPEND RUNTIME_BUILD_SOURCES src/libretro/libretro.c src/libretro/sdl/sdl_shim.c)
-	ADD_LIBRARY(${RUNTIME} SHARED ${RUNTIME_BUILD_SOURCES})
+	ADD_LIBRARY(${RUNTIME} SHARED ${RUNTIME_BUILD_SOURCES} $<TARGET_OBJECTS:div1-libretro>)
+	if(PKG_CONFIG_FOUND)
+		pkg_check_modules(OPENMPT QUIET IMPORTED_TARGET libopenmpt>=0.3)
+		if(OPENMPT_FOUND)
+			target_compile_definitions(${RUNTIME} PRIVATE HAVE_LIBOPENMPT)
+			target_compile_definitions(div1-libretro PRIVATE HAVE_LIBOPENMPT)
+			target_link_libraries(${RUNTIME} PkgConfig::OPENMPT)
+		endif()
+	endif()
 	set_target_properties(${RUNTIME} PROPERTIES
 		PREFIX ""
 		OUTPUT_NAME "div_libretro"
@@ -507,6 +525,7 @@ ADD_CUSTOM_COMMAND(
 	COMMENT "-- COPYING ${TARGET} to system/${TARGET}"
 	POST_BUILD
 )
+if(NOT LIBRETRO)
 ADD_CUSTOM_COMMAND(
 	TARGET ${RUNTIME}
 	DEPENDS ${RUNTIME}
@@ -515,6 +534,7 @@ ADD_CUSTOM_COMMAND(
 	COMMENT "-- COPYING ${RUNTIME} to system/${RUNTIME}"
 	POST_BUILD
 )
+endif()
 ADD_CUSTOM_COMMAND(
 	TARGET ${D1RUNTIME}
 	DEPENDS ${D1RUNTIME}

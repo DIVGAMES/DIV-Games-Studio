@@ -7,6 +7,10 @@
 #include "divsound.h"
 #include "cdrom.h"
 #include "net.h"
+#include "unzip.h"
+#ifdef LIBRETRO
+#include "div_lr.h"
+#endif
 #ifdef DIVDLL
 #include "divdll.h"
 #endif
@@ -456,7 +460,7 @@ void update_palette(void) {
 
 void unload_map(void) {
   if (opstack[sp]<1000 || opstack[sp]>1999) return;
-  if (g[0].grf[opstack[sp]]!=0) { free((byte*)(g[0].grf[opstack[sp]])-1394+64); g[0].grf[opstack[sp]]=0; }
+  if (g[0].grf[opstack[sp]]!=0) { free((byte*)(g[0].grf[opstack[sp]]) - MAP_HEADER_OFFSET); g[0].grf[opstack[sp]]=0; }
 }
 
 //════════════════════════════════════════════════════════════════════════════
@@ -494,7 +498,7 @@ void load_map(void) {
       height=*(word*)(ptr+10);
       npoints=*(word*)(ptr+1392);
 
-      ptr=ptr+1394-64;
+      ptr += MAP_HEADER_OFFSET;
 
       *((int*)ptr+13)=width;
       *((int*)ptr+14)=height;
@@ -520,13 +524,16 @@ void new_map(void) {
   color=opstack[sp--]; cy=opstack[sp--]; cx=opstack[sp--];
   height=opstack[sp--]; width=opstack[sp]; opstack[sp]=0;
 
+  if (next_map_code >= 2000) { e(e143); return; }
+
   // Check width/height/color limits ...
 
   if (width<1 || height<1 || width>32768 || height>32768) { e(e153); return; }
   if (color<0 || color>255) { e(e154); return; }
   if (cx<0 || cy<0 || cx>=width || cy>=height) { e(e155); return; }
 
-  if ((ptr=(byte *)malloc(64+4+width*height))!=NULL) {
+  if ((ptr=(byte *)malloc(MAP_HEADER_OFFSET+64+4+width*height))!=NULL) {
+    ptr += MAP_HEADER_OFFSET;
     *((int*)ptr+13)=width; *((int*)ptr+14)=height;
     *((int*)ptr+15)=1; // A control point is defined (the center)
     *((word*)ptr+32)=cx; *((word*)ptr+33)=cy;
@@ -691,7 +698,11 @@ void start_scroll(void) {
     if (ptr2[15]==0) { iscroll[snum].map2_x=0; iscroll[snum].map2_y=0; }
     else { iscroll[snum].map2_x=*((word*)ptr2+32); iscroll[snum].map2_y=*((word*)ptr2+33); }
     if ((iscroll[snum]._scr2=(byte*)malloc(iscroll[snum].w*(iscroll[snum].h+1)))==NULL) {
-      free(iscroll[snum]._scr1); free(iscroll[snum].fast); e(e100); return;
+      free(iscroll[snum]._scr1);
+      free(iscroll[snum].fast);
+      iscroll[snum]._scr1 = NULL;
+      iscroll[snum].fast = NULL;
+      e(e100); return;
     }
     iscroll[snum].scr2=iscroll[snum]._scr2; iscroll[snum].block2=iscroll[snum].h;
     iscroll[snum].on=2; set_scroll(1,iscroll[snum].map2_x,iscroll[snum].map2_y);
@@ -738,11 +749,11 @@ void stop_scroll(void) {
 
   if(snum<0||snum>9) { e(e107); return; }
 
-  if (iscroll[snum].on) free(iscroll[snum]._scr1);
-  if (iscroll[snum].on==2) {
-    free(iscroll[snum].fast);
-    free(iscroll[snum]._scr2);
-  }
+  free(iscroll[snum]._scr1);
+  free(iscroll[snum]._scr2);
+  free(iscroll[snum].fast);
+  iscroll[snum]._scr1 = iscroll[snum]._scr2 = NULL;
+  iscroll[snum].fast = NULL;
 
   iscroll[snum].on=0;
 
@@ -1458,6 +1469,7 @@ void set_mode(void) {
   }
 
   free(copy_buffer); free(copy_buffer2);
+  copy_buffer = copy_buffer2 = NULL;
 
   #ifdef DEBUG
   free(copy_buffer_debug);
@@ -1907,6 +1919,9 @@ void let_me_alone(void) {
 //════════════════════════════════════════════════════════════════════════════
 
 void _exit_dos(void) {
+#ifdef LIBRETRO
+  div1_lr_exit(opstack[sp]);
+#else
   #ifdef DEBUG
   FILE * f;
   #endif
@@ -1936,6 +1951,7 @@ void _exit_dos(void) {
   #endif
 
   exit(opstack[sp]);
+#endif
 }
 
 //════════════════════════════════════════════════════════════════════════════

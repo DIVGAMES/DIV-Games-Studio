@@ -389,6 +389,7 @@ GLOBAL struct t_g { // Structure for an fpg
 
 GLOBAL int next_map_code,max_grf;
 
+#define MAP_HEADER_OFFSET (1394 - 64)
 #define max_fpgs 64     // Maximum number of loaded fpgs
 
 GLOBAL struct t_g g[max_fpgs]; // Array of fpgs
@@ -465,7 +466,7 @@ GLOBAL struct t_text {
   int w,h;    // for partial blits
 } _t_text;
 
-GLOBAL struct t_text texts[max_texts];
+GLOBAL struct t_text texts[max_texts + 1]; // Last entry reserved for the demo text.
 
 //═════════════════════════════════════════════════════════════════════════════
 // Partial blit system (games without scroll) - Not implemented yet

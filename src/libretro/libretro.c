@@ -4,7 +4,6 @@
 #include <stdarg.h>
 #include <unistd.h>
 #include <sys/stat.h>
-#include <dirent.h>
 #include <SDL.h>
 #include "libretro.h"
 #include "unzip.h"
@@ -25,6 +24,7 @@ static int geom_h;
 static int run_count;
 static char content_dir[1024];
 static char content_exe[1024];
+static char previous_dir[4096];
 
 static unsigned pad_prev[2];
 static bool pad_bitmasks;
@@ -61,10 +61,65 @@ static int ft_fps;
 static int saw_frame_time;
 static int av_fps;
 
-extern double fclock;
+extern double fclock, iclock;
 extern int dfps;
 extern int max_skips;
 extern int get_clock(void);
+extern double div1_fclock, div1_iclock;
+extern int div1_dfps, div1_max_skips;
+extern int div1_get_clock(void);
+
+struct div_runtime {
+	int (*boot)(const char *path);
+	int (*frame)(void);
+	void (*unload)(void);
+	int (*clock)(void);
+	const double *next_frame;
+	const double *frame_period;
+	const int *fps;
+	const int *frameskip;
+	int ms_per_tick;
+	const char *name;
+};
+
+static int div2_frame(void) {
+	div_lr_frame();
+	return 1;
+}
+
+static const struct div_runtime div1 = {
+	div1_lr_boot, div1_lr_frame, div1_lr_unload, div1_get_clock,
+	&div1_fclock, &div1_iclock, &div1_dfps, &div1_max_skips, 10, "DIV1",
+};
+
+static const struct div_runtime div2 = {
+	div_lr_boot, div2_frame, div_lr_unload_music, get_clock,
+	&fclock, &iclock, &dfps, &max_skips, 1, "DIV2",
+};
+
+static const struct div_runtime *runtime = &div2;
+
+static int content_fps(void) {
+	int fps = *runtime->fps;
+	return fps >= 4 && fps <= 999 ? fps : 24;
+}
+
+static const struct div_runtime *detect_runtime(const char *path) {
+	unsigned char header[3];
+	FILE *file = fopen(path, "rb");
+	if (!file)
+		return NULL;
+	size_t bytes = fread(header, 1, sizeof(header), file);
+	fclose(file);
+	if (bytes != sizeof(header) || header[0] != 'M' || header[1] != 'Z')
+		return NULL;
+	switch (header[2]) {
+		case 's': return &div1;
+		case 'j':
+		case 144: return &div2;
+		default: return NULL;
+	}
+}
 
 static void fallback_log(enum retro_log_level level, const char *fmt, ...) {
 	va_list ap;
@@ -115,7 +170,7 @@ void retro_get_system_av_info(struct retro_system_av_info *info) {
 	info->geometry.max_width = DIV_LR_MAX_W;
 	info->geometry.max_height = DIV_LR_MAX_H;
 	info->geometry.aspect_ratio = 0.0f;
-	info->timing.fps = (dfps >= 4 && dfps <= 999) ? (double)dfps : 24.0;
+	info->timing.fps = content_fps();
 	info->timing.sample_rate = 44100.0;
 }
 
@@ -255,11 +310,11 @@ static int unpack_dx(const char *exe_path, char *out_exe, size_t out_exe_sz) {
 	return 1;
 }
 
-static int extract_zip(const char *zip_path) {
+static int extract_zip(const char *zip_path, char *exe, size_t exe_size) {
 	unzFile z;
 	char dest[1200];
 
-	mkdir(content_dir, 0755);
+	exe[0] = 0;
 	z = unzOpen(zip_path);
 	if (!z) {
 		fprintf(stderr, "div_lr: cannot open zip %s\n", zip_path);
@@ -272,8 +327,10 @@ static int extract_zip(const char *zip_path) {
 	do {
 		unz_file_info info;
 		char name[512];
+		char chunk[8192];
 		const char *base;
 		FILE *out;
+		int n, close_file, close_entry;
 		if (unzGetCurrentFileInfo(z, &info, name, sizeof(name), NULL, 0, NULL, 0) != UNZ_OK)
 			continue;
 		base = base_name(name);
@@ -283,54 +340,46 @@ static int extract_zip(const char *zip_path) {
 		if (unzOpenCurrentFile(z) != UNZ_OK)
 			continue;
 		out = fopen(dest, "wb");
-		if (out) {
-			char chunk[8192];
-			int n;
-			while ((n = unzReadCurrentFile(z, chunk, sizeof(chunk))) > 0)
-				fwrite(chunk, 1, n, out);
-			fclose(out);
+		if (!out) {
+			unzCloseCurrentFile(z);
+			continue;
 		}
-		unzCloseCurrentFile(z);
+
+		while ((n = unzReadCurrentFile(z, chunk, sizeof(chunk))) > 0) {
+			if (fwrite(chunk, 1, n, out) != (size_t)n)
+				break;
+		}
+		close_file = fclose(out);
+		close_entry = unzCloseCurrentFile(z);
+		if (n == 0 && close_file == 0 && close_entry == UNZ_OK &&
+		    !exe[0] && ends_with(base, ".exe") && strcasecmp(base, "setup.exe") != 0)
+			snprintf(exe, exe_size, "%s", dest);
 	} while (unzGoToNextFile(z) == UNZ_OK);
 	unzClose(z);
-	return 1;
-}
-
-static int find_exe(char *out, size_t out_sz) {
-	DIR *d;
-	struct dirent *de;
-	d = opendir(content_dir);
-	if (!d)
-		return 0;
-	while ((de = readdir(d))) {
-		if (de->d_name[0] == '.')
-			continue;
-		if (ends_with(de->d_name, ".exe") && strcasecmp(de->d_name, "setup.exe") != 0) {
-			snprintf(out, out_sz, "%s/%s", content_dir, de->d_name);
-			closedir(d);
-			return 1;
-		}
-	}
-	closedir(d);
-	return 0;
+	if (!exe[0])
+		lr_log("div_lr: zip has no extracted game exe");
+	return exe[0] != 0;
 }
 
 static int prepare_content(const char *path) {
-	char exe[1100];
+	char exe[1200];
 	const char *slash;
-	snprintf(content_dir, sizeof(content_dir), "/tmp/div-lr");
-	mkdir(content_dir, 0755);
 
 	if (ends_with(path, ".zip")) {
+		const char *tmpdir = getenv("TMPDIR");
 		char cmd_note[256];
+		int dir_len;
+		if (!tmpdir || !tmpdir[0])
+			tmpdir = "/tmp";
+		dir_len = snprintf(content_dir, sizeof(content_dir), "%s/div-lr", tmpdir);
+		if (dir_len < 0 || (size_t)dir_len >= sizeof(content_dir))
+			return 0;
+		mkdir(content_dir, 0755);
+
 		snprintf(cmd_note, sizeof(cmd_note), "div_lr: extracting %s", path);
 		lr_log(cmd_note);
-		if (!extract_zip(path))
+		if (!extract_zip(path, exe, sizeof(exe)))
 			return 0;
-		if (!find_exe(exe, sizeof(exe))) {
-			lr_log("div_lr: zip has no exe");
-			return 0;
-		}
 	} else {
 		strncpy(exe, path, sizeof(exe) - 1);
 		exe[sizeof(exe) - 1] = 0;
@@ -452,19 +501,26 @@ static void publish_fps(int fps) {
 	info.timing.fps = (double)fps;
 	av_fps = fps;
 	if (environ_cb(RETRO_ENVIRONMENT_SET_SYSTEM_AV_INFO, &info))
-		fprintf(stderr, "div_lr: set_fps %d frameskip %d\n", fps, max_skips);
+		fprintf(stderr, "div_lr: set_fps %d frameskip %d\n", fps, *runtime->frameskip);
+}
+
+static void run_frame(void) {
+	game_frames++;
+	if (!runtime->frame()) {
+		booted = 0;
+		environ_cb(RETRO_ENVIRONMENT_SHUTDOWN, NULL);
+	}
 }
 
 static void run_due_frames(void) {
-	int budget = max_skips + 1;
+	int budget = *runtime->frameskip + 1;
 	int ran = 0;
 	if (budget < 1)
 		budget = 1;
 	if (budget > 11)
 		budget = 11;
-	while (ran < budget && get_clock() >= (int)fclock) {
-		div_lr_frame();
-		game_frames++;
+	while (booted && ran < budget && runtime->clock() >= (int)*runtime->next_frame) {
+		run_frame();
 		ran++;
 	}
 }
@@ -481,20 +537,34 @@ bool retro_load_game(const struct retro_game_info *game) {
 		lr_log("div_lr: frontend rejected XRGB8888");
 	if (!prepare_content(game->path))
 		return false;
+	const struct div_runtime *detected = detect_runtime(content_exe);
+	if (!detected) {
+		fprintf(stderr, "div_lr: unsupported executable %s\n", content_exe);
+		return false;
+	}
 
 	strncpy(dir, content_exe, sizeof(dir) - 1);
 	dir[sizeof(dir) - 1] = 0;
 	slash = strrchr(dir, '/');
 	if (slash)
 		dir[slash - dir] = 0;
-	if (chdir(dir) != 0) {
+	if (!getcwd(previous_dir, sizeof(previous_dir)) || chdir(dir) != 0) {
 		fprintf(stderr, "div_lr: chdir %s failed\n", dir);
 		return false;
 	}
-	fprintf(stderr, "div_lr: boot %s in %s\n", content_exe, dir);
-	if (div_lr_boot(content_exe) != 0)
+	fprintf(stderr, "div_lr: boot %s (%s) in %s\n", content_exe, detected->name, dir);
+	div_lr_reset_clock();
+	if (detected->boot(content_exe) != 0) {
+		if (detected->unload)
+			detected->unload();
+		chdir(previous_dir);
 		return false;
+	}
+	runtime = detected;
 	booted = 1;
+	audio_usec = 0;
+	run_count = 0;
+	pad_prev[0] = pad_prev[1] = 0;
 	geom_w = div_lr_width ? div_lr_width : 320;
 	geom_h = div_lr_height ? div_lr_height : 200;
 
@@ -511,8 +581,15 @@ bool retro_load_game_special(unsigned type, const struct retro_game_info *info, 
 
 void retro_unload_game(void) {
 	fprintf(stderr, "div_lr: ran %d host frames, %d game frames, clock %dms, fps %d skip %d, last %dx%d\n",
-		run_count, game_frames, booted ? get_clock() : 0,
-		dfps, max_skips, div_lr_width, div_lr_height);
+		run_count, game_frames, runtime->clock() * runtime->ms_per_tick,
+		*runtime->fps, *runtime->frameskip, div_lr_width, div_lr_height);
+	if (runtime->unload)
+		runtime->unload();
+	runtime = &div2;
+	if (previous_dir[0]) {
+		chdir(previous_dir);
+		previous_dir[0] = 0;
+	}
 	booted = 0;
 	ft_registered = 0;
 	ft_fps = 0;
@@ -527,15 +604,15 @@ void retro_run(void) {
 		input_poll_cb();
 	if (booted) {
 		poll_pad();
-		fps = (dfps >= 4 && dfps <= 999) ? dfps : 24;
+		fps = content_fps();
 		install_frame_time(fps);
 		publish_fps(fps);
 		if (!saw_frame_time) {
 			if (!ft_registered) {
 				audio_usec += (int64_t)(1000000 / fps);
-				div_lr_advance_time();
-				div_lr_frame();
-				game_frames++;
+				double frame_ms = *runtime->frame_period * runtime->ms_per_tick;
+				div_lr_advance_time(frame_ms > 1.0 ? frame_ms : 1000.0 / fps);
+				run_frame();
 			} else {
 				float hz = 60.0f;
 				int64_t usec;

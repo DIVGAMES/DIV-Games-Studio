@@ -47,7 +47,7 @@ The RetroArch core is `div_libretro`. It runs a DIV2 program from an `exe`, or f
 make -f Makefile.libretro
 ```
 
-That needs zlib. The result is `div_libretro.so`, `.dylib` or `.dll` depending on the host. Load it with `-L` and pass the game zip or exe. The core does not link SDL: `src/libretro/sdl` is a small 1.2-shaped shim over the libretro framebuffer, timer and audio callback. WAV and raw PCM sound effects are mixed at 44100 Hz. Mode 8 (the VPE renderer) is compiled in. Module music is not decoded.
+That needs zlib. The result is `div_libretro.so`, `.dylib` or `.dll` depending on the host. Load it with `-L` and pass the game zip or exe. The core does not link SDL: `src/libretro/sdl` is a small 1.2-shaped shim over the libretro framebuffer, timer and audio callback. WAV and raw PCM sound effects are mixed at 44100 Hz. Mode 8 (the VPE renderer) is compiled in. PCM WAV music uses the same mixer. Tracker music such as MOD, XM, and S3M uses libopenmpt when it is available at build time through pkg-config. For cross builds, set `OPENMPT_CFLAGS` and `OPENMPT_LIBS` to the target library flags. A build linked with libopenmpt also needs the shared library at runtime.
 
 Quick Menu → Controls remaps the pad onto the DIV keys. Port 1 is arrows, Space, Ctrl and the number keys. Port 2 is W A S D.
 
