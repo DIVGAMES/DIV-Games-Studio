@@ -3346,7 +3346,9 @@ BEGIN
     start_scroll(0, file1, 103, 102, 0, 15);
     scroll.camera=id;
     priority=100;
-
+    FROM counter=-2000 TO 2000 STEP 100;
+        mobile_process(counter);
+    END
     write(0, 160, 0, 1, "Use the right and left cursors to move");
     graph=101;
     ctype=c_scroll;
@@ -3365,20 +3367,31 @@ BEGIN
         FRAME;
     END
 END
+
+PROCESS mobile_process(original_x)
+BEGIN
+    ctype=c_scroll;
+    z=100;
+    graph=104;
+    LOOP
+        x=original_x-scroll.x0;
+        FRAME;
+    END
+END
 {-}
 This example starts a scroll at full screen with two planes. Then, it moves a triangle to the
 right and left with the cursors. This process will function as a scroll camera, automatically
 keeping the view centred on it (by putting {scroll.camera=}{#1092,id}{;}).
 
-But, at the same time, it creates a total of 40 processes (from -2000 to 2000, every 100 pixels)
-with the picture of a vertical band with moving colours, as if they were a third scroll plane
-(processes of the type {movable_process}).
+But, at the same time, it creates a total of 41 processes (from -2000 to 2000, every 100 pixels)
+with the picture of a coloured vertical band. They move as if they were a third scroll plane
+(processes of the type {mobile_process}).
 
 For this, it is important that their {z} coordinate is greater than that of the rest of the processes
 ({z=100;}) and that the priority of the process that controls the camera is
 higher ({priority=100;}) and that the latter uses the {move_scroll()} function before every frame ({FRAME;}).
 
-The processes that simulate the third plane ({movable_process}), place their {x} coordinate
+The processes that simulate the third plane ({mobile_process}), place their {x} coordinate
 at a point depending on the {scroll's x} and its original position.
 
 The difference is that, if {move_scroll()} had not been used, the processes would use the
