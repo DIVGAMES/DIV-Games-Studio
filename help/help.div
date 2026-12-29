@@ -16204,7 +16204,7 @@ When a program is executed from the graphical environment, the debugger can be c
 
 On invoking the debugger in this way, the program will always be interrupted just before starting to process a new frame, with all the processes still to be executed before the next display.
 
-{/}See: {#1000,Syntax}
+{/}See: {#1000,Syntax} - {#1260,Program debugger}
 
 # -----------------------------------------------------------------------------
 
@@ -21562,7 +21562,7 @@ Each of the predefined constants is described below.
 
 
 {.1260,Program debugger}
-See: {#3,General index} - {#1250,Help about the menus system}{/}
+See: {#3,General index} - {#1293,Commands in the program debugger}{/}
 
 The program debugger is an advanced tool, whose use first requires a correct understanding of all the programming concepts explained in the {user's manual} of DIV Games Studio from chapter 5 onwards.
 
@@ -21626,10 +21626,9 @@ there is another box with the graphic of this process (when it is larger, it wil
 
 The button {Variables} appears to the right of the graphic. This button allows us to access another dialog box in which all the data of the process can be viewed and modified. It will be explained later, in the section {Inspecting data}.
 
-The ({x},{y}) coordinates of the process, the system of coordinates used by it (relative to the {screen}, to a {scroll} or to a {mode 7}) and the mirrors or transparencies applied to the graphic of the process are always shown after this button.
+The ({x},{y}) coordinates of the process, the system of coordinates used by it (relative to the {screen}, to a {scroll}, to a {mode 7} or to a {mode 8}) and the mirrors or transparencies applied to the graphic of the process are always shown after this button.
 
-Finally, four buttons allow us to access the {father} process (the process that
-called the selected one), the {son} process (last process called by the selected one), the younger brother ({smallbro}, the next one called by the father after it) and the elder brother ({bigbro}, the last one called by the father before it). If these buttons don't lead to any other process, that is because there is no process with that relationship.
+The identifier codes of the {#1117,father} process (the process that called the selected one), the {#1118,son} process (the last process called by the selected one), the younger brother ({#1119,smallbro}, the next one called by the father after it) and the elder brother ({#1120,bigbro}, the last one called by the father before it) can be seen by clicking on {Variables}, as they are predefined local data.
 
 {/}
 
@@ -21642,13 +21641,15 @@ being executed (the one pointed to by the white arrow in the list). All its stat
 
 {Next Frame}. The second button will execute the program to its next frame, first executing all the pending processes and displaying the next frame of the game (behind the debugger). The debugger will stop at the first statement of the first process to be executed in the new frame. It is possible to move the debugger's dialog box (by dragging its title bar) in order to see the result of the previous frame of the game.
 
+To the left of these two buttons there is another one, called {Profiler}, which opens the {Performance monitor}. This dialog box contains the {time profiles} of the program: the percentage of time used by each process, by each function of the language and by the system's own tasks (such as displaying the screen). The time spent on execution is shown in green, and the time spent on display in red. The button {Reset} sets all these times back to zero.
+
 {/}
 
 {Debugging box of the program's listing}
 
 The code of the program is shown in the lower part of the debugger.
 The identifier code of the process being executed (again, the one pointed to by the white arrow in the list) appears in
-the upper left corner. Below it, there are three buttons and, to their right, the code window.
+the upper left corner. Below it, there are five buttons and, to their right, the code window.
 
 In the {code window}, another white arrow indicates the line that contains the next statement to be executed by the process. The statement itself also appears highlighted in white against the rest of the code.
 
@@ -21665,9 +21666,13 @@ Many breakpoints can be set in the program. To execute the program until it reac
 
 To {disable} a breakpoint, it is necessary to select the line and click on the same button again.
 
-The last button, {Trace}, is the one that really allows us to debug the program statement by statement. Every time it is clicked on, one of the program's statements will be executed. When a process finishes its execution, or
+The third button, {To Cursor}, executes the program until it reaches the line marked with the black band. It will stop sooner if it finds a breakpoint first.
+
+The fourth button, {Trace}, is the one that really allows us to debug the program statement by statement. Every time it is clicked on, one of the program's statements will be executed. When a process finishes its execution, or
 completes a frame, the debugger will go to the first statement to be executed of the next
 process.
+
+The last button, {Step}, does the same as the previous one, except when the statement calls a process of the program. In that case, {Trace} goes into the called process, whereas {Step} executes the whole call and stops at the statement after it.
 
 {/}
 
@@ -21717,6 +21722,10 @@ of the program), that text will be displayed in the list by clicking on this but
 
 * {Bool}. If a variable contains a logical value, on applying this filter to it, the upper list will show whether it is {false} or {true}.
 In the language, on evaluating them as logical conditions, the odd numbers are considered true, and the even numbers are considered false.
+
+* {Hex}. This button displays the value of the variable in hexadecimal.
+
+* {Bin}. This button displays the value of the variable in binary.
 
 Once the display filter of a variable has been set, it will remain for the rest of the program's execution. The same button must be clicked again to display the contents of the variable as a numeric value.{-}
 
@@ -21789,6 +21798,8 @@ Once the display filter of a variable has been set, it will remain for the rest 
 {TAB}       - To select a button.ú
 {Enter}     - To activate a button.ú
 {ESC}       - To exit the debugger.ú
+
+{/}See: {#1260,Program debugger}
 
 # -----------------------------------------------------------------------------
 
@@ -24464,7 +24475,7 @@ the graphics overlap on screen, the reactions of several processes when they
 overlap (when they "touch" each other), when sound effects must be played, the
 reactions of each process to the keyboard, mouse, ...
 
-{/}See: {#2000,Welcome to DIV 2015!}
+{/}See: {#1260,Program debugger} - {#2000,Welcome to DIV 2015!}
 
 # ÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ
 
