@@ -2,8 +2,9 @@
         DIV DX 3.01 ENGLISH VERSION
 ÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ
 
-# ASCII File with the text strings of the DIV environment that
-# they can be modified, respecting the format for translation
+# ASCII file with all the texts of the DIV environment, ready to be
+# translated; all of them can be modified, respecting the format and
+# the control codes
 ÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ
         INFORMATIVE TEXT FOR LOADING
 ÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ
@@ -14,10 +15,10 @@
 
 # Information
 
-006     "Resources_reserved() ...\n"
-010     "Data_loading_session() ...\n"
-011     "Filters_initialisation() "
-012     "Global_data_determination() ...\n"
+006     "Resource_allocation() ...\n"
+010     "Session_data_loading() ...\n"
+011     "Filter_initialisation() "
+012     "Global_data_assignment() ...\n"
 013     "Video_initialisation() ...\n"
 
 # Global Errors
@@ -52,7 +53,7 @@
 031     "Fonts"
 032     "System"
 
-# Copyright to be printed in the bottom corner
+# Copyright overprinted on the desktop image
 
 033     "DIVDX 3.01 (SAFE MODE)"
 034     "DIVDX 3.01"
@@ -66,7 +67,7 @@
 # 035     "DIV 2.02"
 
 036     "Registered version"
-037     "This Version."
+037     "Demo version."
 
 # Exit to DOS
 
@@ -92,15 +93,15 @@
 055     "Adapt the map to the current palette?"
 056     "Adapt the palette?"
 057     "Create a map copy?"
-059     "Close the trash-can?"
+059     "Close the trash can?"
 
 060     "Delete this element?"
 061     "This is not a palette file"
 062     "Create a hardness map?"
-063     "Restore the map"
+063     "Resize the map"
 064     "Close the window?"
-065     "Wish to adapt the file?"
-066     "Wish to adapt the system?"
+065     "Do you wish to adapt the file?"
+066     "Do you wish to adapt the system?"
 067     "The palette has changed"
 068     "Description"
 069     "New FPG File"
@@ -120,7 +121,7 @@
 078     "Select the colour"
 079     "Value"
 080     "Test"
-081     "Close the file FPG?"
+081     "Close the FPG file?"
 082     "Overwrite the FPG file?"
 083     "Font Generator"
 084     "New font:"
@@ -134,14 +135,14 @@
 # Default text for creating text windows
 
 091     "Font"
-092     "Restoring..."
+092     "Resizing..."
 093     "Calculating..."
 094     "Applying the effect..."
 095     "Percentages"
 096     "Grey Scale"
 097     "Enter text"
 098     "View Font"
-099     "The file does not exist."
+099     "The typeface file does not exist."
 
 ÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ
         BUTTONS
@@ -156,11 +157,11 @@
 106     "Copy"
 107     "Change"
 108     "Info"
-109     "Select/Haul"
+109     "Mark/Drag"
 
 110     "\#+"
 111     "\#-"
-112     "Mosaic"
+112     "Tiled"
 
 113     "\# Test "
 114     "Numbers"
@@ -177,13 +178,13 @@
 125     "\# Help "
 
 ÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ
-    DIVERSE WINDOWS
+    VARIOUS WINDOWS
 ÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ
 
 # Open
 
-126 "filename:"
-127 "files:"
+126 "Filename:"
+127 "Files:"
 128 "Directory:"
 129 "Drive:"
 130 "Type:"
@@ -222,7 +223,7 @@
 161 "Text:"
 162 "Replace with:"
 163 "Whole word"
-164 "Capital/small letters"
+164 "Match case"
 165 "Replace text..."
 # More texts
 166 "Num "
@@ -230,10 +231,10 @@
 168 "Small "
 169 "Sym "
 170 "Ext "
-# Text for dialogues to control FPG Files
-171 "The file to be converted."
-172 "This operation will affect everything"
-173 "Graphic included in the file %s."
+# Text for the dialog that adapts an FPG file
+171 "The file will be converted."
+172 "This operation will affect all the"
+173 "graphics included in the file %s."
 174 "Are you sure you want to convert it ?"
 175 "Small font"
 176 "Big font"
@@ -246,12 +247,12 @@
 183 "Edit gradient"
 
 186 "New program..."
-187 "Replace the program?"
+187 "Overwrite the program?"
 188 "Close the program?"
 189 "No (more) occurrences were found."
 190 "Replace the text?"
 191 "Replacement finished"
-192 " change(s)was(ere) made"
+192 " change(s) made"
 
 193 "Error in the Heap."
 194 "Free memory : %d,%03d %s."
@@ -263,10 +264,10 @@
 
 200 "Compiling..."
 201 "Preparing compilation..."
-202 "Compilation is ended..."
+202 "Compilation finished..."
 203 "Preloading objects..."
 204 "Generating lists..."
-205 "Saving..."
+205 "Saving executable..."
 206 "Program:"
 207 "Error "
 208 " in the line "
@@ -289,7 +290,7 @@
 
 221 "Close the project?"
 222 "It is not possible to add this file."
-223 "First it is necessary to compile the project."
+223 "The project must be compiled first."
 
 224 "Program name."
 225 "Help message."
@@ -313,36 +314,36 @@
 
 241 "Debugging program..."
 
-242 "It is not possible to write the font."
+242 "The font cannot be written."
 243 "It is not a valid font map."
 
 244 "Font test:"
 246 "123ABCabc!?¥¤"
 
-250 "Push a button to exit"
+250 "Press a key to exit"
 251 "Enter destination drive :  "
 252 "Insert disk %d."
-253 "Full installation."
+253 "Installation complete."
 254 "Enter directory : %s"
 255 "Free space on drive : %d Kbytes."
 256 "Available drives : "
 257 "Error in installation."
-258 "File is spoilt."
-259 "File is not found."
+258 "The packed file is corrupted."
+259 "The packed file was not found."
 260 "There is insufficient free space on the hard drive."
 261 "Incorrect drive or directory."
 
-263 "Please select template file (IFS)."
-264 "Choose new file name"
+263 "Please select the typeface file (IFS) first."
+264 "Enter the new file name"
 
 # Explosion Generator
 
-300 "Explosions generator";
+300 "Explosion generator";
 301 "Type A."
 302 "Type B."
 303 "Type C."
 304 "Images"
-305 "Granulated"
+305 "Grain"
 
 306 "Invert"
 307 "Delete"
@@ -352,22 +353,22 @@
 311 "16 Colours"
 312 "32 Colours"
 
-313 "Editorial"
-314 "Fix"
+313 "Editable"
+314 "Fixed"
 
 315 "Direct from palette"
-316 "Edit each colour"
-317 "Edit each 2 col."
-318 "Edit each 4 col."
-319 "Edit each 8 col."
+316 "Every colour editable"
+317 "Editable every 2 col."
+318 "Editable every 4 col."
+319 "Editable every 8 col."
 
-320 "There is insufficient memory to complete the operation."
-321 "Wish to convert loaded maps?"
+320 "There is insufficient UNDO memory to complete the operation."
+321 "Do you wish to adapt the loaded maps?"
 
 322 "Windows colours:"
 323 "Background"
-324 "Paint"
-325 "Box"
+324 "Ink"
+325 "Bar"
 326 "Program editor:"
 327 "Cursor"
 328 "Font:"
@@ -387,7 +388,7 @@
 341 "Open sound..."
 342 "Warning: The file will be shown using a different palette"
 343 "If you want to see the file correctly, close and re-open the file."
-344 "Warning: The file is adaptable to a new palette"
+344 "Warning: The file will be adapted to the new palette"
 345 "The file may be damaged, are you sure?"
 346 "Open program..."
 347 "Find..."
@@ -397,7 +398,7 @@
 
 # Miscellaneous (latest texts added to lenguaje.div)
 
-350 "Trash-can"
+350 "Trash can"
 
 351 "Select the hard disk where to install the program and press"
 355 "the INSTALL button, insert the correct path and press ENTER."
@@ -407,7 +408,7 @@
 
 # 355 This text is defined after number 351
 
-356 "hard drive destination is invalid."
+356 "Invalid destination drive."
 357 "Error creating the installation. Insufficient memory."
 358 "Error creating the installation."
 359 "Installation disk(s) prepared."
@@ -421,7 +422,7 @@
 367 "DIV - Execution error"
 368 "Insufficient memory."
 369 "Too many processes at the same time."
-370 "Stack exceeded."
+370 "Stack overflow."
 371 "The DLL file could not be found."
 372 "The file with the system font is not found."
 373 "The file with the system graphics is not found."
@@ -429,13 +430,13 @@
 375 "Return with exit()"
 376 "Error: Mouse driver is not found, load your mouse driver or mouse.com."
 377 "There is insufficient free space on the hard disk %c:"
-378 "Some options could not work, it is necessary to free up %u Kb more."
+378 "Some options may not work, %u Kb more of free memory are needed."
 379 "Process list:"
 380 "Go to ..."
 381 "Error: "
 383 "Press OK if you see the screen correctly."
 384 "Video-mode test..."
-385 "Proceed with change of video-mode..."
+385 "The video mode will now be changed..."
 386 "If the screen is not seen correctly, wait a few seconds."
 
 387 "Option not available in the DEMO version."
@@ -447,9 +448,9 @@
 391 "This option requires a Pentium(tm) or higher PC."
 
 392 "Demonstration version"
-393 "This is not an evaluation copy"
-394 "from DIV Games Studio 2 limited"
-395 "for 31 program executions"
+393 "This is an evaluation copy"
+394 "of DIV Games Studio 2 limited"
+395 "to 31 program executions"
 
 396 "Execution number"
 
@@ -462,7 +463,7 @@
 ÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ
 
 400 "Search map"
-401 "Size of cells"
+401 "Tile size"
 402 "Hardness colour"
 403 "Remove minimums"
 404 "Creating map..."
@@ -470,7 +471,7 @@
 405 "Comments"
 406 "Symbols"
 407 "Reserved"
-408 "Pre-defined"
+408 "Predefined"
 409 "Numbers"
 410 "Literals"
 411 "Tabstops"
@@ -482,7 +483,7 @@
 416 "Hex"
 417 "Error [? F1]"
 
-418 "The file is already present on the drive."
+418 "The file is already up to date on the disk."
 
 419 "Images"
 
@@ -490,7 +491,7 @@
 
 421 "Volume"
 
-422 "Sprites generator"
+422 "Sprite generator"
 423 "Man"
 424 "Woman"
 425 "Child"
@@ -505,29 +506,29 @@
 434 "Calculating..."
 435 "\#<<"
 
-436 "Creating..."
+436 "Updating..."
 437 "Printing..."
 438 "Print list"
-439 "FILES:"
+439 "FILE:"
 
 440 "New 3D map ..."
 441 "Saving..."
 442 "Edit 3D map"
-443 "Editor"
-444 "Top"
+443 "Edit"
+444 "Vertex"
 445 "Line"
 446 "Sector"
 447 "Flag"
 
-448 "In printer"
-449 "In files:"
+448 "To printer"
+449 "To file:"
 
-450 "Wish to replace the files?"
+450 "Overwrite the file?"
 451 "FPGLIST.TXT"
 
 452 "There is no selected block."
-453 "Print list"
-454 "Full list"
+453 "Print listing"
+454 "Full listing"
 455 "Selected block"
 
 456 "\# Continue "
@@ -545,12 +546,12 @@
 464 "Original idea and program by: Daniel Navarro"
 465 "DX Rebirth & modern ports: Mike Green"
 466 "Auxiliary programming: Juanjo Garrido"
-467 "Program support: Fernando Pirez"
+467 "Program support: Fernando P‚rez"
 468 "Examples and tests: Antonio Marchal, Luis Sureda,"
 469 "Manuel Cabanas, Daniel Munoz"
 470 "Graphics: Santiago Garcia, Miguel Angel Carrillo,"
 471 "Carlos Cabanas, Rafael Barraso, Julio Cesar Lopez,"
-472 "Jose Fernandez, Eva Astorga, J.Ricardo Abell ,
+472 "Jose Fernandez, Eva Astorga, J.Ricardo Abell ,
 473 "Pablo de la Sierra"
 474 "Sound effects: Carlos Illana"
 475 "Moral support: Cesar Valencia"
@@ -593,24 +594,24 @@
 504 "\#Fade >"
 505 "\#Silence"
 506 "\#Copy"
-507 "\#Cut off"
+507 "\#Cut"
 508 "\#Paste"
 509 "\# Test "
 
 510 "\# Replace "
 511 "\# Add "
 
-512 "\# Copy in window "
+512 "\# Copy into window "
 513 "Close the song?"
 
 514 "Generating sprites"
 
 515 "Insert the disk number"
-516 "and press a button to continue."
+516 "and press a key to continue."
 517 "Pack files"
 518 "Code for Pentium"
 519 "\# Errors "
-520 "disk change."
+520 "Disk change."
 521 "File (FPG)."
 522 "Small font."
 523 "Big font."
@@ -622,18 +623,18 @@
 527 "\# Messages "
 
 528 "The specified drive or path is invalid."
-529 "The installation was interruped by user."
-530 "The error was produced while reading the files."
-531 "The error was produced while writting the files."
+529 "The installation was interrupted by the user."
+530 "An error occurred while reading the files."
+531 "An error occurred while writing the files."
 532 "There is insufficient space on the selected drive."
 533 "Insufficient memory to create the installation."
 534 "The internal FPG is invalid (missing graphics or control points)."
-535 "A VESA was not found (screen controller)."
+535 "A VESA driver was not found (screen controller)."
 536 "No hard disk was found to install on."
 
 537 "Error messages from installer"
 
-538 "\# Default messags "
+538 "\# Default messages "
 
 539 "Second font"
 540 "Invalid file, missing graphic %d."
@@ -670,16 +671,16 @@
 562 "CD"
 563 "Press OK to begin recording."
 564 "Press ESC to finish recording."
-565 "Font:"
+565 "Source:"
 566 "File:"
 567 "Test"
 
 568 "A new palette was read ..."
-569 "Convert to the current palette"
+569 "Adapt to the current palette"
 570 "Merge with the current palette"
 571 "Load the new palette"
 
-572 "Paintbrush\hl ... (system/brush.fpg)"
+572 "Brush ... (system/brush.fpg)"
 573 "Desktop textures ..."
 
 574 "Too many sounds copied onto desktop"
@@ -693,9 +694,9 @@
         TEXT FOR DIFFERENT MENU OPTIONS
 ÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ
 
-# The menus can have up to 25 options, the first start in the text
-# 750 and the others consecutively every 25 s, the texts that are defined for
-# Each menu are: icon_name.mnu, title bar, option 1, option 2, ...
+# The menus can have up to 25 options, the first one starts at text
+# 750 and the others follow every 25 texts, the texts that are defined for
+# each menu are: icon_name.mnu, title bar, option 1, option 2, ...
 
 750     # Main MENU
 
@@ -735,13 +736,13 @@
         "Resize..."
         "Search map..."
         "Edit map"
-        "Explosions Generator"
-        "Sprites Generator"
+        "Explosion Generator"
+        "Sprite Generator"
 
 825     # FPG FILE MENU
 
         "files"
-        "FPG MENU"
+        "FPG Menu"
         "New..."
         "Open file..."
         "Close"
@@ -769,7 +770,7 @@
         "SYSTEM Menu"
         "CDiv Player"
         "Clock"
-        "Trashcan"
+        "Trash can"
         "Calculator"
         "-Video-mode..."
         "Background..."
@@ -793,7 +794,7 @@
         "Compile [F11]"
         "Debug program [F12]"
         "-Create Installation..."
-        "Print list..."
+        "Print listing..."
 
 925     # sounds menu
 
@@ -820,7 +821,7 @@
         "Copy [CTRL+C]"
         "Paste [CTRL+V]"
         "-Go to... [F5]"
-        "Search... [CTRL+F]"
+        "Find... [CTRL+F]"
         "Repeat [CTRL+G]"
         "Replace... [CTRL+R]"
 
