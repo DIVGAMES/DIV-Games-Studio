@@ -52,7 +52,7 @@ void rectangle(byte c,int x,int y,int w,int h) {
 }
 
 ///////////////////////////////////////////////////////////////////////////////
-//      Save ( flag = 0 ) or retrieve ( flag = 1) of a virtual box
+//      Save (flag=0) or restore (flag=1) a virtual box
 ///////////////////////////////////////////////////////////////////////////////
 
 void save_restore(byte * p, int x, int y, int n, int flag) {
@@ -101,7 +101,7 @@ void put(int x,int y,int n) {
   wput_in_box(copy_buffer,vga_width,vga_width,vga_height,x,y,n);
 }
 
-void put_bw(int x,int y,int n) { // Puts a contrasting graphic (mouse editing)
+void put_bw(int x,int y,int n) { // Put a contrasting graphic (mouse in editing)
   int h,w;
   byte *p,*q;
   int skip_x, len_x, rest_x;
@@ -145,7 +145,7 @@ void put_bw(int x,int y,int n) { // Puts a contrasting graphic (mouse editing)
 }
 
 ///////////////////////////////////////////////////////////////////////////////
-//      Swap two memory blocks ( without requiring a third party)
+//      Swap two memory blocks (without needing a third one)
 ///////////////////////////////////////////////////////////////////////////////
 
 void memxchg(byte *d, byte *s, int n) {

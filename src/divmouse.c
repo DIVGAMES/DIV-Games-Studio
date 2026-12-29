@@ -32,7 +32,7 @@ int wmouse_in(int x, int y, int w, int h) {
 }
 
 //═════════════════════════════════════════════════════════════════════════════
-//      Place your mouse in the indicated position
+//      Place the mouse at the given position
 //═════════════════════════════════════════════════════════════════════════════
 
 void set_mouse(word x, word y) {

@@ -79,7 +79,7 @@ extern int fbuf; // Pointer to the buffer, end of the queue
 //═════════════════════════════════════════════════════════════════════════════
 
 extern int error_number;    // Error number
-extern int error_line;     // Line error (note, can be num_lines + 1)
+extern int error_line;     // Error line (note, can be num_lines + 1)
 extern int error_column;   // Error column num
 
 //═════════════════════════════════════════════════════════════════════════════
@@ -100,7 +100,7 @@ extern int error_column;   // Error column num
   int buffer_len;               // Buffer length
   int file_len;                 // File length ( < buffer_len)
 
-  int num_lines;               // Number of font lines
+  int num_lines;               // Number of source lines
   int line_num;                    // Current line being edited
   int column;                  // Current cursor column
   char * lptr;                  // Pointer to the current line in the file
@@ -1549,7 +1549,7 @@ void fill_colin(void) {  // Function to get the colors of the next line
 }
 
 //═════════════════════════════════════════════════════════════════════════════
-//      Printing functions of an edit window
+//      Drawing functions of an edit window
 //═════════════════════════════════════════════════════════════════════════════
 
 void _full(void) {
@@ -1681,7 +1681,7 @@ void _full(void) {
 }
 
 //═════════════════════════════════════════════════════════════════════════════
-//      Partial printing of an edit window (current line)
+//      Partial drawing of an edit window (current line)
 //═════════════════════════════════════════════════════════════════════════════
 
 void _partial(void) {
@@ -1775,7 +1775,7 @@ void _partial(void) {
 }
 
 //═════════════════════════════════════════════════════════════════════════════
-//      Printing of the scroll bars
+//      Draw the scroll bars
 //═════════════════════════════════════════════════════════════════════════════
 
 void scroll_bars(void) {
@@ -1819,7 +1819,7 @@ int get_slide_x(void) {
 }
 
 //═════════════════════════════════════════════════════════════════════════════
-//      Printing of the information bar
+//      Draw the information bar
 //═════════════════════════════════════════════════════════════════════════════
 
 void bar_info(void) {
@@ -2209,7 +2209,7 @@ void delete_text_cursor(void) {
 }
 
 //═════════════════════════════════════════════════════════════════════════════
-//      Printing of a character
+//      Draw a character
 //═════════════════════════════════════════════════════════════════════════════
 
 void put_char(byte * ptr, int w, byte c,int block) {
@@ -3347,7 +3347,7 @@ void goto_error(void) {
 }
 
 //═════════════════════════════════════════════════════════════════════════════
-// Listing printing option
+// Option to print the listing
 //═════════════════════════════════════════════════════════════════════════════
 
 int fp_full=1,fp_block=0;

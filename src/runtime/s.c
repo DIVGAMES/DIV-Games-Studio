@@ -69,7 +69,7 @@ static int mul_24(int a, int b) {
 }
 
 //════════════════════════════════════════════════════════════════════════════
-//  Muliply two 16:16 floating points
+//  Multiply two 16:16 floating points
 //════════════════════════════════════════════════════════════════════════════
 
 static unsigned int mul_16(long a, long b) {
@@ -78,7 +78,7 @@ static unsigned int mul_16(long a, long b) {
 }
 
 //════════════════════════════════════════════════════════════════════════════
-// Function to draw 2 sprites of a scroll, sorted by Z
+// Function to draw the sprites of a scroll, sorted by Z
 //════════════════════════════════════════════════════════════════════════════
 
 void draw_sprites_scroll(void) {
@@ -385,7 +385,7 @@ void set_scroll(int plane, int x, int y) {
 			_si = si;
 			nx = _nx;
 			x = iscroll[snum].w;
-			nt = 0; // number of stretches
+			nt = 0; // number of segments
 			fast[iscan].inc[0] = 0;
 			isdata = 0;
 			do {
@@ -529,7 +529,7 @@ void process_scan_right(void) {
 			if (fast[in].inc[1]) { // If it begins with foreground
 				fast[in].inc[1]--;
 			}
-			if (!fast[in].inc[1]) { // A couple of stretches finished
+			if (!fast[in].inc[1]) { // A couple of segments finished
 				fast[in].nt -= 2;
 				memmove(&fast[in].inc[0], &fast[in].inc[2], (max_inc - 2) * 2);
 
@@ -543,7 +543,7 @@ void process_scan_right(void) {
 		// 2nd, add pixel on the right
 
 		if (*si) {                 // If foreground incoming
-			if (fast[in].nt & 1) { // If stretch ends in foreground
+			if (fast[in].nt & 1) { // If the segment ends in foreground
 				if (fast[in].nt < max_inc)
 					fast[in].inc[fast[in].nt]++;
 			} else { // If it ends in background
@@ -551,7 +551,7 @@ void process_scan_right(void) {
 					fast[in].inc[fast[in].nt] = 1;
 			}
 		} else {                   // If background incoming
-			if (fast[in].nt & 1) { // If stretch ends in foreground
+			if (fast[in].nt & 1) { // If the segment ends in foreground
 				if (++fast[in].nt < max_inc)
 					fast[in].inc[fast[in].nt] = 1;
 			} else { // If it ends in background
@@ -615,7 +615,7 @@ void process_scan_left(void) {
 		// 2nd, add pixel on the left
 
 		if (*(si - iscroll[snum].w + 1)) { // If foreground incoming
-			if (!fast[in].inc[0]) {         // If stretch begins in foreground
+			if (!fast[in].inc[0]) {         // If the segment begins in foreground
 				fast[in].inc[1]++;
 			} else { // If it begins in background
 				fast[in].nt += 2;
@@ -1544,7 +1544,7 @@ void sp_clipped(byte *p, int x, int y, int width, int height, int flags) {
 
 void sp_scaled(byte *old_si, int x, int y, int width, int height, int xg, int yg, int size, int flags) {
 
-	int skip_x, len_x, rest_x; // Regarding screen
+	int skip_x, len_x, rest_x; // Relative to the screen
 	int skip_y, len_y, rest_y;
 	int xr, ixr, yr, iyr, old_xr, old_width;
 	byte *si, *di, c;
@@ -2725,9 +2725,9 @@ void draw_texts(int n) { // In: texts[]
 						break;
 				}
 
-			texts[n].w = 0; // Initializes region to flip for this text
+			texts[n].w = 0; // Initialize the region to blit for this text
 
-			x = texts[n].x; // X first character
+			x = texts[n].x; // X of the first character
 			y = texts[n].y; // Y
 
 			font = 0;

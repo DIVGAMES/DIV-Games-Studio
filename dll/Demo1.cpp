@@ -3,12 +3,12 @@
 #define GLOBALS
 #include "div.h"
 
-// The possible breaking points can be seen on DIV.H (search for Entry-Points)
+// The possible breakpoints can be seen in DIV.H (search for Entry-Points)
 
 void post_process_buffer(void) {
 
-  // Example of a breaking point. DIV calls this function to operate over the
-  // video buffer, before each dump.
+  // Example of a breakpoint. DIV calls this function to operate over the
+  // video buffer, before each blit.
 
 }
 

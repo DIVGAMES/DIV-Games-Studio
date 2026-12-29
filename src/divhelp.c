@@ -1206,7 +1206,7 @@ void blit_help(void) {
 }
 
 //═════════════════════════════════════════════════════════════════════════════
-//      Partial printing of an image
+//      Partial drawing of an image
 //═════════════════════════════════════════════════════════════════════════════
 
 void put_image_line(int n,int line_num,byte * di,int v_width) {
@@ -1230,7 +1230,7 @@ void put_image_line(int n,int line_num,byte * di,int v_width) {
 }
 
 //═════════════════════════════════════════════════════════════════════════════
-//      Printing of a character
+//      Draw a character
 //═════════════════════════════════════════════════════════════════════════════
 
 void put_chr(byte * ptr, int w, byte c,byte color) {

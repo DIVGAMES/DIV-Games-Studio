@@ -359,8 +359,8 @@ void add_code(int addr, int param, int op);
 #define lpri 33 // offset       Jump to the address, and load private vars.
 #define lcse 34 // offset       If switch <> expression, jump to the offset
 #define lcsr 35 // offset       If switch is not in the range, jump to the offset
-#define lshr 36 //              Rotate right (C mode, >>)
-#define lshl 37 //              Rotate left (C mode, <<)
+#define lshr 36 //              Shift right (C mode, >>)
+#define lshl 37 //              Shift left (C mode, <<)
 #define lipt 38 //              Increment and pointer
 #define lpti 39 //              Pointer and increment
 #define ldpt 40 //              Decrement and pointer
@@ -734,7 +734,7 @@ int program_type=0;
 
 //═════════════════════════════════════════════════════════════════════════════
 
-struct {      // Peephole, "sight" for the optimizer
+struct {      // Peephole for the optimizer
   int addr;    // Address
   int param;  // Tells whether that opcode has a parameter
   int op;     // Opcode
@@ -1583,7 +1583,7 @@ void lexer(void) {
 
     case l_lit:
       if (comment) { piece=p_rem; _source++; break; }
-      piece=p_lit; h=*_source; _ivnames=ivnames.b; // Literal between two h
+      piece=p_lit; h=*_source; _ivnames=ivnames.b; // Literal between two h (quotes)
       #ifdef FORMAT_LISTING
       t[0]=h;
       #endif
@@ -6598,7 +6598,7 @@ void compile_program(void) {
 
 // *** NOTE!!! *** maybe "addr" and that absurd check can be removed ...
 
-//struct {      // Optimization peephole, "sight"
+//struct {      // Optimization peephole
 //  int addr;    // Address
 //  int param;  // Tells the number of parameters of the instruction
 //  int op;     // Opcode
@@ -6866,7 +6866,7 @@ void plexer(void) {
 
     case l_lit:
       if (comment) { piece=p_rem; _source++; break; }
-      piece=p_lit; h=*_source; _ivnames=ivnames.b; // Literal between two h
+      piece=p_lit; h=*_source; _ivnames=ivnames.b; // Literal between two h (quotes)
       do { if (*++_source==cr) c_error(0,11);
            if (*_source==h)
              if (*(_source+1)==h) *_ivnames=*++_source; else *_ivnames=0;

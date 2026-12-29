@@ -2243,10 +2243,10 @@ void close_window(void) {
     update_dialogs(x,y,w,h);
   } else update_box(x,y,w,h);
 
-  if (n==1 || n==7) { // Dialogs bring the hiden[] to the foreground when closed
+  if (n==1 || n==7) { // Dialogs bring the hidden[] to the foreground when closed
     if (v.type==1 || v.type==7) { // Dialog over dialog only opens the last one
       v.foreground=1; blit_window(0);
-    } else if (mode>=100) for (n=0;n<max_windows;n++) if (hiden[n]) {
+    } else if (mode>=100) for (n=0;n<max_windows;n++) if (hidden[n]) {
       window[n].foreground=1;
       blit_window(n);
     }
@@ -2384,7 +2384,7 @@ void move_window_full(void) {
   if (v.foreground==1) wrectangle(v.ptr,w/big2,h/big2,c2,0,0,w/big2,h/big2);
 
   //───────────────────────────────────────────────────────────────────────────
-  // Check if you pressed double-click to auto deploy window
+  // Check for a double click, to place the window automatically
   //───────────────────────────────────────────────────────────────────────────
 
   x=0; // Now x tells whether the window is auto-placed
@@ -2673,7 +2673,7 @@ void restore_desktop(int x,int y,int w,int h) {
 }
 
 //═════════════════════════════════════════════════════════════════════════════
-//    Dumps a window, according this standard or obscured or not in the foreground
+//    Blit a window, normal or darkened depending on whether it is in the foreground
 //═════════════════════════════════════════════════════════════════════════════
 
 void blit_window(int m) {
@@ -2916,7 +2916,7 @@ int collides_with(int a, int x, int y, int w, int h) {
 }
 
 //═════════════════════════════════════════════════════════════════════════════
-//      Dump the virtual copy of the real screen (main display)
+//      Blit the virtual copy of the screen to the real one (main screen)
 //═════════════════════════════════════════════════════════════════════════════
 
 int do_read_mouse=1;
@@ -3114,8 +3114,8 @@ void new_window(voidReturnType init_handler) {
           window[1].foreground=0; blit_window(1);
         } else for (n=1;n<max_windows;n++)
           if (window[n].type && window[n].foreground==1) {
-            hiden[n-1]=1; window[n].foreground=0; blit_window(n);
-          } else hiden[n-1]=0;
+            hidden[n-1]=1; window[n].foreground=0; blit_window(n);
+          } else hidden[n-1]=0;
       } else {
         vtype=v.type; v.type=0;
         for (n=1;n<max_windows;n++) {
@@ -3228,7 +3228,7 @@ void new_window(voidReturnType init_handler) {
 }
 
 //═════════════════════════════════════════════════════════════════════════════
-//      Explode of a new window
+//      Explode a new window
 //═════════════════════════════════════════════════════════════════════════════
 
 void init_blit(void);
@@ -3418,8 +3418,8 @@ uint32_t colorkey=0;
         } else {
           for (n=1;n<max_windows;n++) {
             if (window[n].type && window[n].foreground==1) {
-              hiden[n-1]=1; window[n].foreground=0; blit_window(n);
-            } else hiden[n-1]=0;
+              hidden[n-1]=1; window[n].foreground=0; blit_window(n);
+            } else hidden[n-1]=0;
           }
         }
       }
@@ -3835,7 +3835,7 @@ fclose(f);
 
   determine_drives();
 
-  initialize_compiler(); // *** Compiler *** spaces of lower to 00
+  initialize_compiler(); // *** Compiler *** set the spaces of lower to 00
   init_lexcolor();
 
   if (!Interpreting) printf("%s",(char *)texts[13]);
@@ -5065,7 +5065,7 @@ void DaniDel(char *name) {
 }
 
 //////////////////////////////////////////////////////////////////////////////
-//  Dumps information in a file
+//  Dumps information to a file
 //////////////////////////////////////////////////////////////////////////////
 
 void DebugInfo(char *Msg)

@@ -64,7 +64,7 @@ typedef struct _process{
 typedef struct __mouse{
         int     x;      // Mouse X coordinate
         int     y;      // Mouse Y coordinate
-        int     z;      // Graphic print priority
+        int     z;      // Graphic drawing priority
         int     file;   // File containing the graphic
         int     graph;  // Graphic assigned to the mouse
         int     angle;  // Pointer angle
@@ -77,7 +77,7 @@ typedef struct __mouse{
 }_mouse;
 
 typedef struct __scroll{
-        int     z;              // Print priority
+        int     z;              // Drawing priority
         int     camera;         // Id of the process followed by the scroll (default 0-n/a)
         int     ratio;          // Background speed ratio (default 200, half of the first one)
         int     speed;          // Maximum scroll speed (foreground) (default 0-No limit)
@@ -90,7 +90,7 @@ typedef struct __scroll{
 }_scroll;
 
 typedef struct __m7{
-        int     z;              // Print priority
+        int     z;              // Drawing priority
         int     camera;         // Id of the process followed by the camera
         int     height;         // Camera height
         int     distance;       // Distance from the camera to the followed process
@@ -233,7 +233,7 @@ extern int	sprintf( char *__s, const char *__format, ... );
 
 // Miscellaneous
 extern char     *getenv( const char *__name );
-extern int      rand(int rang_low,int rang_hi);
+extern int      rand(int range_low,int range_hi);
 
 // Interrupts
 extern int      int386( int, union REGS *, union REGS * );

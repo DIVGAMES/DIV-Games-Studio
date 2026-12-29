@@ -1751,8 +1751,8 @@ void map2(void) {
 
     for (n=1;n<max_windows;n++)
     if (window[n].type && window[n].foreground==1) {
-      hiden[n]=1; window[n].foreground=0;
-    } else hiden[n]=0;
+      hidden[n]=1; window[n].foreground=0;
+    } else hidden[n]=0;
 
     zoom=v.map->zoom;
     zoom_x=v.map->zoom_x; zoom_y=v.map->zoom_y;
@@ -1881,7 +1881,7 @@ void map2(void) {
 
     v.map->zoom=zoom; v.map->zoom_x=zoom_x; v.map->zoom_y=zoom_y;
     v.map->zoom_cx=zoom_cx; v.map->zoom_cy=zoom_cy;
-    for (n=1;n<max_windows;n++) if (hiden[n]) window[n].foreground=1;
+    for (n=1;n<max_windows;n++) if (hidden[n]) window[n].foreground=1;
     v.foreground=1; v.state=1; v.type=100;
 
     compute_foreground();
@@ -2753,7 +2753,7 @@ int new_map(byte * minimap) {
 }
 
 //═════════════════════════════════════════════════════════════════════════════
-//     Open a map disc content
+//     Open a map stored on disk
 //═════════════════════════════════════════════════════════════════════════════
 
 int has_maps(void);
@@ -3063,7 +3063,7 @@ void save_map(void) {
 }
 
 //═════════════════════════════════════════════════════════════════════════════
-//      Create a new map reduced by render and can convert it to grayscale
+//      Create a new map reduced by rendering, optionally converted to grayscale
 //      used to create a hardness map
 //═════════════════════════════════════════════════════════════════════════════
 char cWidth[5];

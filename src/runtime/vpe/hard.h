@@ -57,7 +57,7 @@ typedef int32_t         VPEFixed;
 //=================
 struct MemInfo {
 	VPEDword	LargestBlockAvail;	// Largest block avalable
-	VPEDword	MaxUnlockedPage;	// Maximum ulocked page
+	VPEDword	MaxUnlockedPage;	// Maximum unlocked page
 	VPEDword	LargestLockablePage;	// Largest lockable page
 	VPEDword	LinearAddrSpace;	// Linear address space
 	VPEDword	NumFreePages;		// Number of free pages

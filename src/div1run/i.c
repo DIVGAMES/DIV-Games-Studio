@@ -1300,7 +1300,7 @@ void frame_start(void) {
 }
 
 //═════════════════════════════════════════════════════════════════════════════
-// End a frame and print the graphics
+// End a frame and draw the graphics
 //═════════════════════════════════════════════════════════════════════════════
 
 void dprocess_active_palette(void);

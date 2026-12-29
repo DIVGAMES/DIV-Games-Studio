@@ -124,7 +124,7 @@ static int superget = 0;
 
 //══════════════════════════════════════════════════════════════════════════
 
-static int line0;    // First line nunmber in the debugger window
+static int line0;    // First line number in the debugger window
 static byte *pline0; // Pointer to first line in debugger window
 
 static int mem1, mem2;                         // Current statement span in mem[] vector
@@ -556,7 +556,7 @@ static void dialog(voidReturnType init_handler) {
 		v.x = x;
 		v.y = y;
 
-		if ((ptr = (byte *)malloc(w * h)) != NULL) { // Window, free in close_window
+		if ((ptr = (byte *)malloc(w * h)) != NULL) { // Window, freed in close_window
 
 			//───────────────────────────────────────────────────────────────────────────
 			// Move windows to background if needed
@@ -625,7 +625,7 @@ static void dialog(voidReturnType init_handler) {
 }
 
 //═════════════════════════════════════════════════════════════════════════════
-//      Redraws a window (including tile bar and icons)
+//      Redraws a window (including title bar and icons)
 //═════════════════════════════════════════════════════════════════════════════
 
 static void redraw_window(void) {
@@ -2828,7 +2828,7 @@ static int executed_processes(void) {
 }
 
 //════════════════════════════════════════════════════════════════════════════
-//		Determins ids[] (process list, by execution order)
+//		Determines ids[] (process list, by execution order)
 //════════════════════════════════════════════════════════════════════════════
 
 static void determine_ids(void) {
@@ -5692,16 +5692,16 @@ unsigned int get_ticks(void) {
 #endif
 }
 
-void function_exec(int id, int n) { // ID, cicles
+void function_exec(int id, int n) { // ID, cycles
 	if (n > 0) f_time[id] += n;
 }
 
-void process_exec(int id, int n) { // ID, cicles
+void process_exec(int id, int n) { // ID, cycles
 	if (!debug_active) return;
 	if (n > 0) o[(mem[id + _Block] - obj_start) / obj_size].v4 += n;
 }
 
-void process_paint(int id, int n) { // ID, cicles
+void process_paint(int id, int n) { // ID, cycles
 	if (!debug_active) return;
 	if (n > 0) o[(mem[id + _Block] - obj_start) / obj_size].v5 += n;
 }

@@ -12,7 +12,7 @@ void FPG_update_listboxbr  (struct t_listboxbr * l);
 
 
 
-// Trash pain handerl
+// Trash paint handler
 void Bin1(void)
 {
 	int w=v.w,h=v.h;

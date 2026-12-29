@@ -368,14 +368,14 @@ void Desktop_Setup0(void)
 
 typedef struct _meminfo{
         unsigned long Largest_available_block; // largest block available
-        unsigned Max_unlocked_pages; // Maximum pages unblocked
+        unsigned Max_unlocked_pages; // Maximum unlocked pages
         unsigned Largest_lockable_page; // largest lockable page
         unsigned Linear_address_space; // Linear address space
         unsigned Available_free_pages; // Number of free pages available
         unsigned Free_physical_pages; // Number of free physical pages
         unsigned Total_physical_pages; // Total physical pages
         unsigned Free_linear_address_space; // Free linear address space
-        unsigned Page_file_size; // File size pages
+        unsigned Page_file_size; // Page file size
         unsigned reserved[3];
 }meminfo;
 

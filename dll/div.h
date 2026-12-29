@@ -89,7 +89,7 @@ typedef struct _process{
         int32_t             resolution;     // Coordinates resolution of process
         int32_t             radius;         // Radius for collision
         int32_t             wall;           // World wall
-        int32_t             sector;         // Wordl sector
+        int32_t             sector;         // World sector
         int32_t             nextsector;     // Next sector number
         int32_t             step;           // Height step
 }process;
@@ -262,8 +262,8 @@ void process_sound(char *sound,int32_t lenght); // Modify a new sound effect
 void process_fpg(char *fpg,int32_t fpg_lenght); // Modify a new FPG
 void process_map(char *map,int32_t map_lenght); // Modify a new MAP
 void process_fnt(char *fnt,int32_t fnt_lenght); // Modify a new FNT
-void background_to_buffer(void);            // Dump background to buffer
-void buffer_to_video(void);                 // Dump buffer to video
+void background_to_buffer(void);            // Blit background to buffer
+void buffer_to_video(void);                 // Blit buffer to video
 void post_process_scroll(void);             // Apply effect on scroll window
 void post_process_m7(void);                 // Apply effect on mode 7 window
 void post_process_buffer(void);             // Apply effect on buffer (video)
@@ -286,7 +286,7 @@ void ss_end(void);                          // Screen Saver ending function
 #define graphs			(_graphs)			// FPG / Graphic data
 
 #define sp              (*_sp)              // Stack pointer (as a mem[] index)
-#define wide            (*_wide)            // Screen wide (pixels)
+#define wide            (*_wide)            // Screen width (pixels)
 #define height          (*_height)          // Screen height (pixels)
 #define ss_time         (*_ss_time)         // ScreenSaver calling (def: 3000 = 30 seconds)
 #define ss_status       (*_ss_status)       // ScreenSaver status (0/1-Active)
@@ -340,7 +340,7 @@ EXTERN void  (*div_free  )( void *__ptr );             // Don't use free()!!!
 EXTERN FILE *(*div_fopen )(char *,char *);             // Don't use fopen()!!!
 EXTERN void  (*div_fclose)(FILE *);                    // Don't use fclose()!!!
 
-EXTERN int32_t   (*div_rand)(int32_t rang_low,int32_t rang_hi);    // Random between two numbers
+EXTERN int32_t   (*div_rand)(int32_t range_low,int32_t range_hi);    // Random between two numbers
 EXTERN void  (*div_text_out)(char *texts,int32_t x,int32_t y); // Screen print function
 
 // 컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴

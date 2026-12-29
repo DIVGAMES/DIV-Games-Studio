@@ -856,8 +856,8 @@ int new_window_load(voidReturnType init_handler,int nx,int ny)
           window[1].foreground=0; blit_window(1);
         } else for (n=1;n<max_windows;n++)
           if (window[n].type && window[n].foreground==1) {
-            hiden[n-1]=1; window[n].foreground=0; blit_window(n);
-          } else hiden[n-1]=0;
+            hidden[n-1]=1; window[n].foreground=0; blit_window(n);
+          } else hidden[n-1]=0;
       } else {
 */
         vtype=v.type; v.type=0;

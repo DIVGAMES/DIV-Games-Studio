@@ -130,7 +130,7 @@ void FPG2(void)
 	}
 	NewDacLoaded=0;
 */
-	if((drag==4)) { //Loose
+	if((drag==4)) { //Dropped
 		drag=5; free_drag=0;
 		
 		if(window[1].map->Code) {

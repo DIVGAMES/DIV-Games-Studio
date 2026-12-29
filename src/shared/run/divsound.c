@@ -640,8 +640,8 @@ int IsPlayingSound(int NumChannel)
 int LoadSong(char *ptr, int Len, int Loop)
 {
 #ifdef LIBRETRO
-  for (int con = 0; con < 128; con++) {
-    if (songs[con].music)
+  for (int ctr = 0; ctr < 128; ctr++) {
+    if (songs[ctr].music)
       continue;
     SDL_RWops *rw = SDL_RWFromMem(ptr, Len);
     if (!rw)
@@ -650,9 +650,9 @@ int LoadSong(char *ptr, int Len, int Loop)
     rw->close(rw);
     if (!music)
       return -1;
-    songs[con].music = music;
-    songs[con].loop = Loop;
-    return con;
+    songs[ctr].music = music;
+    songs[ctr].loop = Loop;
+    return ctr;
   }
 #else
 #if ! defined( __EMSCRIPTEN__ ) || defined (SDL2)

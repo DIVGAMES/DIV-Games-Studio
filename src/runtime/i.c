@@ -95,7 +95,7 @@ int process_level=0; // To count the cal/ret (for the debugger step)
 int nullstring[4];
 int nstring=0;
 
-int max,max_clock;        // Process in order or _Priority and _Z 
+int max,max_clock;        // Process in order of _Priority and _Z 
 extern int alt_x;
 #ifdef LIBRETRO
 int splashtime = 0;
@@ -1058,7 +1058,7 @@ void kernel_trace(void) {
 #endif // DEBUG
 
 ///////////////////////////////////////////////////////////////////////////////
-// Start a frame prepares timer variables turns and looks
+// Start a frame, prepare variables, blit and wait for the timer
 ///////////////////////////////////////////////////////////////////////////////
 
 float ffps=24.0f;
@@ -1141,7 +1141,7 @@ void frame_start(void) {
 	oclock=get_ticks();
 #endif
 
-  // Eliminate dead processes
+  // Delete dead processes
 
 	for (ide=id_start; ide<=id_end; ide+=iloc_len)
 		if (mem[ide+_Status]==1) 
@@ -1276,7 +1276,7 @@ void frame_start(void) {
 }
 
 //�����������������������������������������������������������������������������
-// Ends a frame and print graphics
+// End a frame and draw the graphics
 //�����������������������������������������������������������������������������
 
 void frame_end(void) {
@@ -1505,7 +1505,7 @@ void frame_end(void) {
 					} else if (otheride==2) {
 						readmouse();
 						x1s=-1;
-						v_function=-1; // No errors (don't show?)
+						v_function=-1; // No errors are raised
 						put_sprite(mouse->file,mouse->graph,mouse->x,mouse->y,mouse->angle,mouse->size,mouse->flags,mouse->region,copy_buffer,vga_width,vga_height);
 						mouse_x0=x0s;
 						mouse_x1=x1s;
@@ -1703,7 +1703,7 @@ void frame_end(void) {
 }
 
 ///////////////////////////////////////////////////////////////////////////////
-// Remove a process
+// Delete a process
 ///////////////////////////////////////////////////////////////////////////////
 
 void delete_process(int id) {
@@ -1831,7 +1831,7 @@ void finalization (void) {
 // Free ghost table
   free(initial_ghost);
 
-// Free quads
+// Free the table of squares
   free(squares);
 
 // Free system font

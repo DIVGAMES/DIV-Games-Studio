@@ -10,7 +10,7 @@ void ss_init(void) { // Function to start the screen saver.
 
 }
 
-void ss_frame(void) { // Puts "wide" points of black, randomly
+void ss_frame(void) { // Puts "wide" black pixels, randomly
   int x,y,n=0;
 
   for (n=0;n<wide;n++) {

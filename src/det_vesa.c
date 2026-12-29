@@ -36,7 +36,7 @@ void detect_vesa(void) { // Detects available video modes
 
 	modes=OSDEP_ListModes();
 
-	/* Check is there are any modes available */
+	/* Check if there are any modes available */
 	if(modes == 0 || modes == -1) {
 		// none, just list some standard ones for use in windowed mode.
 		video_modes[0].width=320; video_modes[0].height=240; video_modes[0].mode=1;

@@ -98,7 +98,7 @@ const sound_bits_16=16
 
 //컴� Scan codes 컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴
 
-// Note : These codes must match the HELP.DIV file (.1176)
+// Note: These codes must match the HELP.DIV file (.1176)
 
 const _esc=1
 const _f1=59
@@ -212,7 +212,7 @@ const _c_enter=28
 global struct mouse[0]
         x               // Mouse X coordinate
         y               // Mouse Y coordinate
-        z               // Graphic print priority
+        z               // Graphic drawing priority
         file            // File containing the graphic
         graph           // Graphic assigned to the mouse
         angle           // Pointer angle
@@ -227,7 +227,7 @@ global struct mouse[0]
 end
 
 global struct scroll[9]
-        z               // Print priority
+        z               // Drawing priority
         camera          // Id of the process followed by the scroll (default 0-n/a)
         ratio           // Background speed ratio (default 200, half of the first one)
         speed           // Maximum scroll speed (foreground) (default 0-No limit)
@@ -240,7 +240,7 @@ global struct scroll[9]
 end
 
 global struct m7[9]
-        z               // Print priority
+        z               // Drawing priority
         camera          // Id of the process followed by the camera
         height          // Camera height
         distance        // Distance from the camera to the followed process
@@ -287,7 +287,7 @@ global struct net[0]
 end
 
 global struct m8[9]
-        z               // Print priority
+        z               // Drawing priority
         camera          // Id of the process followed by the camera
         height          // Height of the camera relative to the process
         angle           // Camera up - down angle (-128,128)
@@ -322,7 +322,7 @@ end
 
 global timer[9]         // 10 millisecond counters for the user
 
-global text_z=-256      // Print priority of the texts
+global text_z=-256      // Drawing priority of the texts
 
 global fading=0         // Tells whether a fade is in progress
 
@@ -347,7 +347,7 @@ global channel[31]      // Information about the sound channels (1 if a sound wa
 
 global vsync=0          // Wait for the retrace (1-active, 0-inactive)
 
-global draw_z=-255      // Print priority of the drawing primitives
+global draw_z=-255      // Drawing priority of the drawing primitives
 
 global num_video_modes=0 // Number of video modes in struct video_modes[]
 
@@ -372,8 +372,8 @@ local struct reserved[0]
         frame_percent=0 // Percentage of frame elapsed
         box_x0=0        // Box occupied by the sprite each
         box_y0=0        //  time it is drawn, to perform
-        box_x1=0        //  partial dump and background restore
-        box_y1=0        //  partial (dump_type==partial_dump)
+        box_x1=0        //  the partial dump and restore of
+        box_y1=0        //  the background (dump_type==partial_dump)
         f_count=0       // Function nesting counter
         caller_id=0     // Calling process or function (0 if it was the kernel)
 end
@@ -386,7 +386,7 @@ local priority=0        // Process priority (higher is processed first)
 local ctype=0           // Coordinate type
 local x=0               // X coordinate
 local y=0               // Y coordinate
-local z=0               // Graphic print priority
+local z=0               // Graphic drawing priority
 local graph=0           // Graphic code for this process
 local flags=0           // +1 horiz. flip, +2 vert. flip, +4 Ghost
 local size=100          // Size of the process (as a percentage)
@@ -441,7 +441,7 @@ function 030 int map_put_pixel(0,0,0,0,0)          // Put a pixel on a graphic (
 function 031 int map_get_pixel(0,0,0,0)            // Read a pixel from a graphic (file,graph,x,y)
 function 032 int get_point(0,0,0,0,0)              // Read a control point of a graphic (file,graph,n,&x,&y)
 function 033 int clear_screen()                    // Clear the screen background
-function 034 int save(0,0,0)                       // Save a data block to disk ("file",address,long)
+function 034 int save(0,0,0)                       // Save a data block to disk ("file",address,length)
 function 035 int load(0,0)                         // Load a data block from disk ("file",address)
 function 036 int set_mode(0)                       // Set a new video mode, 320x200 by default (mode)
 function 037 int load_pcm(0,0)                     // Load a sound ("sound.pcm",loop) returns sound_id
@@ -460,7 +460,7 @@ function 049 int fget_dist(0,0,0,0)                // Return the distance from A
 function 050 int fget_angle(0,0,0,0)               // Return the angle from A to B (Ax,Ay,Bx,By)
 function 051 int play_cd(0,0)                      // Play an audio track (track,0:only the track 1:from it onwards)
 function 052 int stop_cd()                         // Stop the cd
-function 053 int is_playing_cd()                   // Tells whether a song is being heard (to implement the loop)
+function 053 int is_playing_cd()                   // Tells whether a song is being played (to implement the loop)
 function 054 int start_mode7(0,0,0,0,0,0)          // Create an m7 window (number 0..9,file,graph1,graph2,region,horizon)
 function 055 int stop_mode7(0)                     // Delete the m7 window (number 0..9)
 function 056 int advance(0)                        // Advance the process "n" in its angle (n)
@@ -507,7 +507,7 @@ function 086 int path_free(0,0,0,0,0)              // Determine whether a point 
 function 087 int new_map(0,0,0,0,0)                // Create a new map (width,height,center_x,center_y,color)
 
 function 088 int load_wld(0,0)                     // Load a mode 8 map ("file_name",fpg_number)
-function 089 int start_mode8(0,0,0)                // Initialize mode 8 (ide_camera,num_mode8,num_region)
+function 089 int start_mode8(0,0,0)                // Initialize mode 8 (camera_id,num_mode8,num_region)
 function 090 int go_to_flag(0)                     // Place an m8 object on a flag (flag)
 function 091 int set_sector_height(0,0,0)          // Modify the heights of a mode 8 zone (sector,floor(-1 untouched),ceiling(-1 untouched))
 function 092 int get_sector_height(0,0,0)          // Return the heights of a mode 8 zone (sector,&floor,&ceiling)
@@ -561,7 +561,7 @@ function 136 int remove(0)                         // Delete files or directorie
 
 function 137 int disk_free(0)                      // Free space on a drive (in Kbs)
 function 138 int memory_free()                     // Available memory (in Kbs)
-function 139 int ignore_error(0)                   // Ignore a runtime error (number)
+function 139 int ignore_error(0)                   // Ignore an execution error (number)
 
 function 140 int save_pcx(0,0,0)                   // Save a map as pcx (file,graph,"file.pcx");
 

@@ -851,7 +851,7 @@ fprintf(stdout,
         "[IDE - create_installation] creating package for %d asset(s)...\n", nfiles);
 fflush(stdout);
 
-  // *** Eliminate duplicate files
+  // *** Delete duplicate files
   
   if ((MyHeaderSetup=(HeaderSetup *)malloc(nfiles*sizeof(HeaderSetup)))==NULL) {
     v_text=(char *)texts[357]; dialog(err0);
@@ -1369,7 +1369,7 @@ fflush(stdout);
 }
 
 //═════════════════════════════════════════════════════════════════════════════
-//  Compresses a file to another , using zlib (returns -1 if error)
+//  Compress one file into another, using zlib (returns -1 if error)
 //═════════════════════════════════════════════════════════════════════════════
 
 int compress_file(FILE * end, FILE * fout, unsigned long len) {
@@ -1416,7 +1416,7 @@ int copy_file(FILE * end, FILE * fout, unsigned long len, int patch) {
 }
 
 //═════════════════════════════════════════════════════════════════════════════
-// Copy the installation destination disk
+// Copy the installation to the destination disk
 //═════════════════════════════════════════════════════════════════════════════
 
 unsigned int GetFreeDrive(char drive) {
@@ -1497,8 +1497,8 @@ int FileCopyICE(char *org,char *dest,int vols,int _text) { // Returns 0 -Error ,
       }
     }
 
-    if(totfree>16384) { // Enough disk space to record 16384 bytes
-      if(len>16384) { // Enough to save complete 16384 bytes block
+    if(totfree>16384) { // Enough disk space to save 16384 bytes
+      if(len>16384) { // A whole block of 16384 bytes can be saved
         fread(buffer,1,16384,end);
         if (fwrite(buffer,1,16384,fout)!=16384) { retval=0; break; }
         len-=16384;

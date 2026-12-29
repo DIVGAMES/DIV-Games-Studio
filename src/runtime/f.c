@@ -1434,7 +1434,7 @@ void write_int(void) {
 }
 
 //����������������������������������������������������������������������������
-//      Delete_text(t_id o all_text)
+//      Delete_text(t_id or all_text)
 //����������������������������������������������������������������������������
 
 void delete_text(void) {
@@ -1858,7 +1858,7 @@ void clear_screen(void) {
 }
 
 //����������������������������������������������������������������������������
-//      Save(file,offset,long)
+//      Save(file,offset,length)
 //����������������������������������������������������������������������������
 
 #ifdef DEBUG // Version with debugger.
@@ -3282,7 +3282,7 @@ function 135 int mkdir(0)           // Create a new directory (relative to the c
 function 136 int remove(0)          // Delete files or directories (wildcards are accepted) (auto rmdir)
 function 137 int disk_free(0)       // Free space on a drive (in Kbs)
 function 138 int memory_free()      // Available memory (in Kbs)
-function 139 int ignore_error(0)    // Ignore a runtime error (number)
+function 139 int ignore_error(0)    // Ignore an execution error (number)
 */
 
 //����������������������������������������������������������������������������
@@ -3680,7 +3680,7 @@ void remove_file(void) {
 /*
 function 137 int disk_free(0)                      // Free space on a (drive), in bytes
 function 138 int memory_free()                     // Available memory (in Kbs)
-function 139 int ignore_error(0)                   // Ignore a runtime error (number)
+function 139 int ignore_error(0)                   // Ignore an execution error (number)
 */
 
 typedef struct _meminfo{

@@ -497,7 +497,7 @@ void read_joy(void);
 #define _Ctype      25 //Tells whether it is relative to the screen, parallax or mode 7
 #define _X          26 //X coordinate (of the graphic's center of gravity)
 #define _Y          27 //Y coordinate (ditto)
-#define _Z          28 //Z coordinate (Print priority)
+#define _Z          28 //Z coordinate (Drawing priority)
 #define _Graph      29 //Graphic code (matches the files)
 #define _Flags      30 //Defines horizontal and vertical mirroring
 #define _Size       31 //Size (%) of the graphic
@@ -687,7 +687,7 @@ GLOBAL FNTTABLE * fnt;
 GLOBAL fnt_info f_i[max_fonts];
 
 //═════════════════════════════════════════════════════════════════════════════
-// Text printing system
+// Text drawing system
 //═════════════════════════════════════════════════════════════════════════════
 
 #define max_texts 256  // Maximum number of texts at runtime
@@ -706,7 +706,7 @@ typedef struct _t_text {
 GLOBAL t_text texts[max_texts+1];
 
 //═════════════════════════════════════════════════════════════════════════════
-// Graphic primitives printing system
+// Graphic primitives drawing system
 //═════════════════════════════════════════════════════════════════════════════
 
 #define max_drawings 16384 // Maximum number of primitives at runtime
@@ -827,7 +827,7 @@ GLOBAL int last_clock;
 GLOBAL double fclock,iclock;
 GLOBAL int game_fps;
 
-GLOBAL int max_skips;                  // Ma number of skipped frames
+GLOBAL int max_skips;                  // Max number of skipped frames
 GLOBAL int dfps;
 GLOBAL SDL_Joystick * divjoy;
 GLOBAL int skip_blit,skipped_blits;
@@ -854,7 +854,7 @@ GLOBAL int buffer_width,buffer_height;         // Width & Height of buffer
 // int      1   width
 // int      1   height
 // int      1   n - number of points
-// short  2*n   pooints {x,y}
+// short  2*n   points {x,y}
 // char   w*h   graphic data
 // --------------------- N ---------------------------
 

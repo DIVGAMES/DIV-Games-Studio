@@ -248,7 +248,7 @@ void wrectangle(byte*copy_buffer,int copy_width,int copy_height,byte c,int x,int
 }
 
 //═════════════════════════════════════════════════════════════════════════════
-//      Puts a graph
+//      Put a graphic
 //═════════════════════════════════════════════════════════════════════════════
 
 void wput(byte*copy_buffer,int copy_width,int copy_height,int x,int y,int n) {
@@ -440,7 +440,7 @@ void bwput_in_box(byte*copy_buffer,int real_copy_width,int copy_width,int copy_h
 }
 
 //═════════════════════════════════════════════════════════════════════════════
-//      Dump window
+//      Blit a window
 //═════════════════════════════════════════════════════════════════════════════
 
 void wblit(byte*copy_buffer,int copy_width,int copy_height,
@@ -566,7 +566,7 @@ void wblit_dark(byte*copy_buffer,int copy_width,int copy_height,
 }
 
 //═════════════════════════════════════════════════════════════════════════════
-//      Text printing functions
+//      Text drawing functions
 //═════════════════════════════════════════════════════════════════════════════
 typedef  struct { byte w; word offset; } sschar;
 // * glyph;

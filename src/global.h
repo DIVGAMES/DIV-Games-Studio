@@ -848,11 +848,11 @@ GLOBAL_DATA char drives[26+1];
 GLOBAL_DATA char shift_status,ascii,scan_code;
 
 GLOBAL_DATA char full[_MAX_PATH+1];
-GLOBAL_DATA char file_mask[512]; // Mask with which the dir is done
+GLOBAL_DATA char file_mask[512]; // Mask used to list the directory
 GLOBAL_DATA char input[512];   // Dialog box to enter the name
 //GLOBAL_DATA int input_len;
 
-GLOBAL_DATA int hiden[max_windows]; // Windows hidden when opening a dialog
+GLOBAL_DATA int hidden[max_windows]; // Windows hidden when opening a dialog
 
 GLOBAL_DATA struct tmapinfo * windows_to_create[max_windows];
 GLOBAL_DATA int num_windows_to_create;
@@ -1051,7 +1051,7 @@ void wdown(int a);
 void create_gradient(struct _gcolor * t_gradient,byte * gradient_buf);
 
 GLOBAL_DATA byte desktop_gradient[128];
-GLOBAL_DATA byte explo_gradient[128];
+GLOBAL_DATA byte explosion_gradient[128];
 
 GLOBAL_DATA byte * gradient_buf;
 GLOBAL_DATA struct _gcolor * t_gradient;

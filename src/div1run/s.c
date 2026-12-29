@@ -310,7 +310,7 @@ void set_scroll(int plane,int x,int y) {
 }
 
 //════════════════════════════════════════════════════════════════════════════
-// Recompute the string of increments for a scan (0..vga_height-1)
+// Recompute the list of increments for a scan (0..vga_height-1)
 //════════════════════════════════════════════════════════════════════════════
 
 void process_scan(int n) { // Reprocess a scan completely
@@ -1248,7 +1248,7 @@ void sp_rotated(byte * si, int x, int y, int width, int height, int xg, int yg,
 }
 
 //════════════════════════════════════════════════════════════════════════════
-// Printing of a rotated and scaled sprite, without clipping
+// Draw a rotated and scaled sprite, without clipping
 //════════════════════════════════════════════════════════════════════════════
 
 void sp_scanc(byte * p,short n,short m,short o,byte * si,int width,int x0,int y0,int x1,int y1) {
@@ -1282,7 +1282,7 @@ void sp_scancg(byte * p,short n,short m,short o,byte * si,int width,int x0,int y
 }
 
 //════════════════════════════════════════════════════════════════════════════
-// Printing of a rotated and scaled sprite, clipping
+// Draw a rotated and scaled sprite, clipping
 //════════════════════════════════════════════════════════════════════════════
 
 void sp_scan(byte * p,short n,byte * si,int width,int x0,int y0,int x1,int y1) {

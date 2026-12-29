@@ -1188,7 +1188,7 @@ void create_thumb_PCM(struct t_listboxbr * l)
                   thumb[num].status=-1;
                   return;
                 }
-                //printf("16 a 8 ...\n");
+                //printf("16 to 8 ...\n");
                 for(x=0;x<length;x++) {
                         BufferOut[x]=0x80+(BuffAux[x]>>8);
                 }

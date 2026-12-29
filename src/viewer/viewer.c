@@ -57,7 +57,7 @@ void lfset(void *buf, long c, long d) {
 void rescale_sprite3d(buffer_sprite3d  *sbuffer);
 
 //─────────────────────────────────────────────────────────────────────────────
-//  Procedure that initializes the viewfinder
+//  Procedure that initializes the viewer
 //─────────────────────────────────────────────────────────────────────────────
 
 buffer_sprite3d *viewer_init(lptviewer render_data)
@@ -122,7 +122,7 @@ buffer_sprite3d *viewer_init(lptviewer render_data)
 }
 
 //─────────────────────────────────────────────────────────────────────────────
-//  Procedure that manages the viewfinder
+//  Procedure that manages the viewer
 //─────────────────────────────────────────────────────────────────────────────
 
 void viewer_loop(lptviewer render_data)

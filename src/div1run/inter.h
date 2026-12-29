@@ -289,7 +289,7 @@ void read_joy(void);
 #define _Ctype      21 //Tells whether it is relative to the screen, parallax or mode 7
 #define _X          22 //X coordinate (of the graphic's center of gravity)
 #define _Y          23 //Y coordinate (ditto)
-#define _Z          24 //Z coordinate (Print priority)
+#define _Z          24 //Z coordinate (Drawing priority)
 #define _Graph      25 //Graphic code (matches the files)
 #define _Flags      26 //Defines horizontal and vertical mirroring
 #define _Size       27 //Size (%) of the graphic
@@ -450,7 +450,7 @@ GLOBAL FNTTABLE * fnt;
 GLOBAL fnt_info f_i[max_fonts];
 
 //═════════════════════════════════════════════════════════════════════════════
-// Text printing system
+// Text drawing system
 //═════════════════════════════════════════════════════════════════════════════
 
 #define max_texts 256  // Maximum number of texts at runtime
