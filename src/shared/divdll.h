@@ -51,10 +51,10 @@ void  DIV_UnLoadDll(PE *);
 void  DIV_UnImportDll(PE *pefile);
 void  LookForAutoLoadDlls(void);
 
-extern void (*COM_export)(char *name,void *dir,int nparms);
+extern void (*COM_export)(char *name,void *addr,int nparms);
 extern PE      *pe[128];
 extern int     nDLL;
-extern void    *ExternDirs[1024];
+extern void    *ExternAddrs[1024];
 
 #define COMMON_PARAMS   void *(*DIV_import)(char *name),\
                         void (*DIV_export)(char *name,void *obj)

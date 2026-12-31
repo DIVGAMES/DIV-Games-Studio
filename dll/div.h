@@ -1,6 +1,6 @@
 
 // 컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴
-// DIV Games Studio - Dinamic Link Library - Header File (c) 2016 DX Games.
+// DIV Games Studio - Dynamic Link Library - Header File (c) 2016 DX Games.
 // 컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴
 
 #ifndef __DIV_H_
@@ -32,8 +32,9 @@ typedef unsigned char byte;
 #define NULL            0
 #endif
 
-#define long_header     9
-#define end_struct      long_header+14+10*10+10*7+8+11+9+10*4+1026+146+32*3
+#define DIV_HEADER_LEN  9
+#define long_header     DIV_HEADER_LEN  // Old name, kept so existing DLL sources still compile
+#define end_struct      DIV_HEADER_LEN+14+10*10+10*7+8+11+9+10*4+1026+146+32*3
 
 #define COMMON_PARAMS   void *(*DIV_import)(char *name),\
                         void (*DIV_export)(char *name,void *obj)
@@ -50,7 +51,7 @@ typedef struct __reserved{
         int32_t     idscan;        // Collisions
         int32_t     block;         // Process type
         int32_t     blscan;        // Last getid()
-        int32_t     status;        // Actual status
+        int32_t     status;        // Current status
         int32_t     param_number;  // Number of parameters
         int32_t     param;         // Pointer to parameters
         int32_t     ip;            // Program counter
@@ -88,7 +89,7 @@ typedef struct _process{
         int32_t             resolution;     // Coordinates resolution of process
         int32_t             radius;         // Radius for collision
         int32_t             wall;           // World wall
-        int32_t             sector;         // Wordl sector
+        int32_t             sector;         // World sector
         int32_t             nextsector;     // Next sector number
         int32_t             step;           // Height step
 }process;
@@ -210,7 +211,7 @@ typedef struct __video_modes{
 }_video_modes;
 
 // 컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴
-// Description of some basic DIV archives (for modifying them once loaded)
+// Description of some basic DIV files (for modifying them once loaded)
 // 컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴
 
 typedef struct _FPGHEADER{
@@ -244,9 +245,9 @@ typedef struct _FNTBODY{
 }FNTBODY;
 
 
-typedef struct _t_g { // Estructura para un fpg
-  int * * fpg; // Fichero cargado en memoria
-  int * * grf; // Punteros a los gr쟣icos (g[n].grf[000..999])
+typedef struct _t_g { // Structure for an fpg
+  int * * fpg; // File loaded in memory
+  int * * grf; // Pointers to the graphics (g[n].grf[000..999])
 }t_g;
 
 // 컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴
@@ -261,14 +262,14 @@ void process_sound(char *sound,int32_t lenght); // Modify a new sound effect
 void process_fpg(char *fpg,int32_t fpg_lenght); // Modify a new FPG
 void process_map(char *map,int32_t map_lenght); // Modify a new MAP
 void process_fnt(char *fnt,int32_t fnt_lenght); // Modify a new FNT
-void background_to_buffer(void);            // Dump background to buffer
-void buffer_to_video(void);                 // Dump buffer to video
+void background_to_buffer(void);            // Blit background to buffer
+void buffer_to_video(void);                 // Blit buffer to video
 void post_process_scroll(void);             // Apply effect on scroll window
 void post_process_m7(void);                 // Apply effect on mode 7 window
 void post_process_buffer(void);             // Apply effect on buffer (video)
 void post_process(void);                    // Modify process variables
 void put_sprite(unsigned char * si, int32_t x,  // Put one sprite
-     int32_t y, int32_t an, int32_t al, int32_t xg, int32_t yg, int32_t ang, int32_t size, int32_t flags);
+     int32_t y, int32_t w, int32_t h, int32_t xg, int32_t yg, int32_t ang, int32_t size, int32_t flags);
 void ss_init(void);                         // Screen Saver initialisation function
 void ss_frame(void);                        // Screen Saver frame function
 void ss_end(void);                          // Screen Saver ending function
@@ -285,7 +286,7 @@ void ss_end(void);                          // Screen Saver ending function
 #define graphs			(_graphs)			// FPG / Graphic data
 
 #define sp              (*_sp)              // Stack pointer (as a mem[] index)
-#define wide            (*_wide)            // Screen wide (pixels)
+#define wide            (*_wide)            // Screen width (pixels)
 #define height          (*_height)          // Screen height (pixels)
 #define ss_time         (*_ss_time)         // ScreenSaver calling (def: 3000 = 30 seconds)
 #define ss_status       (*_ss_status)       // ScreenSaver status (0/1-Active)
@@ -339,8 +340,8 @@ EXTERN void  (*div_free  )( void *__ptr );             // Don't use free()!!!
 EXTERN FILE *(*div_fopen )(char *,char *);             // Don't use fopen()!!!
 EXTERN void  (*div_fclose)(FILE *);                    // Don't use fclose()!!!
 
-EXTERN int32_t   (*div_rand)(int32_t rang_low,int32_t rang_hi);    // Random between two numbers
-EXTERN void  (*div_text_out)(char *texto,int32_t x,int32_t y); // Screen print function
+EXTERN int32_t   (*div_rand)(int32_t range_low,int32_t range_hi);    // Random between two numbers
+EXTERN void  (*div_text_out)(char *texts,int32_t x,int32_t y); // Screen print function
 
 // 컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴
 // Macros to get parameters and return values in new functions
@@ -379,16 +380,16 @@ EXTERN void  (*div_text_out)(char *texto,int32_t x,int32_t y); // Screen print f
 // Games exported structures (see documentation - Language - Global - Structures)
 // 컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴
 
-#define MOUSE       ((_mouse       *)&mem[long_header])
-#define SCROLL      ((_scroll      *)&mem[long_header+14])
-#define M7          ((_m7          *)&mem[long_header+14+10*10])
-#define JOY         ((_joy         *)&mem[long_header+14+10*10+10*7])
-#define SETUP       ((_setup       *)&mem[long_header+14+10*10+10*7+8])
-#define NET         ((_net         *)&mem[long_header+14+10*10+10*7+8+11])
-#define M8          ((_m8          *)&mem[long_header+14+10*10+10*7+8+11+9])
-#define DIRINFO     ((_dirinfo     *)&mem[long_header+14+10*10+10*7+8+11+9+10*4])
-#define FILEINFO    ((_fileinfo    *)&mem[long_header+14+10*10+10*7+8+11+9+10*4+1026])
-#define VIDEO_MODES ((_video_modes *)&mem[long_header+14+10*10+10*7+8+11+9+10*4+1026+146])
+#define MOUSE       ((_mouse       *)&mem[DIV_HEADER_LEN])
+#define SCROLL      ((_scroll      *)&mem[DIV_HEADER_LEN+14])
+#define M7          ((_m7          *)&mem[DIV_HEADER_LEN+14+10*10])
+#define JOY         ((_joy         *)&mem[DIV_HEADER_LEN+14+10*10+10*7])
+#define SETUP       ((_setup       *)&mem[DIV_HEADER_LEN+14+10*10+10*7+8])
+#define NET         ((_net         *)&mem[DIV_HEADER_LEN+14+10*10+10*7+8+11])
+#define M8          ((_m8          *)&mem[DIV_HEADER_LEN+14+10*10+10*7+8+11+9])
+#define DIRINFO     ((_dirinfo     *)&mem[DIV_HEADER_LEN+14+10*10+10*7+8+11+9+10*4])
+#define FILEINFO    ((_fileinfo    *)&mem[DIV_HEADER_LEN+14+10*10+10*7+8+11+9+10*4+1026])
+#define VIDEO_MODES ((_video_modes *)&mem[DIV_HEADER_LEN+14+10*10+10*7+8+11+9+10*4+1026+146])
 
 // 컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴
 // Definition to get the offset of objects

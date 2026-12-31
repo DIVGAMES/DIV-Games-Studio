@@ -61,13 +61,13 @@ static int ft_fps;
 static int saw_frame_time;
 static int av_fps;
 
-extern double freloj, ireloj;
+extern double fclock, iclock;
 extern int dfps;
-extern int max_saltos;
-extern int get_reloj(void);
-extern double div1_freloj, div1_ireloj;
-extern int div1_dfps, div1_max_saltos;
-extern int div1_get_reloj(void);
+extern int max_skips;
+extern int get_clock(void);
+extern double div1_fclock, div1_iclock;
+extern int div1_dfps, div1_max_skips;
+extern int div1_get_clock(void);
 
 struct div_runtime {
 	int (*boot)(const char *path);
@@ -88,13 +88,13 @@ static int div2_frame(void) {
 }
 
 static const struct div_runtime div1 = {
-	div1_lr_boot, div1_lr_frame, div1_lr_unload, div1_get_reloj,
-	&div1_freloj, &div1_ireloj, &div1_dfps, &div1_max_saltos, 10, "DIV1",
+	div1_lr_boot, div1_lr_frame, div1_lr_unload, div1_get_clock,
+	&div1_fclock, &div1_iclock, &div1_dfps, &div1_max_skips, 10, "DIV1",
 };
 
 static const struct div_runtime div2 = {
-	div_lr_boot, div2_frame, div_lr_unload_music, get_reloj,
-	&freloj, &ireloj, &dfps, &max_saltos, 1, "DIV2",
+	div_lr_boot, div2_frame, div_lr_unload_music, get_clock,
+	&fclock, &iclock, &dfps, &max_skips, 1, "DIV2",
 };
 
 static const struct div_runtime *runtime = &div2;

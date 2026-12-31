@@ -17,7 +17,7 @@ OSDEP_Surface *OSDEP_zoomsurface = NULL;
 OSDEP_Color OSDEP_pal[256];
 
 extern int vwidth, vheight;
-extern int vga_an, vga_al;
+extern int vga_width, vga_height;
 
 int sw, sh;
 int fullscreen = 0;
@@ -264,10 +264,10 @@ void OSDEP_Flip(OSDEP_Surface *s) {
 		return;
 #endif	
 
-	if((vwidth == vga_an && vheight == vga_al) || (vwidth == 0 && vheight == 0)) {
+	if((vwidth == vga_width && vheight == vga_height) || (vwidth == 0 && vheight == 0)) {
 		SDL_BlitSurface(s, NULL, OSDEP_screen, NULL);
 	} else {
-		OSDEP_zoomsurface = zoomSurface(s, (float)vwidth/vga_an, (float)vheight/vga_al, 1);
+		OSDEP_zoomsurface = zoomSurface(s, (float)vwidth/vga_width, (float)vheight/vga_height, 1);
 		// Clear screen
 		SDL_FillRect(OSDEP_screen, NULL, 0);
 		SDL_BlitSurface(OSDEP_zoomsurface, NULL, OSDEP_screen, NULL);
