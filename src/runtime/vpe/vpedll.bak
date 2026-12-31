@@ -257,7 +257,7 @@ void loop_mode8(void)
         m8[i].angle=128;
       if (m8[i].angle<-128)
         m8[i].angle=-128;
-      SetViewDir(ActView,0,m8[i].angle);
+      SetViewDir(ActiveView,0,m8[i].angle);
       for (j=0;j<Objects.Number;j++) {
         po=(struct Object *)Objects.ptr[j];
         po->TC.pPic=po->TC.pic_render[i];
@@ -855,10 +855,10 @@ int begin=opstack[sp  ];
     return;
   }
   VPE_fog=1;
-  ActView->FIni= (begin)<<16 ;
-  ActView->FLen= (end-begin)<<16 ;
-  if(ActView->FLen<ActView->FIni*2)
-    ActView->FLen=ActView->FIni*2;
+  ActiveView->FogStart= (begin)<<16 ;
+  ActiveView->FogLength= (end-begin)<<16 ;
+  if(ActiveView->FogLength<ActiveView->FogStart*2)
+    ActiveView->FogLength=ActiveView->FogStart*2;
 }
 
 void set_env_color(void)

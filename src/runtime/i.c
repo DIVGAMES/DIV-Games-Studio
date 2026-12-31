@@ -92,8 +92,8 @@ int blit_time=0;
 
 int process_level=0; // To count the cal/ret (for the debugger step)
 
-int nullstring[4];
-int nstring=0;
+int temp_strings[4];
+int temp_string_index=0;
 
 int max,max_clock;        // Process in order of _Priority and _Z 
 extern int alt_x;
@@ -595,12 +595,12 @@ init_rnd(dtime);
   nomitted=0;
 
   #ifdef DEBUG
-  debugger_step=0; call_to_debug=0; process_stoped=0;
+  debugger_step=0; call_to_debug=0; process_stopped=0;
   #endif
 
   skip_blit=0; skipped_blits=0;
 
-  init_sin_cos(); // Sine and cosine tables for mode7
+  init_sin_cos(); // Sine and cosine tables for mode 7
 
   memcpy(palette,system_dac,768); update_palette();
 
@@ -902,9 +902,9 @@ void exec_process(void) {
 
 	oclock=get_ticks();
 
-	if (process_stoped) {
-		id=ide=process_stoped;
-		process_stoped=0;
+	if (process_stopped) {
+		id=ide=process_stopped;
+		process_stopped=0;
 		goto continue_process;
 	}
 
@@ -988,9 +988,9 @@ void trace_process(void) {
 
 	ide=0; max=0x80000000;
 
-	if (process_stoped) {
-		id=ide=process_stoped;
-		process_stoped=0;
+	if (process_stopped) {
+		id=ide=process_stopped;
+		process_stopped=0;
 		goto continue_process;
 	}
 
@@ -1044,7 +1044,7 @@ void kernel_trace(void) {
 		#include "debug/kernel.cpp"
 	}
 
-	process_stoped=id; return;
+	process_stopped=id; return;
 
 	next_process1:
 	mem[ide+_Executed]=1;
@@ -1224,7 +1224,7 @@ void frame_start(void) {
 	overall_clock=oclock=get_ticks();
 #endif
 
-// Mark all proceeses as "not executed"
+// Mark all processes as "not executed"
 
 	for (ide=id_start; ide<=id_end; ide+=iloc_len)
 		mem[ide+_Executed]=0;
@@ -1493,10 +1493,10 @@ void frame_end(void) {
 								break;
 
 						if (n<max_texts) {
-							memb[nullstring[0]*4]=0; // The text "in the air" is never shown
-							memb[nullstring[1]*4]=0;
-							memb[nullstring[2]*4]=0;
-							memb[nullstring[3]*4]=0;
+							memb[temp_strings[0]*4]=0; // Clear the temporary strings before drawing the frame
+							memb[temp_strings[1]*4]=0;
+							memb[temp_strings[2]*4]=0;
+							memb[temp_strings[3]*4]=0;
 							draw_texts(0);
 #ifdef DEBUG
 							function_exec(250,get_ticks()-oclock);
@@ -1587,10 +1587,10 @@ void frame_end(void) {
 						break;
 
 				if (n<max_texts) {
-					memb[nullstring[0]*4]=0; // The text "in the air" is never shown
-					memb[nullstring[1]*4]=0;
-					memb[nullstring[2]*4]=0;
-					memb[nullstring[3]*4]=0;
+					memb[temp_strings[0]*4]=0; // Clear the temporary strings before drawing the frame
+					memb[temp_strings[1]*4]=0;
+					memb[temp_strings[2]*4]=0;
+					memb[temp_strings[3]*4]=0;
 					draw_texts(0);
 #ifdef DEBUG
 					function_exec(250,get_ticks()-oclock);
@@ -1892,7 +1892,7 @@ void exer(int e) {
 
 #endif
 
-  //printf("*** Execution error:\n\n\tcurrent no. of processes = %u\n\tmaximum no. of processes = %u",
+  //printf("*** Runtime error:\n\n\tcurrent no. of processes = %u\n\tmaximum no. of processes = %u",
   //processes,(id_end-id_start)/iloc_len+1);
 #ifdef NETPLAY
 	if (network_initialization)
@@ -2295,11 +2295,11 @@ for(a=0;a<10;a++){
     filenames=(char*)&mem[imem_max+258*5]; // Buffer of 16*1025 for dirinfo[].name
 
     memset(mem,0,4*imem_max+1032*5);
-    // To add strings (on the fly?) "in the air"
-    nullstring[0]=imem_max+1+258*0; mem[nullstring[0]-1]=0xDAD00402;
-    nullstring[1]=imem_max+1+258*1; mem[nullstring[1]-1]=0xDAD00402;
-    nullstring[2]=imem_max+1+258*2; mem[nullstring[2]-1]=0xDAD00402;
-    nullstring[3]=imem_max+1+258*3; mem[nullstring[3]-1]=0xDAD00402;
+    // Allocate four temporary string buffers for expression results
+    temp_strings[0]=imem_max+1+258*0; mem[temp_strings[0]-1]=0xDAD00402;
+    temp_strings[1]=imem_max+1+258*1; mem[temp_strings[1]-1]=0xDAD00402;
+    temp_strings[2]=imem_max+1+258*2; mem[temp_strings[2]-1]=0xDAD00402;
+    temp_strings[3]=imem_max+1+258*3; mem[temp_strings[3]-1]=0xDAD00402;
     memcpy(mem,mymem,40);
 
     if ((ptr=(byte*)malloc(len))!=NULL) {

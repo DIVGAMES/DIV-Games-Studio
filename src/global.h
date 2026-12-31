@@ -254,8 +254,8 @@ byte find_color_not0(byte r,byte g,byte b);
 byte fast_find_color(byte fr,byte fg,byte fb);
 byte find_ord(byte*);
 byte average_color(byte,byte);
-void make_near_rule(void);
-void compute_rule(int);
+void map_gradient_colors(void);
+void compute_gradient(int);
 
 // Editing palette
 
@@ -346,7 +346,7 @@ GLOBAL_DATA int SoundError;
 GLOBAL_DATA int CopyDesktop;
 GLOBAL_DATA int compilemode;
 
-int setup_width(void);
+int analyze_setup(void);
 void Save_Cfgbin();
 void Load_Cfgbin();
 
@@ -375,7 +375,7 @@ void Desktop_Setup0(void);
 //      Functions exported by DIVWINDO (divwindo.c)
 ///////////////////////////////////////////////////////////////////////////////
 
-void wgra(byte*copy_buffer,int copy_width,int copy_height,byte c,int x,int y,int w,int h);
+void wgradient(byte*copy_buffer,int copy_width,int copy_height,byte c,int x,int y,int w,int h);
 void wbox(byte*copy_buffer,int copy_width,int copy_height,byte c,int x,int y,int w,int h);
 void whighlight_box(byte*copy_buffer,int copy_width,int copy_height,int x,int y,int w,int h);
 void wbox_in_box(byte*copy_buffer,int real_copy_width,int copy_width,int copy_height,byte c,int x,int y,int w,int h);
@@ -590,7 +590,7 @@ struct callback_data {
 extern struct callback_data cbd;
 
 //GLOBAL_DATA 
-struct rule_type{
+struct gradient_type{
   byte numcol;  // 8,16,32
   byte type;    // 0 (linear), 1-2-4-8 (adaptive every n colors)
   byte fixed;    // 0 (No), 1 (Yes)
@@ -598,11 +598,11 @@ struct rule_type{
 };
 
 
-GLOBAL_DATA struct rule_type rules[16];
+GLOBAL_DATA struct gradient_type gradients[16];
 
-GLOBAL_DATA int rule; // Number of the selected rule (color gradient)
+GLOBAL_DATA int current_gradient; // Index of the selected color gradient
 
-GLOBAL_DATA byte near_rule[190]; // The rule color nearest to each RGB
+GLOBAL_DATA byte nearest_gradient_color[190]; // Nearest gradient color for each sum of RGB components (0..189)
 
 GLOBAL_DATA int bar_x,bar_y,bar_width; // Position of the edit bar (paint)
 

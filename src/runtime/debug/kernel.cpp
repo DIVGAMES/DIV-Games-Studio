@@ -22,7 +22,7 @@ case ldiv:
   #ifdef DEBUG
     if (opstack[sp]==0) {
       opstack[--sp]=0; v_function=-2; e(145);
-      if (call_to_debug) { process_stoped=id; return; }
+      if (call_to_debug) { process_stopped=id; return; }
     } else { opstack[sp-1]/=opstack[sp]; sp--; }
   #else
     opstack[sp-1]/=opstack[sp]; sp--;
@@ -32,7 +32,7 @@ case lmod:
   #ifdef DEBUG
     if (opstack[sp]==0) {
       opstack[--sp]=0; v_function=-2; e(145);
-      if (call_to_debug) { process_stoped=id; return; }
+      if (call_to_debug) { process_stopped=id; return; }
     } else { opstack[sp-1]%=opstack[sp]; sp--; }
   #else
     opstack[sp-1]%=opstack[sp]; sp--;
@@ -47,7 +47,7 @@ case lrng:
   #ifdef DEBUG
     if (opstack[sp]<0 || opstack[sp]>mem[ip]) {
       v_function=-2; e(140);
-      if (call_to_debug) { ip++; process_stoped=id; return; }
+      if (call_to_debug) { ip++; process_stopped=id; return; }
     } ip++;
   #else
     ip++;
@@ -58,7 +58,7 @@ case ljmp:
   #ifdef DEBUG
     if (clock_ticks>max_clock) {
       v_function=-2; e(142); max_clock=max_process_time+clock_ticks;
-      if (call_to_debug) { process_stoped=id; return; }
+      if (call_to_debug) { process_stopped=id; return; }
     }
   #endif
   break;
@@ -67,14 +67,14 @@ case ljpf:
   #ifdef DEBUG
     if (clock_ticks>max_clock) {
       v_function=-2; e(142); max_clock=max_process_time+clock_ticks;
-      if (call_to_debug) { process_stoped=id; return; }
+      if (call_to_debug) { process_stopped=id; return; }
     }
   #endif
   break;
 case lfun:
   function();
   #ifdef DEBUG
-    if (call_to_debug) { process_stoped=id; return; }
+    if (call_to_debug) { process_stopped=id; return; }
   #endif
   break;
 case lcal:
@@ -184,7 +184,7 @@ case ldia:
     if (opstack[sp]==0) {
       mem[opstack[sp-1]]=0;
       opstack[--sp]=0; v_function=-2; e(145);
-      if (call_to_debug) { process_stoped=id; return; }
+      if (call_to_debug) { process_stopped=id; return; }
       break;
     }
   #endif
@@ -195,7 +195,7 @@ case lmoa:
     if (opstack[sp]==0) {
       mem[opstack[sp-1]]=0;
       opstack[--sp]=0; v_function=-2; e(145);
-      if (call_to_debug) { process_stoped=id; return; }
+      if (call_to_debug) { process_stopped=id; return; }
       break;
     }
   #endif
@@ -280,7 +280,7 @@ case lchk:
   #ifdef DEBUG
     if (opstack[sp]<id_init || opstack[sp]>id_max || opstack[sp]!=mem[opstack[sp]]) {
       v_function=-2; e(141);
-      if (call_to_debug) { process_stoped=id; return; }
+      if (call_to_debug) { process_stopped=id; return; }
     }
   #endif
   break;
@@ -292,7 +292,7 @@ case ldbg:
       if (ibreakpoint<max_breakpoint) { // A breakpoint was reached
         mem[--ip]=breakpoint[ibreakpoint].code;
         breakpoint[ibreakpoint].line=-1;
-        call_to_debug=1; process_stoped=id;
+        call_to_debug=1; process_stopped=id;
         ids_old=-1; // So that the data of the process that had the break are shown
         return;
       }
@@ -328,7 +328,7 @@ case lfunasp:
   function();
   sp--;
   #ifdef DEBUG
-    if (call_to_debug) { process_stoped=id; return; }
+    if (call_to_debug) { process_stopped=id; return; }
   #endif
   break;
 case lcaradd: opstack[sp]+=mem[ip++]; break;
@@ -373,7 +373,7 @@ case ldiachr:
       memb[opstack[sp-2]*4+opstack[sp-1]]=0;
       sp-=2; opstack[sp]=0;
       v_function=-2; e(145);
-      if (call_to_debug) { process_stoped=id; return; }
+      if (call_to_debug) { process_stopped=id; return; }
       break;
     }
   #endif
@@ -385,7 +385,7 @@ case lmoachr:
       memb[opstack[sp-2]*4+opstack[sp-1]]=0;
       sp-=2; opstack[sp]=0;
       v_function=-2; e(145);
-      if (call_to_debug) { process_stoped=id; return; }
+      if (call_to_debug) { process_stopped=id; return; }
       break;
     }
   #endif
@@ -417,12 +417,12 @@ case lstrcpy:
   #ifdef DEBUG
     if ((mem[opstack[sp-1]-1]&0xFFF00000)!=0xDAD00000) {
       sp--; v_function=-2; e(164);
-      if (call_to_debug) { process_stoped=id; return; }
+      if (call_to_debug) { process_stopped=id; return; }
       break;
     }
     if ((unsigned)opstack[sp]>255) if ((mem[opstack[sp-1]-1]&0xFFFFF)+1<strlen((char*)&mem[opstack[sp]])) {
       sp--; v_function=-2; e(140);
-      if (call_to_debug) { process_stoped=id; return; }
+      if (call_to_debug) { process_stopped=id; return; }
       break;
     }
   #endif
@@ -442,13 +442,13 @@ case lstrcat:
   #ifdef DEBUG
     if ((mem[opstack[sp-1]-1]&0xFFF00000)!=0xDAD00000) {
       sp--; v_function=-2; e(164);
-      if (call_to_debug) { process_stoped=id; return; }
+      if (call_to_debug) { process_stopped=id; return; }
       break;
     }
     if ((unsigned)opstack[sp]>255) oo=strlen((char*)&mem[opstack[sp]]); else oo=1;
     if ((mem[opstack[sp-1]-1]&0xFFFFF)+1<strlen((char*)&mem[opstack[sp-1]])+oo) {
       sp--; v_function=-2; e(140);
-      if (call_to_debug) { process_stoped=id; return; }
+      if (call_to_debug) { process_stopped=id; return; }
       break;
     }
   #endif
@@ -457,50 +457,50 @@ case lstrcat:
   sp--;
   break;
 
-case lstradd: // Strcat "in the air" (careful, the air also has 0xDAD00402)
+case lstradd: // Concatenate into a temporary string (also tagged 0xDAD00402)
   #ifdef DEBUG
     if ((unsigned)opstack[sp-1]>255) oo=strlen((char*)&mem[opstack[sp-1]]); else oo=1;
     if ((unsigned)opstack[sp]>255) oo+=strlen((char*)&mem[opstack[sp]]); else oo+=1;
     if (oo>=1028) {
       sp--; v_function=-2; e(140);
-      if (call_to_debug) { process_stoped=id; return; }
+      if (call_to_debug) { process_stopped=id; return; }
       break;
     }
   #endif
   if ((unsigned)opstack[sp-1]>255) {
     if ((unsigned)opstack[sp]>255) {
-      sprintf((char*)&mem[nullstring[nstring]],"%s%s\0",(char*)&mem[opstack[sp-1]],(char*)&mem[opstack[sp]]);
+      sprintf((char*)&mem[temp_strings[temp_string_index]],"%s%s\0",(char*)&mem[opstack[sp-1]],(char*)&mem[opstack[sp]]);
     } else {
-      sprintf((char*)&mem[nullstring[nstring]],"%s%c\0",(char*)&mem[opstack[sp-1]],opstack[sp]);
+      sprintf((char*)&mem[temp_strings[temp_string_index]],"%s%c\0",(char*)&mem[opstack[sp-1]],opstack[sp]);
     }
   } else {
     if ((unsigned)opstack[sp]>255) {
-      sprintf((char*)&mem[nullstring[nstring]],"%c%s\0",opstack[sp-1],(char*)&mem[opstack[sp]]);
+      sprintf((char*)&mem[temp_strings[temp_string_index]],"%c%s\0",opstack[sp-1],(char*)&mem[opstack[sp]]);
     } else {
-      sprintf((char*)&mem[nullstring[nstring]],"%c%c\0",opstack[sp-1],opstack[sp]);
+      sprintf((char*)&mem[temp_strings[temp_string_index]],"%c%c\0",opstack[sp-1],opstack[sp]);
     }
   }
-  opstack[--sp]=nullstring[nstring];
-  nstring=((nstring+1)&3);
+  opstack[--sp]=temp_strings[temp_string_index];
+  temp_string_index=((temp_string_index+1)&3);
   break;
 
-case lstrdec: // resize "in the air" (gives no error, does what it can)
+case lstrdec: // Trim or pad a temporary copy without reporting a size error
   oo=strlen((char*)&mem[opstack[sp-1]]);
   if (oo<1028) {
-    strcpy((char*)&mem[nullstring[nstring]],(char*)&mem[opstack[sp-1]]);
+    strcpy((char*)&mem[temp_strings[temp_string_index]],(char*)&mem[opstack[sp-1]]);
     if (opstack[sp]>0) { // Remove characters
-      if (opstack[sp]>=oo) memb[nullstring[nstring]*4]=0;
-      else memb[nullstring[nstring]*4+oo-opstack[sp]]=0;
-    } else if (opstack[sp]<0) { // Add (?) characters (for consistency)
+      if (opstack[sp]>=oo) memb[temp_strings[temp_string_index]*4]=0;
+      else memb[temp_strings[temp_string_index]*4+oo-opstack[sp]]=0;
+    } else if (opstack[sp]<0) { // Pad with spaces
       opstack[sp]=oo-opstack[sp]; // New length
       if (opstack[sp]>1025) opstack[sp]=1025;
       for (;oo<opstack[sp];oo++) {
-        memb[nullstring[nstring]*4+oo]=' ';
-      } memb[nullstring[nstring]*4+oo]=0;
+        memb[temp_strings[temp_string_index]*4+oo]=' ';
+      } memb[temp_strings[temp_string_index]*4+oo]=0;
     }
-  } else mem[nullstring[nstring]]=0;
-  opstack[--sp]=nullstring[nstring];
-  nstring=((nstring+1)&3);
+  } else mem[temp_strings[temp_string_index]]=0;
+  opstack[--sp]=temp_strings[temp_string_index];
+  temp_string_index=((temp_string_index+1)&3);
   break;
 
 case lstrsub: // resize a string
@@ -508,19 +508,19 @@ case lstrsub: // resize a string
   #ifdef DEBUG
     if ((mem[opstack[sp-1]-1]&0xFFF00000)!=0xDAD00000) {
       sp--; v_function=-2; e(164);
-      if (call_to_debug) { process_stoped=id; return; }
+      if (call_to_debug) { process_stopped=id; return; }
       break;
     }
     if ((mem[opstack[sp-1]-1]&0xFFFFF)+1<oo-opstack[sp]) {
       sp--; v_function=-2; e(140);
-      if (call_to_debug) { process_stoped=id; return; }
+      if (call_to_debug) { process_stopped=id; return; }
       break;
     }
   #endif
   if (opstack[sp]>0) { // Remove characters
     if (opstack[sp]>=oo) memb[opstack[sp-1]*4]=0;
     else memb[opstack[sp-1]*4+oo-opstack[sp]]=0;
-  } else if (opstack[sp]<0) { // Add (?) characters (for consistency)
+  } else if (opstack[sp]<0) { // Pad with spaces
     opstack[sp]=oo-opstack[sp]; // New length
     for (;oo<opstack[sp];oo++) {
       memb[opstack[sp-1]*4+oo]=' ';
@@ -631,13 +631,13 @@ case lcpastr:
   #ifdef DEBUG
     if ((mem[opstack[sp]-1]&0xFFF00000)!=0xDAD00000) {
       sp--; mem[id+_Param]++; v_function=-2; e(164);
-      if (call_to_debug) { process_stoped=id; return; }
+      if (call_to_debug) { process_stopped=id; return; }
       break;
     }
     if ((unsigned)opstack[mem[id+_Param]]>255) {
       if ((mem[opstack[sp]-1]&0xFFFFF)+1<strlen((char*)&mem[opstack[mem[id+_Param]]])) {
         sp--; mem[id+_Param]++; v_function=-2; e(140);
-        if (call_to_debug) { process_stoped=id; return; }
+        if (call_to_debug) { process_stopped=id; return; }
         break;
       }
     }
@@ -672,7 +672,7 @@ case ldiawor:
       memw[opstack[sp-2]*2+opstack[sp-1]]=0;
       sp-=2; opstack[sp]=0;
       v_function=-2; e(145);
-      if (call_to_debug) { process_stoped=id; return; }
+      if (call_to_debug) { process_stopped=id; return; }
       break;
     }
   #endif
@@ -684,7 +684,7 @@ case lmoawor:
       memw[opstack[sp-2]*2+opstack[sp-1]]=0;
       sp-=2; opstack[sp]=0;
       v_function=-2; e(145);
-      if (call_to_debug) { process_stoped=id; return; }
+      if (call_to_debug) { process_stopped=id; return; }
       break;
     }
   #endif
@@ -714,7 +714,7 @@ case lnul:
   #ifdef DEBUG
     if (!opstack[sp]) {
       v_function=-2; e(165);
-      if (call_to_debug) { process_stoped=id; return; }
+      if (call_to_debug) { process_stopped=id; return; }
     }
   #endif
   break;

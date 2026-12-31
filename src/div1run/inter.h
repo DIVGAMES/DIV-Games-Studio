@@ -276,15 +276,15 @@ void read_joy(void);
 #define _Painted    8  //Tells whether the process has already been drawn
 #define _Dist1	    9  //Distance 1 of the process (reserved for mode 7)
 #define _Dist2	    10 //Distance 2 of the process (ditto)
-#define _Frame      11 //How much frame the process has accumulated (frame(n))
-#define _x0         12 //Box occupied by the sprite each
-#define _y0         13 //time it is drawn, to perform
-#define _x1         14 //partial dump and background restore
-#define _y1         15 //(dump_type==0 and restore_background==0)
-#define _Father     16 //Id of the process's father (0 if none)
-#define _Son        17 //Id of the last son it created (0 if none)
-#define _SmallBro   18 //Id of the process's younger brother (0 if none)
-#define _BigBro     19 //Id of the process's elder brother (0 if none)
+#define _Frame      11 //Accumulated frame percentage (frame(n))
+#define _x0         12 // Left edge of the sprite on screen
+#define _y0         13 // Top edge of the sprite on screen
+#define _x1         14 // Right edge of the sprite on screen
+#define _y1         15 // Bottom edge of the sprite on screen
+#define _Father     16 //Identifier of the process's father (0 if none)
+#define _Son        17 //Identifier of the last son it created (0 if none)
+#define _SmallBro   18 //Identifier of the process's younger brother (0 if none)
+#define _BigBro     19 //Identifier of the process's elder brother (0 if none)
 #define _Priority   20 //Process priority (positive or negative)
 #define _Ctype      21 //Tells whether it is relative to the screen, parallax or mode 7
 #define _X          22 //X coordinate (of the graphic's center of gravity)
@@ -575,7 +575,7 @@ GLOBAL int buffer_width,buffer_height;         // Buffer width and height
 
 // char     8   header "fpg\x1a\x0d\x0a\x00\x00"
 // char   768   dac
-// char 16*36   color rules
+// char 16*36   color gradients
 // --------------------- 1 ---------------------------
 // int      1   graphic code (000-999)
 // int      1   graphic length including header
@@ -672,7 +672,7 @@ GLOBAL int v_accept;                   // Accept / Cancel
 
 GLOBAL int end_dialog;
 
-GLOBAL int debugger_step,call_to_debug,process_stoped;
+GLOBAL int debugger_step,call_to_debug,process_stopped;
 
 //════════════════════════════════════════════════════════════════════════════
 //      Debug functions
@@ -760,11 +760,11 @@ GLOBAL void (*set_video_mode)();
 GLOBAL void (*process_palette)();
 GLOBAL void (*process_active_palette)();
 
-GLOBAL void (*process_sound)(char * sound, int sound_lenght);
+GLOBAL void (*process_sound)(char * sound, int sound_length);
 
-GLOBAL void (*process_fpg)(char * fpg, int fpg_lenght);
-GLOBAL void (*process_map)(char * map, int map_lenght);
-GLOBAL void (*process_fnt)(char * fnt, int fnt_lenght);
+GLOBAL void (*process_fpg)(char * fpg, int fpg_length);
+GLOBAL void (*process_map)(char * map, int map_length);
+GLOBAL void (*process_fnt)(char * fnt, int fnt_length);
 
 GLOBAL void (*background_to_buffer)();
 GLOBAL void (*buffer_to_video)();
@@ -800,120 +800,63 @@ void e(char * texts);
 void e(int texts);
 #endif
 
-#define e100 "There is not enough memory to run the game."
-#define e101 "Call to key() with a nonexistent key code."
-#define e102 "Could not load the palette, file not found."
-#define e103 "Tried to load an invalid palette file."
-#define e104 "Too many FPG files open at the same time."
-#define e105 "Could not load the file, file not found."
-#define e106 "Tried to load an invalid FPG file."
+#define e100 "Not enough memory to run the program."
+#define e101 "Invalid key code passed to key()."
+#define e102 "Palette file not found."
+#define e103 "Invalid palette file."
+#define e104 "Too many FPG files open."
+#define e105 "Could not open the file."
+#define e106 "Invalid FPG file."
 #define e107 "Invalid scroll number (must be between 0 and 9)."
-#define e108 "Invalid region number (out of range)."
-#define e109 "Invalid file code."
-#define e110 "Invalid graphic code."
-#define e111 "Tried to use an FPG file before loading it."
-#define e112 "A graphic code is needed for the scroll."
-#define e113 "Too many fonts have been loaded."
-#define e114 "Could not load the font, file not found."
-#define e115 "Tried to load an invalid font file."
-#define e116 "Invalid font identifier code."
-#define e117 "Invalid text centering code."
-#define e118 "There are too many active texts in the program."
-#define e119 "Invalid text identifier."
-#define e120 "Screen region defined incorrectly."
-#define e121 "Tried to use a graphic that does not exist."
-#define e122 "Tried to write a block outside of memory."
-#define e123 "Could not open the file for writing."
-#define e124 "Could not write the file, is the disk full?"
-#define e125 "Tried to read outside of memory."
-#define e126 "Could not open the file for reading."
-#define e127 "Could not read the file."
-#define e128 "Could not load the sound effect."
-#define e129 "Could not play the requested sound effect."
-#define e130 "Could not start the requested animation."
-#define e131 "Invalid mode 7 number (must be between 0 and 9)."
-#define e132 "A graphic code is needed for mode 7."
-#define e133 "Invalid control point number."
-#define e134 "Incorrect button number (must be between 0 and 3)."
-#define e135 "Incorrect axis number (must be between 0 and 3)."
-#define e136 "Palette table address outside of memory."
-#define e137 "Regions cannot be checked on m-7 graphics."
-#define e138 "Incorrect graphic information code."
-#define e139 "Collisions cannot be checked on m-7 graphics."
-#define e140 "Access out of range."
-#define e141 "Tried to access an invalid process."
-#define e142 "The process seems to be stuck, waiting for FRAME."
-#define e143 "Could not load the map, file not found."
-#define e144 "Tried to load an invalid map file."
-#define e145 "Tried to divide by zero."
-#define e146 "The region size is incorrect."
-#define e147 "Could not load FLI/FLC, file not found."
-#define e148 "Incorrect timeout value (must be between 1 and 60)."
-#define e149 "Incorrect number of players (must be between 2 and 8)."
-#define e150 "Only global data can be sent."
-#define e151 "Invalid tile size (must be between 1 and 256)."
-#define e152 "Invalid search map (from 1x1 up to 128x128)."
-#define e153 "Incorrect map size (from 1x1 to 32768x32768)."
-#define e154 "Incorrect color number (must be from 0 to 255)."
-#define e155 "The center is outside the graphic's bounds."
-/*
-#define e100 "Not enought memory to run this game."
-#define e101 "Call to Key() with invalid scan code."
-#define e102 "Can't load palette, file not found."
-#define e103 "Trying to load an invalid palette file."
-#define e104 "Too many fpg files open."
-#define e105 "Can't load fpg, file not found."
-#define e106 "Trying to load an invalid fpg file."
-#define e107 "Invalid scroll number (valid numbers are only 0..9)."
 #define e108 "Invalid region number."
 #define e109 "Invalid file code."
 #define e110 "Invalid graphic code."
-#define e111 "Trying to use a fpg file before loading it."
-#define e112 "Need a graphic code to start scroll."
+#define e111 "The FPG file has not been loaded."
+#define e112 "A scroll requires a graphic code."
 #define e113 "Too many fonts loaded."
-#define e114 "Can't load font, file not found."
-#define e115 "Trying to load an invalid font file."
-#define e116 "Invalid font identifier."
-#define e117 "Invalid auto-center text code."
-#define e118 "Too many texts at the same time."
+#define e114 "Font file not found."
+#define e115 "Invalid font file."
+#define e116 "Invalid font code."
+#define e117 "Invalid text centring code."
+#define e118 "Too many texts on screen."
 #define e119 "Invalid text identifier."
-#define e120 "Invalid user defined screen region."
-#define e121 "Trying to use a non existing graphic."
-#define e122 "Writing a block out of memory."
-#define e123 "Can't open file for writing."
-#define e124 "Can't write file, disk full?."
-#define e125 "Can't read out of memory."
-#define e126 "Can't open file for reading."
-#define e127 "Can't read file."
-#define e128 "Can't load sound file."
-#define e129 "Can't play requested sound."
-#define e130 "Can't play that file."
-#define e131 "Invalid mode7 number (valid numbers are only 0..9)."
-#define e132 "Need a graphic code to start mode7."
+#define e120 "Invalid screen region."
+#define e121 "Graphic not found."
+#define e122 "Attempt to write outside the allocated memory block."
+#define e123 "Could not open the file for writing."
+#define e124 "Could not write the file. Is the disk full?"
+#define e125 "Attempt to read outside the allocated memory block."
+#define e126 "Could not open the file for reading."
+#define e127 "Could not read the file."
+#define e128 "Could not load the sound effect."
+#define e129 "Could not play the sound effect."
+#define e130 "Could not start the animation."
+#define e131 "Invalid mode 7 number (must be between 0 and 9)."
+#define e132 "Mode 7 requires a graphic code."
 #define e133 "Invalid control point number."
-#define e134 "Invalid button code (valid codes are only 0..3)."
-#define e135 "Invalid axis code (valid codes are only 0..3)."
-#define e136 "Pointer to palette out of memory."
-#define e137 "Can't check a mode7 sprite for regions."
-#define e138 "Unknown graphic info code."
-#define e139 "Can't check a mode7 sprite for collisions."
+#define e134 "Invalid joystick control number (must be between 0 and 3)."
+#define e135 "Invalid joystick axis number (must be between 0 and 3)."
+#define e136 "Palette table address out of range."
+#define e137 "Cannot test screen regions for mode 7 processes."
+#define e138 "Invalid graphic information code."
+#define e139 "Cannot test collisions for mode 7 processes."
 #define e140 "Access out of range."
-#define e141 "Trying to access an invalid process."
-#define e142 "Process seems locked, waiting for frame."
-#define e143 "Can't load map, file not found."
-#define e144 "Trying to load an invalid map file."
+#define e141 "Invalid process identifier."
+#define e142 "The process appears to be stuck. Waiting for FRAME."
+#define e143 "Map file not found."
+#define e144 "Invalid map file."
 #define e145 "Division by zero."
 #define e146 "Invalid region size."
-#define e147 "Can't load fli/flc, file not found."
-#define e148 "Invalid timeout (valid values are only 1..60)."
-#define e149 "Invalid number of players (only can be 2..8)."
+#define e147 "FLI/FLC file not found."
+#define e148 "Invalid timeout (must be between 1 and 60)."
+#define e149 "Invalid number of players (must be between 2 and 8)."
 #define e150 "Only global data can be sent."
-#define e151 "Invalid tile size (valid sizes are only 1..256)."
-#define e152 "Invalid pathfinding map (only from 1x1 to 128x128)."
-#define e153 "Invalid map size (only from 1x1 to 32768x32768)."
-#define e154 "Invalid color number (only from 0 to 255)."
-#define e155 "Center defined outside map limits."
-*/
+#define e151 "Invalid tile size (must be between 1 and 256)."
+#define e152 "Invalid search map size (1x1 to 254x254)."
+#define e153 "Invalid map size (1x1 to 32768x32768)."
+#define e154 "Invalid colour number (must be between 0 and 255)."
+#define e155 "The centre lies outside the graphic."
+
 extern char * fname[];
 
 #endif

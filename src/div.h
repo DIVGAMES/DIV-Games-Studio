@@ -78,7 +78,7 @@ typedef struct __mouse{
 
 typedef struct __scroll{
         int     z;              // Drawing priority
-        int     camera;         // Id of the process followed by the scroll (default 0-n/a)
+        int     camera;         // Identifier of the process followed by the scroll (default 0-n/a)
         int     ratio;          // Background speed ratio (default 200, half of the first one)
         int     speed;          // Maximum scroll speed (foreground) (default 0-No limit)
         int     region1;        // Scroll lock region (default -1)
@@ -91,12 +91,12 @@ typedef struct __scroll{
 
 typedef struct __m7{
         int     z;              // Drawing priority
-        int     camera;         // Id of the process followed by the camera
+        int     camera;         // Identifier of the process followed by the camera
         int     height;         // Camera height
-        int     distance;       // Distance from the camera to the followed process
+        int     distance;       // Distance from the camera to the process it follows
         int     horizon;        // Horizon height
         int     focus;          // Camera focal length (0..512)
-        int     color;          // Color for the outside of mode-7
+        int     color;          // Color beyond the main mode 7 graphic
 }_m7;
 
 typedef struct __joy{
@@ -250,9 +250,9 @@ void            end_extern(void);          // Last call to Dll.
 void            set_video_mode(void);
 void            process_palette(void);
 void            process_active_palette(void);
-void            process_sound(char *sound,int sound_lenght);
-void            process_fpg(char *fpg,int fpg_lenght);
-void            process_fnt(char *fnt,int fnt_lenght);
+void            process_sound(char *sound,int sound_length);
+void            process_fpg(char *fpg,int fpg_length);
+void            process_fnt(char *fnt,int fnt_length);
 
 void            background_to_buffer(void);
 void            buffer_to_video(void);

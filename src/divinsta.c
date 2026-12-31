@@ -70,7 +70,7 @@ typedef struct _HeaderSetup{
   char name[_MAX_FNAME];  // File name (in asciiz, without path) FIX: increase buffer size to fit large file names on modern platforms and avoiding loading errors
   unsigned int offset;    // Offset from the start of the pack
   unsigned int len1;      // Length of the file in the packfile (compressed)
-  unsigned int len2;      // Length of the actual file (uncompressed)
+  unsigned int len2;      // Uncompressed file size
 }HeaderSetup;
 
 HeaderSetup *MyHeaderSetup;
@@ -97,7 +97,7 @@ struct tdir {
   char name[_MAX_FNAME]; // File name (in asciiz, without path) FIX: increase buffer size to fit large file names on modern platforms and avoiding loading errors
   unsigned int offset;   // Offset from the start of the pack
   unsigned int len1;     // Length of the file in the packfile (compressed)
-  unsigned int len2;     // Length of the actual file (uncompressed)
+  unsigned int len2;     // Uncompressed file size
 };
 
 struct tdir * hdir;     // File directory

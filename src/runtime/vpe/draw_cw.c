@@ -68,10 +68,10 @@ int32_t pp;
 	}
 	else
   {
-    pp=FixDiv( pVDraw->px1,CurView->FLen )-CurView->FIni;
+    pp=FixDiv( pVDraw->px1,CurView->FogLength )-CurView->FogStart;
     if(pp>0) Fade += pp;
     dFade = FixDiv( pVDraw->px2-pVDraw->px1,Width );
-    dFade = FixDiv( dFade,CurView->FLen );
+    dFade = FixDiv( dFade,CurView->FogLength );
 	}
 // Calculate wall Bots, Tops
 	t1=FixDiv(CurView->ConstVDist,pVDraw->px1);

@@ -17,7 +17,7 @@ comments: I've commented the code as much as i can without making it impossibly 
 
 int32_t wall_dim[10];                                     // stores wall/floor data
 int32_t render_dim[10]= {320,3000,1,100,200,0,0,0,-900,0}; // stores render data
-uint32_t tex_clip[3]; // stores temporary texture clipped co-ordinates
+uint32_t tex_clip[3]; // stores temporary texture clipped coordinates
 int32_t *ztab=NULL;             // temporary wall/floor lookup
 signed short *zbuf=NULL;   // Zbuffer
 signed short *tbuf[10]= {NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL}; // TBUFFFERS
@@ -26,7 +26,7 @@ uint32_t textures_dim[max_textures][3]; // textures width and transparency (ON/O
 uint32_t *widthlook=NULL; // quick lookup table for screen
 uint32_t *oblog=NULL;     // object logging buffer
 
-// DECLERATIONS
+// DECLARATIONS
 
 int32_t check_tri_length ( void );
 int32_t check_length ( void );
@@ -78,7 +78,7 @@ void draw_sprite() {
 
 	thetex = textures[wall_dim[7]];            // temporary pointer to texture
 
-// creates new 3D co-ordinates based on texture size
+// creates new 3D coordinates based on texture size
 	wall_dim[2]=wall_dim[0]+ ( ( ( textures_dim[wall_dim[7]][0]>>9 ) *wall_dim[8] ) /100 );
 	wall_dim[0]-= ( ( ( textures_dim[wall_dim[7]][0]>>9 ) *wall_dim[8] ) /100 );
 	wall_dim[4]=wall_dim[6]+ ( ( textures_dim[wall_dim[7]][1]*wall_dim[8] ) /100 );
@@ -111,9 +111,9 @@ void draw_sprite() {
 	for ( nx=tmpvar[0]; nx<tmpvar[1]; nx++ ) { // draws from left to right
 		if ( nx>=0 && nx<wide ) {              // if onscreen
 
-// gets starting X texture co-ordintate
+// gets starting X texture coordinate
 			tmpvar[4]= ( ( nx-tmpvar[0] ) * ( textures_dim[wall_dim[7]][0]>>8 ) ) / ( tmpvar[1]-tmpvar[0] ); // gets starting
-			tmpvar[5]=tmpvar[8]; // starting Y texture co-ordinate
+			tmpvar[5]=tmpvar[8]; // starting Y texture coordinate
 
 			if ( render_dim[9]==0 ) { // if Object Logging is OFF
 
@@ -126,7 +126,7 @@ void draw_sprite() {
 							zbuf[nx+widthlook[nz]]=tmpvar[1];
 						}
 
-						tmpvar[5]+=tmpvar[6];  // increments Y texture co-ordinate
+						tmpvar[5]+=tmpvar[6];  // increments Y texture coordinate
 					}
 
 				} else {     // if transparent areas
@@ -143,14 +143,14 @@ void draw_sprite() {
 							}
 						}
 
-						tmpvar[5]+=tmpvar[6];     // increments Y texture co-ordinate
+						tmpvar[5]+=tmpvar[6];     // increments Y texture coordinate
 					}
 				}
 
 			} else {   //if Object Logging is ON
 
 
-				if ( textures_dim[wall_dim[7]][2]==0 ) {  // if no transprent areas
+				if ( textures_dim[wall_dim[7]][2]==0 ) {  // if no transparent areas
 					for ( nz=tmpvar[2]+1; nz<=tmpvar[3]; nz++ ) {
 
 // if closer than Zbuffer value, draw pixel and draw to ZBuffer
@@ -160,12 +160,12 @@ void draw_sprite() {
 							oblog[nx+widthlook[nz]]= ( tmpvar[4]<<21 )+ ( ( tmpvar[5]>>16 ) <<11 )+wall_dim[7]+1;
 						}
 
-						tmpvar[5]+=tmpvar[6];     // increments Y texture co-ordinate
+						tmpvar[5]+=tmpvar[6];     // increments Y texture coordinate
 					}
 
 
 				} else {
-					// if transprent areas
+					// if transparent areas
 					for ( nz=tmpvar[2]+1; nz<=tmpvar[3]; nz++ ) {
 						tmpvar[7]=thetex[tmpvar[4]+ ( tmpvar[5]>>16 ) * ( textures_dim[wall_dim[7]][0]>>8 )]; // gets pixel colour
 
@@ -179,7 +179,7 @@ void draw_sprite() {
 							}
 						}
 
-						tmpvar[5]+=tmpvar[6];     // increments Y texture co-ordinate
+						tmpvar[5]+=tmpvar[6];     // increments Y texture coordinate
 					}
 				}
 
@@ -234,7 +234,7 @@ void copy_background_to_tbuffer() {
 		return;
 	}
 
-	if ( tbuf[no]==NULL ) { // if TBuffer diesn't exist, quits
+	if ( tbuf[no]==NULL ) { // if TBuffer doesn't exist, quits
 		retval ( -1 );
 		return;
 	}
@@ -423,7 +423,7 @@ void texture_put_pixel() {
 		return;
 	}
 
-	if ( textures[dst]==NULL ) { // if texture doens't exist
+	if ( textures[dst]==NULL ) { // if texture doesn't exist
 		retval ( -1 );
 		return;
 	}
@@ -489,7 +489,7 @@ void object_log_get_texturex() {
 		return;
 	}
 
-	retval ( oblog[x+y*wide]>>21 ); // returns texture x co-ordinate
+	retval ( oblog[x+y*wide]>>21 ); // returns texture x coordinate
 }
 
 
@@ -504,7 +504,7 @@ void object_log_get_texturey() {
 		return;
 	}
 
-	retval ( ( oblog[x+y*wide]<<11 ) >>22 ); // returns texture y co-ordinate
+	retval ( ( oblog[x+y*wide]<<11 ) >>22 ); // returns texture y coordinate
 }
 
 
@@ -539,7 +539,7 @@ void deinit_object_log() {
 
 
 
-/***************************** CLEARS OBJECR LOG********************************/
+/***************************** CLEARS OBJECT LOG********************************/
 void reset_object_log() {
 
 	if ( oblog==NULL ) { // if object log doesn't exist, quits
@@ -547,7 +547,7 @@ void reset_object_log() {
 		return;
 	}
 
-	memset ( ( char* ) oblog,0, ( wide*height ) <<2 ); // clears objecr log
+	memset ( ( char* ) oblog,0, ( wide*height ) <<2 ); // clears object log
 	retval ( 1 );
 }
 
@@ -590,7 +590,7 @@ void stencil_zbuffer() {
 		return;
 	}
 
-	if ( textures[texid]==NULL ) {  // if texture doens't exist, quits
+	if ( textures[texid]==NULL ) {  // if texture doesn't exist, quits
 		retval ( -1 );
 		return;
 	}
@@ -610,7 +610,7 @@ void stencil_zbuffer() {
 	upto=wide*height;
 
 	for ( c=0; c<upto; c++ ) {
-		if ( thetex[c]==0 ) zbuf[c]=32767; // iftransparent pixel, clear part of Zbuffer
+		if ( thetex[c]==0 ) zbuf[c]=32767; // if transparent pixel, clear part of Zbuffer
 		else zbuf[c]=-1;                  // else make it un-usable
 	}
 
@@ -756,7 +756,7 @@ void solid_textures_col0() {
 		return;
 	}
 
-	textures_dim[texid][2]=0; // pretends texture has no transprent areas
+	textures_dim[texid][2]=0; // pretends texture has no transparent areas
 	retval ( 1 );
 }
 
@@ -770,7 +770,7 @@ void trans_textures_col0() {
 		return;
 	}
 
-	textures_dim[texid][2]=1;  // sets texture to be drawn as if transprent
+	textures_dim[texid][2]=1;  // sets texture to be drawn as if transparent
 	retval ( 1 );
 }
 
@@ -806,7 +806,7 @@ void grab_texture() {
 	for ( tmpvar[2]=0; tmpvar[2]<tmpvar[0]; tmpvar[2]++ ) { // reads screen left to right....
 		for ( tmpvar[3]=0; tmpvar[3]<tmpvar[1]; tmpvar[3]++ ) { // top to bottom
 
-			if ( background[tmpvar[2]+tmpvar[3]*wide]==0 ) textures_dim[tmpvar[4]][2]=1; //if col0, turns transparmency ON
+			if ( background[tmpvar[2]+tmpvar[3]*wide]==0 ) textures_dim[tmpvar[4]][2]=1; //Enable transparency for colour 0
 
 			thetex[tmpvar[2]+tmpvar[3]*tmpvar[0]]=background[tmpvar[2]+tmpvar[3]*wide];    // stores texture
 		}
@@ -1168,7 +1168,7 @@ void clip_wall() {
 
 		if ( render_dim[2]==1 ) { //if  textured
 			tex_clip[0]=0;
-// texture X ending co-ordinate
+// texture X ending coordinate
 			tex_clip[1]=textures_dim[wall_dim[6]][0] - ( ( textures_dim[wall_dim[6]][0]*-wall_dim[3] ) / ( wall_dim[1]-wall_dim[3] ) );
 		}
 
@@ -1408,15 +1408,15 @@ void col_draw_tri_floor() {
 
 
 	while ( 1 ) {
-		x[leftl]=x[top]+ ( ( x[low]-x[top] ) *start ) / ( y[low]-y[top] ); // gets 1st co-ordinate
+		x[leftl]=x[top]+ ( ( x[low]-x[top] ) *start ) / ( y[low]-y[top] ); // gets 1st coordinate
 
 
-// gets 2nd co-ordinate when drawing from point 1 to point 2
+// gets 2nd coordinate when drawing from point 1 to point 2
 		if ( start<=fini1 ) {
 			if ( y[mid]>y[top] ) x[rightl]=x[top]+ ( ( x[mid]-x[top] ) *start ) / ( y[mid]-y[top] );
 			else x[rightl]=x[mid];
 		}
-		else {// gets 2nd co-ordinate when drawing from point 2 to point 3
+		else {// gets 2nd coordinate when drawing from point 2 to point 3
 			if ( y[low]>y[mid] ) x[rightl]=x[mid]+ ( ( x[low]-x[mid] ) * ( start- ( y[mid]-y[top] ) ) ) / ( y[low]-y[mid] );
 			else x[rightl]=x[mid];
 		}
@@ -1496,7 +1496,7 @@ void draw_wall() {
 
 
 	if ( check_length() !=1 ) {
-		retval ( -1 );    // if illegal lenght, quits
+		retval ( -1 );    // return on invalid length
 		return;
 	}
 
@@ -1558,7 +1558,7 @@ void col_draw_wall() {
 		tmpvar[1]=scord[1]+ ( ( ( scord[3]-scord[1] ) *tmpvar[3] ) /abs ( scord[0]-scord[2] ) ); // gets bottom y co
 		tmpvar[2]=scord[4]+ ( ( ( scord[5]-scord[4] ) *tmpvar[3] ) /abs ( scord[0]-scord[2] ) ); // gets top y co
 
-		if ( tmpvar[1]>=0 && tmpvar[2]<height && tmpvar[0]>=0 && tmpvar[0]<wide ) { // if oncreen
+		if ( tmpvar[1]>=0 && tmpvar[2]<height && tmpvar[0]>=0 && tmpvar[0]<wide ) { // if on screen
 
 			tmpvar[4]=wall_dim[1]+ ( ( ( wall_dim[3]-wall_dim[1] ) *ztab[tmpvar[0]] ) >>14 ); // gets Z value
 
@@ -1584,7 +1584,7 @@ void col_draw_wall() {
 						if ( tmpvar[4]<=zbuf[tmpvar[0]+widthlook[tmpvar[1]]] ) {        //if closer than zbuffer
 							background[tmpvar[0]+widthlook[tmpvar[1]]]=wall_dim[6];  // draws pixel
 							zbuf[tmpvar[0]+widthlook[tmpvar[1]]]=tmpvar[4];              // updates object logging
-							oblog[tmpvar[0]+widthlook[tmpvar[1]]]=0;                        //writess object logging information
+							oblog[tmpvar[0]+widthlook[tmpvar[1]]]=0;                        //record the object
 						}
 					}
 				}
@@ -1637,7 +1637,7 @@ void tex_draw_wall() {
 		tmpvar[1]=scord[1]+ ( ( ( scord[3]-scord[1] ) *tmpvar[3] ) /abs ( scord[0]-scord[2] ) ); // gets bottom y co
 		tmpvar[2]=scord[4]+ ( ( ( scord[5]-scord[4] ) *tmpvar[3] ) /abs ( scord[0]-scord[2] ) ); // gets top y co
 
-		if ( tmpvar[1]>=0 && tmpvar[2]<height ) { // if oncreen
+		if ( tmpvar[1]>=0 && tmpvar[2]<height ) { // if on screen
 
 			tmpvar[4]=wall_dim[1]+ ( ( ( wall_dim[3]-wall_dim[1] ) *ztab[tmpvar[0]] ) >>14 ); // gets Z value
 			texx= ( ( ( ( ztab[tmpvar[0]]>>7 ) * ( tex_clip[1]-tex_clip[0] ) ) >>7 ) ) >>8; // gets Texture X value
@@ -1654,7 +1654,7 @@ void tex_draw_wall() {
 
 			if ( tmpvar[1]>tmpvar[2] ) {   // if 2 points are not the same
 
-				tmpvar[10]= ( ( textures_dim[wall_dim[6]][1]-1 ) <<16 ) / ( tmpvar[1]-tmpvar[2] ); // gets vetical texture increment per pixel x65356
+				tmpvar[10]= ( ( textures_dim[wall_dim[6]][1]-1 ) <<16 ) / ( tmpvar[1]-tmpvar[2] ); // vertical texture increment per pixel (16.16 fixed point)
 				tmpvar[9]= ( ( textures_dim[wall_dim[6]][1]-1 ) <<16 )- ( tmpvar[10]* ( tmpvar[1]-tmpvar[5] ) ); // gets starting texture y x65536
 
 				if ( render_dim[9]==0 ) {                       // if Object Logging is OFF

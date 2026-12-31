@@ -2761,7 +2761,7 @@ static void deb2(void) {
 	if (v.active_item == 0) {
 		if (debug_active) {
 			call_to_debug = 1;
-			process_stoped = id;
+			process_stopped = id;
 		}
 		end_dialog = 1;
 	}
@@ -2812,7 +2812,7 @@ void deb(void) {
 
 static int executed_processes(void) {
 	int max = 0x80000000, ide = 0;
-	if (process_stoped) return (0);
+	if (process_stopped) return (0);
 	id = id_old;
 	do {
 		if (mem[id + _Status] == 2 && !mem[id + _Executed] && mem[id + _Priority] > max) {
@@ -2867,10 +2867,10 @@ static void determine_ids(void) {
 
 	// Then the stopped process, if there's any
 
-	if (process_stoped) {
-		mem[process_stoped + _Painted] = 1;
+	if (process_stopped) {
+		mem[process_stopped + _Painted] = 1;
 		if (ids_next == -1) ids_next = iids;
-		if (iids < max_processes) ids[iids++] = process_stoped;
+		if (iids < max_processes) ids[iids++] = process_stopped;
 	}
 
 	// Then adds the processes yet to run
@@ -5238,7 +5238,7 @@ static void determine_id(void) { // Determines what must be displayed for "ids_n
 	wwrite_in_box(ptr, w, 46, h, 24, 148 - 16 - 32, 1, (byte *)msg, c0);
 	wwrite_in_box(ptr, w, 46, h, 23, 148 - 16 - 32, 1, (byte *)msg, c34);
 
-	if (process_stoped)
+	if (process_stopped)
 		get_line(ip);
 	else
 		get_line(mem[ids[ids_next] + _IP]); // Obtains line/column/mem 1/2

@@ -1000,7 +1000,7 @@ void Cfg_Setup_end(void) {
       wput(ptr,w,h,w-17,2,37);
 
       if (v.type>=100 && !v.state) {
-        wgra(v.ptr,w,h,c1,2,2,w-20,7);
+        wgradient(v.ptr,w,h,c1,2,2,w-20,7);
         if (text_len(v.title)+3>w-20) {
           wwrite_in_box(v.ptr,w,w-19,h,4,2,0,v.title,c0);
           wwrite_in_box(v.ptr,w,w-19,h,3,2,0,v.title,c2);
@@ -1009,7 +1009,7 @@ void Cfg_Setup_end(void) {
           wwrite(v.ptr,w,h,2+(w-20)/2,2,1,v.title,c2);
         }
       } else {
-        wgra(ptr,w,h,c_b_low,2,2,w-20,7);
+        wgradient(ptr,w,h,c_b_low,2,2,w-20,7);
         if (text_len(v.title)+3>w-20) {
           wwrite_in_box(ptr,w,w-19,h,4,2,0,v.title,c1);
           wwrite_in_box(ptr,w,w-19,h,3,2,0,v.title,c4);
@@ -1228,9 +1228,7 @@ void prepare_desktop_temp(void) {
 
 
 
-  // *** NOTE ***
-  // Tile/rescale
-  // Open the given map and not always "tapiz.map"
+  // Load the selected desktop image for tiling or resizing.
 
   if ((f=fopen(Desktop_pathname,"rb"))==NULL) return;
   fseek(f,0,SEEK_END); len=ftell(f); fseek(f,0,SEEK_SET);

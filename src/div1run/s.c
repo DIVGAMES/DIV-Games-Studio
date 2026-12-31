@@ -1545,7 +1545,7 @@ void draw_sprites_m7(int n,int cx,int cy,float ang) { // Pass it the camera posi
 
   factor=(((m7+n)->focus*im7[n].w*16)/320);
 
-  // Pre-compute _Dist1 and _Dist2 for each mode-7 object
+  // Pre-compute _Dist1 and _Dist2 for each mode 7 object
 
   for (id=id_start; id<=id_end; id+=iloc_len) {
     if ((mem[id+_Status]==2 || mem[id+_Status]==4) && mem[id+_Ctype]==2
@@ -1566,7 +1566,7 @@ void draw_sprites_m7(int n,int cx,int cy,float ang) { // Pass it the camera posi
     } else mem[id+_Dist1]=0;
   }
 
-  // Draw the visible objects inside the mode-7
+  // Draw visible objects in the mode 7 window
 
   for (ide=id_start; ide<=id_end; ide+=iloc_len) mem[ide+_Painted]=0;
                     

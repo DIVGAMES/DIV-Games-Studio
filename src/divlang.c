@@ -17,9 +17,9 @@ byte *p,*q; // Read and write pointers respectively.
 ///////////////////////////////////////////////////////////////////////////////
 void analyze_texts(void);
 void coder(byte * ptr, int len, char * cipher_key);
-void number_width(void);
-void text_width(void);
-void comment_width(void);
+void analyze_number(void);
+void analyze_text(void);
+void skip_comment(void);
 
 
 //═════════════════════════════════════════════════════════════════════════════
@@ -59,13 +59,13 @@ void analyze_texts(void) {
   }
 
   while(p<end_texts)
-    if (*p>='0' && *p<='9') number_width();
-    else if (*p=='"') text_width();
-    else if (*p=='#') comment_width();
+    if (*p>='0' && *p<='9') analyze_number();
+    else if (*p=='"') analyze_text();
+    else if (*p=='#') skip_comment();
     else p++;
 }
 
-void number_width(void) {
+void analyze_number(void) {
 
   number=0; do {
     number=number*10+*p-'0'; p++;
@@ -73,12 +73,12 @@ void number_width(void) {
   if (number>=max_texts) number=0;
 }
 
-void comment_width(void) {
+void skip_comment(void) {
 
   while (*p!=13 && p<end_texts) p++;
 }
 
-void text_width(void) {
+void analyze_text(void) {
 
   texts[number]=q; p++; number++;
   while (*p!='"' && p<end_texts && *p!=13) {

@@ -78,7 +78,7 @@ void Create_FPG(FPG *Fpg,char *Name)
 
 	fwrite(dac,768,1,fpg);
 
-	fwrite(rules,sizeof(rules),1,fpg);
+	fwrite(gradients,sizeof(gradients),1,fpg);
 	fclose(fpg);
 
 	if(Fpg->thumb_on) {
@@ -131,7 +131,7 @@ int Open_FPG(FPG *Fpg,char *Name) {
 	fread(newdac,768,1,fpg);
 	memcpy(dac4,newdac,768);
 	NewDacLoaded=1;
-	fread((byte *)rules,1,sizeof(rules),fpg);
+	fread((byte *)gradients,1,sizeof(gradients),fpg);
 
 	while(ReadHead(&head,fpg)) {
 		Fpg->OffsGrf[head.CODE]=ftell(fpg)-FPG_HEAD;
@@ -322,7 +322,7 @@ return 1;
 
 int RemapAllFileToPal(FPG *Fpg)
 {
-struct rule_type CopyRules[16];
+struct gradient_type CopyGradients[16];
 HeadFPG MyOtherHeadFPG;
 char CurrentPath[_MAX_PATH+14];
 char *OtherImage;
@@ -360,8 +360,8 @@ byte MyTable[256];
         for (x=0;x<256;x++)
                 MyTable[x]=find_color(tmp[x*3],tmp[x*3+1],tmp[x*3+2]);
         fwrite(dac,768,1,Oldfpg);
-        fread(CopyRules,1,sizeof(CopyRules),fpg);
-        fwrite(CopyRules,sizeof(CopyRules),1,Oldfpg);
+        fread(CopyGradients,1,sizeof(CopyGradients),fpg);
+        fwrite(CopyGradients,sizeof(CopyGradients),1,Oldfpg);
         while(ReadHead(&MyOtherHeadFPG,fpg))
         {
                 OtherImage=(char *)malloc(MyOtherHeadFPG.Width*MyOtherHeadFPG.Height);
@@ -412,7 +412,7 @@ void SaveFPG(int n)
 int w=window[n].w/big2,h=window[n].h/big2;
 FPG *Fpg=(FPG *)window[n].aux;
 FILE *FileOrg,*FileDest;
-int Lengt;
+int Length;
 char *Buffer;
         Buffer=(char *)malloc(BUFFERCOPYLEN);
         if(Buffer==NULL)
@@ -439,21 +439,21 @@ char *Buffer;
                 return;
         }
         fseek(FileOrg,0,SEEK_END);
-        Lengt=ftell(FileOrg);
+        Length=ftell(FileOrg);
         fseek(FileOrg,0,SEEK_SET);
-        while(Lengt)
+        while(Length)
         {
-                if(Lengt>=BUFFERCOPYLEN)
+                if(Length>=BUFFERCOPYLEN)
                 {
                         fread(Buffer,BUFFERCOPYLEN,1,FileOrg);
                         fwrite(Buffer,BUFFERCOPYLEN,1,FileDest);
-                        Lengt-=BUFFERCOPYLEN;
+                        Length-=BUFFERCOPYLEN;
                 }
                 else
                 {
-                        fread(Buffer,Lengt,1,FileOrg);
-                        fwrite(Buffer,Lengt,1,FileDest);
-                        Lengt=0;
+                        fread(Buffer,Length,1,FileOrg);
+                        fwrite(Buffer,Length,1,FileDest);
+                        Length=0;
                 }
         }
 
@@ -462,7 +462,7 @@ char *Buffer;
         strcpy((char *)Fpg->CurrentFile,full);
         strcpy((char *)Fpg->FpgName,input);
 
-        wgra(window[n].ptr,w,h,c_b_low,2,2,w-20,7);
+        wgradient(window[n].ptr,w,h,c_b_low,2,2,w-20,7);
         if (text_len(window[n].title)+3>w-20) {
           wwrite_in_box(window[n].ptr,w,w-19,h,4,2,0,window[n].title,c1);
           wwrite_in_box(window[n].ptr,w,w-19,h,3,2,0,window[n].title,c4);
@@ -478,7 +478,7 @@ char *Buffer;
 
 int Delete_FPG(FPG *Fpg,int CODE) // Trash, overwrite an existing one and when changing the code to one
 {
-struct rule_type CopyRules[16];
+struct gradient_type CopyGradients[16];
 HeadFPG MyOtherHeadFPG;
 char CurrentPath[_MAX_PATH+14];
 char *OtherImage;
@@ -529,8 +529,8 @@ debugprintf("found COD at index: %d\n",n);
         fwrite(tmp,8,1,Oldfpg);
         fread(tmp,768,1,fpg);
         fwrite(tmp,768,1,Oldfpg);
-        fread(CopyRules,1,sizeof(CopyRules),fpg);
-        fwrite(CopyRules,sizeof(CopyRules),1,Oldfpg);
+        fread(CopyGradients,1,sizeof(CopyGradients),fpg);
+        fwrite(CopyGradients,sizeof(CopyGradients),1,Oldfpg);
 
         while(ReadHead(&MyOtherHeadFPG,fpg))
         {
@@ -595,7 +595,7 @@ debugprintf("found COD at index: %d\n",n);
 
 int Delete_many_FPG(FPG *Fpg,int taggeds,int *array_del) {
 
-  struct rule_type CopyRules[16];
+  struct gradient_type CopyGradients[16];
   HeadFPG MyOtherHeadFPG;
   char CurrentPath[_MAX_PATH+14];
   char *OtherImage;
@@ -628,8 +628,8 @@ int Delete_many_FPG(FPG *Fpg,int taggeds,int *array_del) {
   fwrite(tmp,8,1,Oldfpg);
   fread(tmp,768,1,fpg);
   fwrite(tmp,768,1,Oldfpg);
-  fread(CopyRules,1,sizeof(CopyRules),fpg);
-  fwrite(CopyRules,sizeof(CopyRules),1,Oldfpg);
+  fread(CopyGradients,1,sizeof(CopyGradients),fpg);
+  fwrite(CopyGradients,sizeof(CopyGradients),1,Oldfpg);
 
   while(ReadHead(&MyOtherHeadFPG,fpg)) {
 

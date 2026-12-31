@@ -222,7 +222,7 @@ typedef struct _FPGHEADER{
 
 typedef struct _FPGBODY{
         int32_t      code;
-        int32_t      lenght;
+        int32_t      lenght;  // Record length in bytes (legacy field spelling)
         char     description[32];
         char     filename[12];
         int32_t      wide;
@@ -255,13 +255,13 @@ typedef struct _t_g { // Structure for an fpg
 // You must define these functions on the DLL if you want DIV32RUN to call them up.
 // 컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴
 
-void set_video_mode(void);                  // Set new video mode (wide x height)
+void set_video_mode(void);                  // Set new video mode (width x height)
 void process_palette(void);                 // Modify a new palette
-void process_active_palette(void);          // Modify a new active palette (fadings)
-void process_sound(char *sound,int32_t lenght); // Modify a new sound effect
-void process_fpg(char *fpg,int32_t fpg_lenght); // Modify a new FPG
-void process_map(char *map,int32_t map_lenght); // Modify a new MAP
-void process_fnt(char *fnt,int32_t fnt_lenght); // Modify a new FNT
+void process_active_palette(void);          // Modify a new active palette during fades
+void process_sound(char *sound,int32_t sound_length); // Modify a new sound effect
+void process_fpg(char *fpg,int32_t fpg_length); // Modify a new FPG
+void process_map(char *map,int32_t map_length); // Modify a new MAP
+void process_fnt(char *fnt,int32_t fnt_length); // Modify a new FNT
 void background_to_buffer(void);            // Blit background to buffer
 void buffer_to_video(void);                 // Blit buffer to video
 void post_process_scroll(void);             // Apply effect on scroll window
@@ -281,7 +281,7 @@ void ss_end(void);                          // Screen Saver ending function
 #define mem             (_mem)              // Memory of all programs (mem[], int32_t array)
 #define stack           (_stack)            // mem[] index of stack
 #define palette         (_palette)          // Pointer to game palette
-#define active_palette  (_active_palette)   // Pointer to active palette (fadings)
+#define active_palette  (_active_palette)   // Pointer to active palette during fades
 #define key             (_key)              // Pointer to keycodes table (128 bytes)
 #define graphs			(_graphs)			// FPG / Graphic data
 

@@ -182,8 +182,8 @@ struct View {     // View structure
   struct Object *pObject;   // Object which carries the camera
   VPEFixed  ObjHeight;   // Height above object
   VPEFixed  H;           // Z coord of camera
-  VPEFixed  FIni;        // Visibility
-  VPEFixed  FLen;        // Visibility
+  VPEFixed  FogStart;    // Distance at which fog starts
+  VPEFixed  FogLength;   // Distance over which fog builds up
   VPEShort  Table;       // Fading table index
   VPEShort  HAngle;      // Direction relative to obj dir
   VPEShort  VAngle;      // Ver. angle (-127 to 128)
@@ -215,7 +215,7 @@ extern struct Table     Regions;
 extern struct Table     Walls;
 extern struct Table     Objects;
 extern struct Table     Views;
-extern struct View     *ActView;
+extern struct View     *ActiveView;
 
 extern VPELong TotalFrames;
 extern int VPE_fog;

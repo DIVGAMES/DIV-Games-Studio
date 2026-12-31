@@ -39,7 +39,7 @@ void UpdateFloor(VPEShort Col,VPEShort Top,VPEShort Bot,struct VLine *prev,
           fade=INT_FIX(pRegion->Fade);
           if (VPE_fog)
           {
-            pp=FixDiv(t,CurView->FLen)-CurView->FIni;
+            pp=FixDiv(t,CurView->FogLength)-CurView->FogStart;
             if(pp>0) fade+=pp;
           }
 					fade>>=16;
@@ -95,7 +95,7 @@ void UpdateFloor(VPEShort Col,VPEShort Top,VPEShort Bot,struct VLine *prev,
           fade=INT_FIX(pRegion->Fade);
           if (VPE_fog)
           {
-            pp=FixDiv(t,CurView->FLen)-CurView->FIni;
+            pp=FixDiv(t,CurView->FogLength)-CurView->FogStart;
             if(pp>0) fade+=pp;
           }
 					fade>>=16;
@@ -152,7 +152,7 @@ void UpdateFloor(VPEShort Col,VPEShort Top,VPEShort Bot,struct VLine *prev,
 				fade=INT_FIX(pRegion->Fade);
         if (VPE_fog)
         {
-          pp=FixDiv(t,CurView->FLen)-CurView->FIni;
+          pp=FixDiv(t,CurView->FogLength)-CurView->FogStart;
           if(pp>0) fade+=pp;
         }
 				fade>>=16;

@@ -137,7 +137,7 @@ int clipboard_len;       // Length in bytes of the clipboard contents
 int clipboard_lines;    // Number of line breaks contained
 int clipboard_type=0;    // 0-block of chars, 1-Block of lines
 
-int block_edit=0;      // 1-Volatile block in the current line, 2-of several lines
+int block_edit=0;      // Temporary selection (1 for a single line, 2 for multiple lines)
 
 int blit_skipped=0;  // To skip full blits
 
@@ -2044,7 +2044,7 @@ void redraw_window(void) {
   wput(v.ptr,w,h,w-9,2,35);
 
   if (v.type==1) { // Dialogs are not minimized
-    wgra(v.ptr,w,h,c_b_low,2,2,w-12,7);
+    wgradient(v.ptr,w,h,c_b_low,2,2,w-12,7);
     if (text_len(v.title)+3>w-12) {
       wwrite_in_box(v.ptr,w,w-11,h,4,2,0,v.title,c1);
       wwrite_in_box(v.ptr,w,w-11,h,3,2,0,v.title,c4);
@@ -2054,7 +2054,7 @@ void redraw_window(void) {
     }
   } else {
     wput(v.ptr,w,h,w-17,2,37);
-    wgra(v.ptr,w,h,c_b_low,2,2,w-20,7);
+    wgradient(v.ptr,w,h,c_b_low,2,2,w-20,7);
     if (text_len(v.title)+3>w-20) {
       wwrite_in_box(v.ptr,w,w-19,h,4,2,0,v.title,c1);
       wwrite_in_box(v.ptr,w,w-19,h,3,2,0,v.title,c4);
@@ -2696,7 +2696,7 @@ void save_prg(void) {
     strcpy(v.prg->path,type[v_type].path);
     strcpy(v.prg->filename,input);
 
-    wgra(v.ptr,w,h,c_b_low,2,2,w-20,7);
+    wgradient(v.ptr,w,h,c_b_low,2,2,w-20,7);
     if (text_len(v.title)+3>w-20) {
       wwrite_in_box(v.ptr,w,w-19,h,4,2,0,v.title,c1);
       wwrite_in_box(v.ptr,w,w-19,h,3,2,0,v.title,c4);

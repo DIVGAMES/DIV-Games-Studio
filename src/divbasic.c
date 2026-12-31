@@ -396,7 +396,7 @@ void inter_mode(void) {
   if ((m0=(word*)malloc(w*h*2))!=NULL)
   if ((m1=(word*)malloc(w*h*2))!=NULL) {
 
-    make_near_rule();
+    map_gradient_colors();
 
     bar[0]=101+zoom; bar[1]=120; bar[2]=154; bar[3]=0;
     draw_bar(0); put_bar(10,2,118); do_zoom=1;
@@ -704,7 +704,7 @@ void blit_inter(int w) { // Blit the interpolated zone to the screen
       for (x=selmap_x0;x<=selmap_x1;x++)
         if (is_selmap(x,y)) {
           n=*(m0+(y-selmap_y0+1)*w+(x-selmap_x0+1)); if (n>256) n-=256; else n=0;
-          *(map+y*map_width+x)=near_rule[n/256]; }
+          *(map+y*map_width+x)=nearest_gradient_color[n/256]; }
 }
 
 //═════════════════════════════════════════════════════════════════════════════

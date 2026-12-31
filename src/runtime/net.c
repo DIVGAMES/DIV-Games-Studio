@@ -275,7 +275,7 @@ void _net_loop(void)
   }
   
 #endif
-  net->act_players=network_game.num_players;
+  net->num_players=network_game.num_players;
   //---------------------------------------------------------------------------
   // If the game is already full, return
   //---------------------------------------------------------------------------
@@ -497,7 +497,7 @@ int server=0;
   //---------------------------------------------------------------------------
   // Check the number of players
   //---------------------------------------------------------------------------
-  if (net->num_players<=0 || net->num_players>16)
+  if (net->max_players<=0 || net->max_players>16)
   {
     e(149);
     return(-5);
@@ -506,17 +506,17 @@ int server=0;
   //---------------------------------------------------------------------------
   // Initialize the players table
   //---------------------------------------------------------------------------
-  for (i=0;i<net->num_players;i++) {
+  for (i=0;i<net->max_players;i++) {
     net_players[i]=0;
   }
   network_game.num_players=0;
 
   //---------------------------------------------------------------------------
-  // Check that the packet does not exceed 200 bytes
+  // Check that the packet is smaller than 200 bytes
   //---------------------------------------------------------------------------
 // FER_HERE
   length*=4;
-//  length/=net->num_players;  
+//  length/=net->max_players;
   if (length>=200)
   {
     e(163);
@@ -537,7 +537,7 @@ int server=0;
 
   network_game.data=data;
   network_game.data_length=length;
-server = net_create_game(game_id,name,net->num_players);
+server = net_create_game(game_id,name,net->max_players);
 
 if(server==1)
 return 0;
@@ -560,7 +560,7 @@ if(_net_get_games(game_id)>0) {
       }
     }
   }
-//  return(net_create_game(game_id,name,net->num_players));
+//  return(net_create_game(game_id,name,net->max_players));
 }
 
 
@@ -644,7 +644,7 @@ void net_recv(void) {
 				result=SDLNet_TCP_Recv(new_tcpsock,msg,MAXLEN);
 			
 			if(result!=MAXLEN) {
-		// An error may have occured, but sometimes you can just ignore it
+		// An error may have occurred, but sometimes you can just ignore it
 		// It may be good to disconnect sock because it is likely invalid now.
 				return;
 			}
@@ -653,7 +653,7 @@ void net_recv(void) {
 	//	if(!SDLNet_SocketReady(tcpsock))
 			result=SDLNet_TCP_Recv(tcpsock,msg,MAXLEN);
 		if(result!=MAXLEN) {
-	// An error may have occured, but sometimes you can just ignore it
+	// An error may have occurred, but sometimes you can just ignore it
 	// It may be good to disconnect sock because it is likely invalid now.
 			return;
 		}

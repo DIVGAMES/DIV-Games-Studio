@@ -56,7 +56,7 @@ void get_wall_texture(void);
 void _object_advance(int ide,int angle,int speed);
 int joy_position(int axis);
 
-// dummy function for missing mode8
+// Stub for builds without mode 8
 #if (!defined NEWMODE8 && !defined MODE8) 
 void _object_advance	(int ide,int angle,int speed) {
 	mem[id+_X]+=get_distx(mem[id+_Angle],opstack[sp]);
@@ -1106,7 +1106,7 @@ void stop_scroll(void) {
 }
 
 //����������������������������������������������������������������������������
-//      Function that kills scroll or mode-7 processes that are no longer visible
+//      Function that kills scroll or mode 7 processes that are no longer visible
 //����������������������������������������������������������������������������
 
 void delete_process(int);
@@ -3280,9 +3280,9 @@ function 133 int setdrive(0)        // Set the current drive (ditto)
 function 134 int chdir(0)           // Change the current directory ("..")
 function 135 int mkdir(0)           // Create a new directory (relative to the cwd)
 function 136 int remove(0)          // Delete files or directories (wildcards are accepted) (auto rmdir)
-function 137 int disk_free(0)       // Free space on a drive (in Kbs)
-function 138 int memory_free()      // Available memory (in Kbs)
-function 139 int ignore_error(0)    // Ignore an execution error (number)
+function 137 int disk_free(0)       // Free space on a drive (in KB)
+function 138 int memory_free()      // Available memory (in KB)
+function 139 int ignore_error(0)    // Ignore a runtime error (number)
 */
 
 //����������������������������������������������������������������������������
@@ -3678,9 +3678,9 @@ void remove_file(void) {
 //����������������������������������������������������������������������������
 
 /*
-function 137 int disk_free(0)                      // Free space on a (drive), in bytes
-function 138 int memory_free()                     // Available memory (in Kbs)
-function 139 int ignore_error(0)                   // Ignore an execution error (number)
+function 137 int disk_free(0)                      // Free space on a drive (in KB)
+function 138 int memory_free()                     // Available memory (in KB)
+function 139 int ignore_error(0)                   // Ignore a runtime error (number)
 */
 
 typedef struct _meminfo{
@@ -3861,7 +3861,7 @@ void _atan2(void) {
 }
 
 //����������������������������������������������������������������������������
-//      draw(type, color, x0, y0, x1, y1)
+//      draw(type, color, opacity, region, x0, y0, x1, y1)
 //����������������������������������������������������������������������������
 
 #define max_type 5 // 1-Line 2-Rectangle 3-Filled rect. 4-Circle 5-Filled circ.
@@ -3877,13 +3877,13 @@ void draw(void) {
   drawing[x].y0     = opstack[sp--];
   drawing[x].x0     = opstack[sp--];
   drawing[x].region = opstack[sp--];
-  drawing[x].percentage = opstack[sp--];
+  drawing[x].opacity = opstack[sp--];
   drawing[x].color  = opstack[sp--];
   drawing[x].type   = opstack[sp];
 
   if (drawing[x].type<1 || drawing[x].type>max_type) { drawing[x].type=0; e(173); }
   if (drawing[x].color<0 || drawing[x].color>255) { drawing[x].type=0; e(154); }
-  if (drawing[x].percentage<0 || drawing[x].percentage>15) { drawing[x].type=0; e(174); }
+  if (drawing[x].opacity<0 || drawing[x].opacity>15) { drawing[x].type=0; e(174); }
   if (drawing[x].region<0 || drawing[x].region>=max_region) { drawing[x].type=0; e(108); }
 
   if (drawing[x].type) opstack[sp]=x*2+1;
@@ -3917,7 +3917,7 @@ void delete_draw(void) {
 }
 
 //����������������������������������������������������������������������������
-//      move_draw(draw_id, color, percent, x0, y0, x1, y1)
+//      move_draw(draw_id, color, opacity, x0, y0, x1, y1)
 //����������������������������������������������������������������������������
 
 void move_draw(void) {
@@ -3935,12 +3935,12 @@ void move_draw(void) {
   drawing[draw_id].x1     = opstack[sp--];
   drawing[draw_id].y0     = opstack[sp--];
   drawing[draw_id].x0     = opstack[sp--];
-  drawing[draw_id].percentage = opstack[sp--];
+  drawing[draw_id].opacity = opstack[sp--];
   drawing[draw_id].color  = opstack[sp--];
   opstack[sp]=0;
 
   if (drawing[draw_id].color<0 || drawing[draw_id].color>255) { drawing[draw_id].type=0; e(154); }
-  if (drawing[draw_id].percentage<0 || drawing[draw_id].percentage>15) { drawing[draw_id].type=0; e(174); }
+  if (drawing[draw_id].opacity<0 || drawing[draw_id].opacity>15) { drawing[draw_id].type=0; e(174); }
 }
 
 
@@ -4319,13 +4319,13 @@ void calculate(void) {
 //      itoa(int) Returns the string
 //����������������������������������������������������������������������������
 
-extern int nullstring[4];
-extern int nstring;
+extern int temp_strings[4];
+extern int temp_string_index;
 
 void __itoa(void) {
-  itoa(opstack[sp],(char*)&mem[nullstring[nstring]],10);
-  opstack[sp]=nullstring[nstring];
-  nstring=((nstring+1)&3);
+  itoa(opstack[sp],(char*)&mem[temp_strings[temp_string_index]],10);
+  opstack[sp]=temp_strings[temp_string_index];
+  temp_string_index=((temp_string_index+1)&3);
 }
 
 //����������������������������������������������������������������������������

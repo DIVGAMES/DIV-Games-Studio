@@ -66,7 +66,7 @@ void least_bad_position(int*_x,int*_y,int w,int h);
 int compute_collision(int x,int y,int w,int h);
 int how_much_collides_with(int a, int x, int y, int w, int h);
 void check_oldpif(void);
-void default_rules(void);
+void default_gradients(void);
 void determine_drives(void);
 void show_button(struct t_item * i);
 void show_get(struct t_item * i);
@@ -789,7 +789,7 @@ void initialize_environment() {
 }
 
 ///////////////////////////////////////////////////////////////////////////////
-//      Execution Error (fatal)
+//      Fatal runtime error
 ///////////////////////////////////////////////////////////////////////////////
 
 // 1 - Out of memory - (some essential malloc)
@@ -2204,7 +2204,7 @@ void close_window(void) {
       if (window[m].click_handler==program2 || window[m].click_handler==calc2) {
         if ((window[m].prg==old_prg || window[m].aux==(byte*)old_prg) && window[m].foreground<2) {
           window[m].state=1;
-          wgra(window[m].ptr,window[m].w/big2,window[m].h/big2,c_b_low,2,2,window[m].w/big2-20,7);
+          wgradient(window[m].ptr,window[m].w/big2,window[m].h/big2,c_b_low,2,2,window[m].w/big2-20,7);
           if (text_len(window[m].title)+3>window[m].w/big2-20) {
             wwrite_in_box(window[m].ptr,window[m].w/big2,window[m].w/big2-19,window[m].h/big2,4,2,0,window[m].title,c1);
             wwrite_in_box(window[m].ptr,window[m].w/big2,window[m].w/big2-19,window[m].h/big2,3,2,0,window[m].title,c4);
@@ -2221,7 +2221,7 @@ void close_window(void) {
   if (v.type>=100 && v.state) { // Maps auto-deactivate when closed
     for (m=1;m<max_windows;m++) if (window[m].type==v.type && window[m].foreground<2) {
       window[m].state=1;
-      wgra(window[m].ptr,window[m].w/big2,window[m].h/big2,c_b_low,2,2,window[m].w/big2-20,7);
+      wgradient(window[m].ptr,window[m].w/big2,window[m].h/big2,c_b_low,2,2,window[m].w/big2-20,7);
       if (text_len(window[m].title)+3>window[m].w/big2-20) {
         wwrite_in_box(window[m].ptr,window[m].w/big2,window[m].w/big2-19,window[m].h/big2,4,2,0,window[m].title,c1);
         wwrite_in_box(window[m].ptr,window[m].w/big2,window[m].w/big2-19,window[m].h/big2,3,2,0,window[m].title,c4);
@@ -3070,7 +3070,7 @@ void new_window(voidReturnType init_handler) {
       v.state=1; // It is activated
       for (m=1;m<max_windows;m++) if (window[m].type==v.type && window[m].state) {
         window[m].state=0;
-        wgra(window[m].ptr,window[m].w/big2,window[m].h/big2,c1,2,2,window[m].w/big2-20,7);
+        wgradient(window[m].ptr,window[m].w/big2,window[m].h/big2,c1,2,2,window[m].w/big2-20,7);
         if (text_len(window[m].title)+3>window[m].w/big2-20) {
           wwrite_in_box(window[m].ptr,window[m].w/big2,window[m].w/big2-19,window[m].h/big2,4,2,0,window[m].title,c0);
           wwrite_in_box(window[m].ptr,window[m].w/big2,window[m].w/big2-19,window[m].h/big2,3,2,0,window[m].title,c2);
@@ -3149,7 +3149,7 @@ void new_window(voidReturnType init_handler) {
       wput(ptr,w,h,w-9,2,35);
       
       if (v.type==1) { // Dialogs are not minimized
-        wgra(ptr,w,h,c_b_low,2,2,w-12,7);
+        wgradient(ptr,w,h,c_b_low,2,2,w-12,7);
         if (text_len(v.title)+3>w-12) {
           wwrite_in_box(ptr,w,w-11,h,4,2,0,v.title,c1);
           wwrite_in_box(ptr,w,w-11,h,3,2,0,v.title,c4);
@@ -3158,7 +3158,7 @@ void new_window(voidReturnType init_handler) {
           wwrite(ptr,w,h,2+(w-12)/2,2,1,v.title,c4);
         }
       } else if (v.type==7) { // Progress bar
-        wgra(ptr,w,h,c_b_low,2,2,w-4,7);
+        wgradient(ptr,w,h,c_b_low,2,2,w-4,7);
         if (text_len(v.title)+3>w-4) {
           wwrite_in_box(ptr,w,w-3,h,4,2,0,v.title,c1);
           wwrite_in_box(ptr,w,w-3,h,3,2,0,v.title,c4);
@@ -3168,7 +3168,7 @@ void new_window(voidReturnType init_handler) {
         }
       } else {
         wput(ptr,w,h,w-17,2,37);
-        wgra(ptr,w,h,c_b_low,2,2,w-20,7);
+        wgradient(ptr,w,h,c_b_low,2,2,w-20,7);
         if (text_len(v.title)+3>w-20) {
           wwrite_in_box(ptr,w,w-19,h,4,2,0,v.title,c1);
           wwrite_in_box(ptr,w,w-19,h,3,2,0,v.title,c4);
@@ -3439,8 +3439,8 @@ uint32_t colorkey=0;
 
       wput(ptr,w,h,w-9,2,35);
       if (!strcmp((char *)v.title,(char *)texts[41]) || !strcmp((char *)v.title,(char *)texts[367]))
-        wgra(ptr,w,h,c_r_low,2,2,w-12,7);
-      else wgra(ptr,w,h,c_b_low,2,2,w-12,7);
+        wgradient(ptr,w,h,c_r_low,2,2,w-12,7);
+      else wgradient(ptr,w,h,c_b_low,2,2,w-12,7);
       if (text_len(v.title)+3>w-12) {
         wwrite_in_box(ptr,w,w-11,h,4,2,0,v.title,c1);
         wwrite_in_box(ptr,w,w-11,h,3,2,0,v.title,c4);
@@ -3487,8 +3487,8 @@ void refreshdialog(void)
 #endif      
       wrectangle(ptr,w,h,c2,0,0,w,h);
       wput(ptr,w,h,w-9,2,35);
-      if (!strcmp((char *)v.title,(char *)texts[41])) wgra(ptr,w,h,c_r_low,2,2,w-12,7);
-      else wgra(ptr,w,h,c_b_low,2,2,w-12,7);
+      if (!strcmp((char *)v.title,(char *)texts[41])) wgradient(ptr,w,h,c_r_low,2,2,w-12,7);
+      else wgradient(ptr,w,h,c_b_low,2,2,w-12,7);
       if (text_len(v.title)+3>w-12) {
         wwrite_in_box(ptr,w,w-11,h,4,2,0,v.title,c1);
         wwrite_in_box(ptr,w,w-11,h,3,2,0,v.title,c4);
@@ -3822,9 +3822,9 @@ fclose(f);
   if (!Interpreting) printf("%s",(char *)texts[12]); // *** Miscellaneous ***
   find_colors(); memset(copy_buffer,c0,vga_width*vga_height);
   zoom=0; zoom_x=0; zoom_y=0; zoom_cx=vga_width/2; zoom_cy=vga_height/2; zoom_move=c3;
-  bar_x=8*big2; bar_y=vga_height-27*big2; rule=0; current_mouse=21; sel_status=0;
+  bar_x=8*big2; bar_y=vga_height-27*big2; current_gradient=0; current_mouse=21; sel_status=0;
   iundo=0; for (a=0;a<max_undos;a++) tundo[a].mode=-1;
-  color=0; default_rules(); mode=101;
+  color=0; default_gradients(); mode=101;
   fill_mode=0; circle_mode=0; rectangle_mode=1; selection_mode=0;
   v.type=0; init_blit();
   next_code=1; mouse_shift=0;
@@ -3911,19 +3911,19 @@ void finalization(void) {
 }
 
 ///////////////////////////////////////////////////////////////////////////////
-//      Create default colour rules
+//      Create default color gradients
 ///////////////////////////////////////////////////////////////////////////////
 
-void default_rules(void) {
+void default_gradients(void) {
 
   int a;
 
   for (a=0;a<16;a++) {
-    rules[a].numcol=16;
-    rules[a].type=0;
-    rules[a].fixed=0;
-    rules[a].col[1]=a*16;
-    compute_rule(a);
+    gradients[a].numcol=16;
+    gradients[a].type=0;
+    gradients[a].fixed=0;
+    gradients[a].col[1]=a*16;
+    compute_gradient(a);
   }
 }
 
@@ -4555,7 +4555,7 @@ void deactivate(void) { // Minimize: deactivates
   if (big) { w/=2; h/=2; }
 
   if (v.state) {
-    v.state=0; wgra(v.ptr,w,h,c1,2,2,w-20,7);
+    v.state=0; wgradient(v.ptr,w,h,c1,2,2,w-20,7);
     if (text_len(v.title)+3>w-20) {
       wwrite_in_box(v.ptr,w,w-19,h,4,2,0,v.title,c0);
       wwrite_in_box(v.ptr,w,w-19,h,3,2,0,v.title,c2);
@@ -4565,7 +4565,7 @@ void deactivate(void) { // Minimize: deactivates
     }
     for (m=1;m<max_windows;m++) if (window[m].type==v.type && window[m].foreground<2) {
       window[m].state=1;
-      wgra(window[m].ptr,window[m].w/big2,window[m].h/big2,c_b_low,2,2,window[m].w/big2-20,7);
+      wgradient(window[m].ptr,window[m].w/big2,window[m].h/big2,c_b_low,2,2,window[m].w/big2-20,7);
       if (text_len(window[m].title)+3>window[m].w/big2-20) {
         wwrite_in_box(window[m].ptr,window[m].w/big2,window[m].w/big2-19,window[m].h/big2,4,2,0,window[m].title,c1);
         wwrite_in_box(window[m].ptr,window[m].w/big2,window[m].w/big2-19,window[m].h/big2,3,2,0,window[m].title,c4);
@@ -4584,7 +4584,7 @@ void activate(void) { // Maximize: activates *** NOTE *** it is called on severa
   int w=v.w,h=v.h;
   if (big) { w/=2; h/=2; }
 
-  v.state=1; wgra(v.ptr,w,h,c_b_low,2,2,w-20,7);
+  v.state=1; wgradient(v.ptr,w,h,c_b_low,2,2,w-20,7);
   if (text_len(v.title)+3>w-20) {
     wwrite_in_box(v.ptr,w,w-19,h,4,2,0,v.title,c1);
     wwrite_in_box(v.ptr,w,w-19,h,3,2,0,v.title,c4);
@@ -4594,7 +4594,7 @@ void activate(void) { // Maximize: activates *** NOTE *** it is called on severa
   }
   for (m=1;m<max_windows;m++) if (window[m].type==v.type && window[m].state) {
     window[m].state=0;
-    wgra(window[m].ptr,window[m].w/big2,window[m].h/big2,c1,2,2,window[m].w/big2-20,7);
+    wgradient(window[m].ptr,window[m].w/big2,window[m].h/big2,c1,2,2,window[m].w/big2-20,7);
     if (text_len(window[m].title)+3>window[m].w/big2-20) {
       wwrite_in_box(window[m].ptr,window[m].w/big2,window[m].w/big2-19,window[m].h/big2,4,2,0,window[m].title,c0);
       wwrite_in_box(window[m].ptr,window[m].w/big2,window[m].w/big2-19,window[m].h/big2,3,2,0,window[m].title,c2);

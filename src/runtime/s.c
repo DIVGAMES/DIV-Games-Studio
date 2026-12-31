@@ -2101,7 +2101,7 @@ void draw_drawings(void) {
 			if (y >= clipy1)
 				continue;
 
-			line_fx = drawing[n].percentage;
+			line_fx = drawing[n].opacity;
 			color = drawing[n].color;
 
 			switch (drawing[n].type) {
@@ -2993,7 +2993,7 @@ void draw_sprites_m7(int n, int cx, int cy, float ang) { // We pass in camera po
 
 	factor = (((m7 + n)->focus * im7[n].w * 16) / 320);
 
-	// Pre-calculate _Dist1 and _Dist2 for each mode-7 object
+	// Pre-calculate _Dist1 and _Dist2 for each mode 7 object
 
 	for (id = id_start; id <= id_end; id += iloc_len) {
 		if ((mem[id + _Status] == 2 || mem[id + _Status] == 4) && mem[id + _Ctype] == 2 &&
@@ -3017,7 +3017,7 @@ void draw_sprites_m7(int n, int cx, int cy, float ang) { // We pass in camera po
 			mem[id + _Dist1] = 0;
 	}
 
-	// Draw visible objects inside mode-7
+	// Draw visible objects in the mode 7 window
 
 	for (ide = id_start; ide <= id_end; ide += iloc_len)
 		mem[ide + _Painted] = 0;

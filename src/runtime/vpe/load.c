@@ -173,8 +173,8 @@ void LoadZone(char *Buffer)
   view->ObjHeight =0;
   view->VAngle=0;
   view->HAngle=0;
-  view->FIni   =INT_FIX(0);
-  view->FLen   =INT_FIX(100);
+  view->FogStart   =INT_FIX(0);
+  view->FogLength   =INT_FIX(100);
   view->Table=0;
   view->Size=0;
   view->Buffer=NULL;
@@ -200,7 +200,7 @@ void LoadZone(char *Buffer)
   Gen.GlobalForce.Z=INT_FIX(zgen->Force.z);
   t1=zgen->Force.t*DEG90/90;
   Gen.GlobalForce.T=INT_FIX(t1);
-  ActView=(struct View *)Views.ptr[0];
+  ActiveView=(struct View *)Views.ptr[0];
 
   //---------------------------------------------------------------------------
   // Initialize the palette and the associated tables
@@ -742,8 +742,8 @@ void LoadMath(void)
   }
 
   /* Index 0 is atan(-1), 512 is atan(0), 1023 is atan(511/512).
-     Angles are 2048 units per turn, stored 16.16. The old itangente
-     table lived in a header that is not in the tree. */
+     Angles are 2048 units per turn, stored 16.16. The original inverse
+     tangent table came from a separate header. */
   for (i=0;i<1024;i++) {
     double t = ((double)i - 512.0) / 512.0;
     double units = atan(t) * (1024.0 / (double)PI);

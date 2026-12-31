@@ -12,7 +12,7 @@ struct Table     Walls;
 struct Table     Objects;
 struct Table     Views;
 struct Wall    **WallPtrs;
-struct View     *ActView;
+struct View     *ActiveView;
 struct View     *CurView;
 struct VDraw    *VDraws;
 struct WLine    *MLines;

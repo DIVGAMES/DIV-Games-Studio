@@ -4,7 +4,7 @@
 ;컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴
 ;       If two or more symbols are declared with the same identifier, only the
 ;       first one will be recognized (whether tokens or table objects)
-;       Limitation, do not mix symbols with identifier characters in a
+;       Do not mix symbols and identifier characters in a
 ;       single token (the ident. characters are the ones in lower[]).
 ;       Token codes &01..&77 (hex) are free to be redefined
 ;컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴
@@ -63,8 +63,8 @@
 &30; &30:               ;Statement separator
 &31,                    ;Expression separator
 
-&32[                    ;Indirection, start
-&33]                    ;Indirection, end
+&32[                    ;Opening square bracket
+&33]                    ;Closing square bracket
 
 &38= &38:=              ;Assignment
 
@@ -76,8 +76,8 @@
 ;&44add                 ;Exclusively binary addition, becomes + in tab_exp
 ;&45sub                 ;Exclusively binary subtraction, becomes -
 
-&46>>                   ;Rotate right
-&47<<                   ;Rotate left
+&46>>                   ;Shift right
+&47<<                   ;Shift left
 
 &48or &48|| &48|        ;Logical or
 &49xor &49^^            ;Logical xor
@@ -113,9 +113,9 @@
 
 &66sizeof               ;Internal sizeof() function, returns length
 
-&67type                 ;Operand that means the code of the executed process
+&67type                 ;Process type code
 
-&68id &68whoami         ;Operand that means the code of the executed process
+&68id &68whoami         ;Identifier of the current process
 
 &69. &69->              ;Operator to access other processes' variables (e.g.: ship.x)
 
@@ -138,7 +138,7 @@
 &78' &79"               ;&78..&7B literal delimiters (internal to the lexer)
                         ;&7C reserved                                      (")
 &7D/*                   ;&7D Start of a multi-line comment
-&7E*/                   ;&7D End of a multi-line comment
+&7E*/                   ;&7E End of a multi-line comment
 &7F//                   ;&7F Start of a single-line comment                (")
 &7F#			;
                         ;&80..&FC (reserved)                               (")

@@ -3147,7 +3147,7 @@ void map_save()
   //---------------------------------------------------------------------------
   strcpy(Header.IDStr,"DAT");            // Zone file ID string
   Header.NumPoints=my_map->num_points;   // Number of points
-  Header.NumRegions=my_map->num_regions; // Number of floors
+  Header.NumRegions=my_map->num_regions; // Number of sectors
   Header.NumWalls=my_map->num_walls;     // Number of walls
   Header.NumFlags=my_map->num_flags;     // Number of flags
 
@@ -3199,7 +3199,7 @@ void map_save()
   for (i=0;i<my_map->num_walls;i++) {
     zw[i].Type=my_map->walls[i]->type;                // Wall type
     zw[i].p1=my_map->walls[i]->p1;
-    zw[i].p2=my_map->walls[i]->p2;                    // Point indeces
+    zw[i].p2=my_map->walls[i]->p2;                    // Point indices
     zw[i].Front=my_map->walls[i]->front_region;       // Front Region
     zw[i].Back=my_map->walls[i]->back_region;         // Back Region
     debugprintf("front: %d ,back: %d\n",my_map->walls[i]->front_region,my_map->walls[i]->back_region);
@@ -3239,11 +3239,11 @@ void map_save()
 
   strcpy(zgen->Title,"Map1");         // Zone name
   strcpy(zgen->Palette,"palette");    // Palette filename
-  zgen->ScrTex=0;                     // Name of screen texture
-  zgen->BackTex=my_map->background;        // Background texture name
+  zgen->ScrTex=0;                     // Screen texture code
+  zgen->BackTex=my_map->background;        // Background texture code
   strcpy(zgen->BackEff,"NO_NAME");    // Background Eff program
   zgen->BackAngle=120;                // Angle of view covered by BackTex
-  zgen->ActView=0;                    // Index of view which gets kbd input
+  zgen->ActiveView=0;                    // Index of the view that receives keyboard input
   zgen->Force.x=200;                  // Global force
   zgen->Force.y=200;                  // Global force
   zgen->Force.z=400;                  // Global force

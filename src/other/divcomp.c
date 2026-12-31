@@ -22,12 +22,12 @@
 // 18 - Add and remove characters with string++/--, string-=n, string-n (strdec,strsub,strlen)
 // 19 - Be able to define literals over several source lines (several consecutive ones become one)
 // 20 - Fixed bug in the listing colorizer (on reaching an eof with an unclosed /*)
-// 21 - Comparisons between strings (strigu/dis/may/men/mai/mei)
-// 22 - New system with 4 strings "in the air" to allow more string operations (+/-)
+// 21 - String comparisons (==, !=, >, <, >=, <=)
+// 22 - Four temporary buffers for string expressions (+ and -)
 // 23 - Discarded the idea of converting the offsets to bytes (it was meant to be done for &string[n],
 //      bytes and words: but in [ptr+n] there is no way to know what to multiply n by)
 // 24 - Fixed some bugs related to remote accesses
-// 25 - Merged the mode7 reserved words with the mode 8 ones
+// 25 - Merged the mode 7 reserved words with the mode 8 ones
 // 26 - Added the options _no_check (do not check ranges or ids) and _no_strfix
 // 27 - Ascii functions: char,strcpy,strcat,strlen,strcmp,strchr,strstr,strset,upper,lower and strdel
 // 28 - Enabled a 'patch' to tell the compiler that some functions return a string
@@ -83,7 +83,7 @@
 // 75 - Compilation option _no_optimize (to be able to disable optimization)
 
 //    fopen, fclose, fread, fwrite, fseek, ftell, filelen (see flushall, fcloseall)
-//    findfisrt, findnext, fullpath, splitpath, set/getcwd, set/getdrive, fprintf
+//    findfirst, findnext, fullpath, splitpath, set/getcwd, set/getdrive, fprintf
 //    remove (danidel), chdir, mkdir
 
 //    - explain the new errors (strings, bytes, words and pointers) in help
@@ -636,16 +636,16 @@ void add_code(int addr, int param, int op);
 #define lstrcpy 95  // Pop si, di, and do strcpy(mem[di],[si]) (leaves di on the stack)
 #define lstrfix 96  // Extend a string before putting a char into it
 #define lstrcat 97  // Concatenate two strings (works like strcpy)
-#define lstradd 98  // Add two strings "in the air" and leave the pointer to the air on the stack
-#define lstrdec 99  // Add or remove characters to/from a string
-#define lstrsub 100 // Remove characters from a string (-=)
+#define lstradd 98  // Concatenate into a temporary string and push its address
+#define lstrdec 99  // Trim or pad a temporary copy of a string
+#define lstrsub 100 // Trim or pad a string in place (-=)
 #define lstrlen 101 // Replace a string with its length
-#define lstrigu 102 // Equality comparison of two strings
-#define lstrdis 103 // Inequality comparison of two strings
-#define lstrmay 104 // Greater string
-#define lstrmen 105 // Lesser string
-#define lstrmei 106 // Lesser or equal string
-#define lstrmai 107 // Greater or equal string
+#define lstrigu 102 // Compare strings for equality
+#define lstrdis 103 // Compare strings for inequality
+#define lstrmay 104 // Compare strings (>)
+#define lstrmen 105 // Compare strings (<)
+#define lstrmei 106 // Compare strings (<=)
+#define lstrmai 107 // Compare strings (>=)
 #define lcpastr 108 // Load a parameter into a string
 
 // Instructions added for handling Words
@@ -6402,12 +6402,12 @@ byte ptr;
 }
 
 
-void comment_width(void) {
+void skip_comment(void) {
 
   while (*p!=13 && p<end_texts) p++;
 }
 
-void text_width(void) {
+void analyze_text(void) {
 
   texts[number]=q; p++; number++;
   while (*p!='"' && p<end_texts && *p!=13) {
@@ -6420,7 +6420,7 @@ void text_width(void) {
     } else *q++=*p++;
   } p++; *q++=0;
 }
-void number_width(void) {
+void analyze_number(void) {
 
   number=0; do {
     number=number*10+*p-'0'; p++;
@@ -6462,9 +6462,9 @@ void analyze_texts(void) {
   }
 
   while(p<end_texts)
-    if (*p>='0' && *p<='9') number_width();
-    else if (*p=='"') text_width();
-    else if (*p=='#') comment_width();
+    if (*p>='0' && *p<='9') analyze_number();
+    else if (*p=='"') analyze_text();
+    else if (*p=='#') skip_comment();
     else p++;
 }
 void initialize_texts(byte * file) {

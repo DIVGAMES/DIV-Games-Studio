@@ -15,8 +15,8 @@
 #define MAN_A 1
 #define WOMAN    2
 #define WOMAN_A  3
-#define DWARF    4
-#define DWARF_A  5
+#define CHILD    4
+#define CHILD_A  5
 
 //═════════════════════════════════════════════════════════════════════════════
 //  Prototypes
@@ -55,19 +55,19 @@ char anim_spr_man[100][20];
 char anim_spr_man_a[100][20];
 char anim_spr_woman[100][20];
 char anim_spr_woman_a[100][20];
-char anim_spr_dwarf[100][20];
-char anim_spr_dwarf_a[100][20];
+char anim_spr_child[100][20];
+char anim_spr_child_a[100][20];
 struct t_listbox lanim_spr;
 struct t_listbox lanim_spr_man   = { 3, 95+20, (char *)anim_spr_man,   20, 7, 93 };
 struct t_listbox lanim_spr_man_a = { 3, 95+20, (char *)anim_spr_man_a, 20, 7, 93 };
 struct t_listbox lanim_spr_woman    = { 3, 95+20, (char *)anim_spr_woman,    20, 7, 93 };
 struct t_listbox lanim_spr_woman_a  = { 3, 95+20, (char *)anim_spr_woman_a,  20, 7, 93 };
-struct t_listbox lanim_spr_dwarf    = { 3, 95+20, (char *)anim_spr_dwarf,    20, 7, 93 };
-struct t_listbox lanim_spr_dwarf_a  = { 3, 95+20, (char *)anim_spr_dwarf_a,  20, 7, 93 };
+struct t_listbox lanim_spr_child    = { 3, 95+20, (char *)anim_spr_child,    20, 7, 93 };
+struct t_listbox lanim_spr_child_a  = { 3, 95+20, (char *)anim_spr_child_a,  20, 7, 93 };
 int current_anim;
 int anim_total_man, anim_total_man_a;
 int anim_total_woman,  anim_total_woman_a;
-int anim_total_dwarf,  anim_total_dwarf_a;
+int anim_total_child,  anim_total_child_a;
 
 byte *TextureSprite = NULL;
 byte *ThumbSprite   = NULL;
@@ -194,8 +194,8 @@ int ParseAnimFile(void)
       case MAN_A : strcat(AnimFile, "GENSPR/HOMBRE_A/ANIM.HPP"); break;
       case WOMAN    : strcat(AnimFile, "GENSPR/MUJER/ANIM.HPP");    break;
       case WOMAN_A  : strcat(AnimFile, "GENSPR/MUJER_A/ANIM.HPP");  break;
-      case DWARF    : strcat(AnimFile, "GENSPR/ENANO/ANIM.HPP");    break;
-      case DWARF_A  : strcat(AnimFile, "GENSPR/ENANO_A/ANIM.HPP");  break;
+      case CHILD    : strcat(AnimFile, "GENSPR/ENANO/ANIM.HPP");    break;
+      case CHILD_A  : strcat(AnimFile, "GENSPR/ENANO_A/ANIM.HPP");  break;
     }
 
     if( (f=fopen(AnimFile, "rb")) == NULL ) return(0);
@@ -244,11 +244,11 @@ int ParseAnimFile(void)
       case WOMAN_A  : memcpy(anim_spr_woman_a,  anim_aux, 2000);
                       anim_total_woman_a=anim_total;
                       break;
-      case DWARF    : memcpy(anim_spr_dwarf,    anim_aux, 2000);
-                      anim_total_dwarf=anim_total;
+      case CHILD    : memcpy(anim_spr_child,    anim_aux, 2000);
+                      anim_total_child=anim_total;
                       break;
-      case DWARF_A  : memcpy(anim_spr_dwarf_a,  anim_aux, 2000);
-                      anim_total_dwarf_a=anim_total;
+      case CHILD_A  : memcpy(anim_spr_child_a,  anim_aux, 2000);
+                      anim_total_child_a=anim_total;
                       break;
     }
   }
@@ -278,9 +278,9 @@ void GenSpr0(void)
       memcpy(&lanim_spr, &lanim_spr_woman_a, sizeof(struct t_listbox));
       lanim_spr.maximum=anim_total_woman_a;
     } else if(TypeModel[2]) {
-      memcpy(anim_spr,   anim_spr_dwarf_a,   2000);
-      memcpy(&lanim_spr, &lanim_spr_dwarf_a, sizeof(struct t_listbox));
-      lanim_spr.maximum=anim_total_dwarf_a;
+      memcpy(anim_spr,   anim_spr_child_a,   2000);
+      memcpy(&lanim_spr, &lanim_spr_child_a, sizeof(struct t_listbox));
+      lanim_spr.maximum=anim_total_child_a;
     }
   } else {
     if(TypeModel[0]) {
@@ -292,8 +292,8 @@ void GenSpr0(void)
       memcpy(&lanim_spr, &lanim_spr_woman, sizeof(struct t_listbox));
       lanim_spr.maximum=anim_total_woman;
     } else if(TypeModel[2]) {
-      memcpy(anim_spr,   anim_spr_dwarf,   2000);
-      memcpy(&lanim_spr, &lanim_spr_dwarf, sizeof(struct t_listbox));
+      memcpy(anim_spr,   anim_spr_child,   2000);
+      memcpy(&lanim_spr, &lanim_spr_child, sizeof(struct t_listbox));
       lanim_spr.maximum=anim_total_woman;
     }
   }
@@ -584,15 +584,15 @@ void GenSpr2(void)
       if(Armed) {
         strcpy(FileMod, "GENSPR/ENANO_A/ANIM.O3D");
         strcpy(FileAni, "GENSPR/ENANO_A/ANIM.A3D");
-        memcpy(anim_spr,   anim_spr_dwarf_a, 2000);
-        memcpy(&lanim_spr, &lanim_spr_dwarf_a, sizeof(struct t_listbox));
-        lanim_spr.maximum = anim_total_dwarf_a;
+        memcpy(anim_spr,   anim_spr_child_a, 2000);
+        memcpy(&lanim_spr, &lanim_spr_child_a, sizeof(struct t_listbox));
+        lanim_spr.maximum = anim_total_child_a;
       } else {
         strcpy(FileMod, "GENSPR/ENANO/ANIM.O3D");
         strcpy(FileAni, "GENSPR/ENANO/ANIM.A3D");
-        memcpy(anim_spr,   anim_spr_dwarf, 2000);
-        memcpy(&lanim_spr, &lanim_spr_dwarf, sizeof(struct t_listbox));
-        lanim_spr.maximum = anim_total_dwarf;
+        memcpy(anim_spr,   anim_spr_child, 2000);
+        memcpy(&lanim_spr, &lanim_spr_child, sizeof(struct t_listbox));
+        lanim_spr.maximum = anim_total_child;
       }
       current_anim = 0;
       InitCfg();
@@ -634,9 +634,9 @@ void GenSpr2(void)
         } else if(TypeModel[2]) {
           strcpy(FileMod, "GENSPR/ENANO_A/ANIM.O3D");
           strcpy(FileAni, "GENSPR/ENANO_A/ANIM.A3D");
-          memcpy(anim_spr,   anim_spr_dwarf_a, 2000);
-          memcpy(&lanim_spr, &lanim_spr_dwarf_a, sizeof(struct t_listbox));
-          lanim_spr.maximum = anim_total_dwarf_a;
+          memcpy(anim_spr,   anim_spr_child_a, 2000);
+          memcpy(&lanim_spr, &lanim_spr_child_a, sizeof(struct t_listbox));
+          lanim_spr.maximum = anim_total_child_a;
         }
       } else {
         if(TypeModel[0]) {
@@ -654,9 +654,9 @@ void GenSpr2(void)
         } else if(TypeModel[2]) {
           strcpy(FileMod, "GENSPR/ENANO/ANIM.O3D");
           strcpy(FileAni, "GENSPR/ENANO/ANIM.A3D");
-          memcpy(anim_spr,   anim_spr_dwarf, 2000);
-          memcpy(&lanim_spr, &lanim_spr_dwarf, sizeof(struct t_listbox));
-          lanim_spr.maximum = anim_total_dwarf;
+          memcpy(anim_spr,   anim_spr_child, 2000);
+          memcpy(&lanim_spr, &lanim_spr_child, sizeof(struct t_listbox));
+          lanim_spr.maximum = anim_total_child;
         }
       }
       current_anim = 0;

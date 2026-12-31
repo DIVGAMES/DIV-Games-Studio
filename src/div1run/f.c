@@ -766,7 +766,7 @@ void stop_scroll(void) {
 }
 
 //════════════════════════════════════════════════════════════════════════════
-//      Function that kills scroll or mode-7 processes that are no longer visible
+//      Function that kills scroll or mode 7 processes that are no longer visible
 //════════════════════════════════════════════════════════════════════════════
 
 void delete_process(int);
