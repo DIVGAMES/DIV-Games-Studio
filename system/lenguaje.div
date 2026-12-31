@@ -29,7 +29,7 @@
 
 # Info for compiling setup.cfg
 
-018     "Compile the configuration file ..."
+018     "Compiling the configuration file ..."
 019     "video mode"
 020     "an integer"
 021     "SLOW, MEDIUM or FAST"
@@ -77,7 +77,7 @@
 
 041     "Error"
 042     "Drive not ready."
-043     "File is not found."
+043     "File not found."
 044     "The file couldn't be read."
 045     "Insufficient memory, try closing some windows."
 046     "File type not recognised."
@@ -270,7 +270,7 @@
 205 "Saving executable..."
 206 "Program:"
 207 "Error "
-208 " in the line "
+208 " on line "
 
 # Projects
 
@@ -298,7 +298,7 @@
 227 "Destination disk."
 228 "Default directory."
 229 "Successful installation."
-230 "File is not found (%s)."
+230 "File not found (%s)."
 231 "Error while creating the installation."
 232 "Please insert a new disk."
 233 "Disk is full."
@@ -327,7 +327,7 @@
 254 "Enter directory : %s"
 255 "Free space on drive : %d Kbytes."
 256 "Available drives : "
-257 "Error in installation."
+257 "Installation error."
 258 "The packed file is corrupted."
 259 "The packed file was not found."
 260 "There is insufficient free space on the hard drive."
@@ -365,7 +365,7 @@
 320 "There is insufficient UNDO memory to complete the operation."
 321 "Do you wish to adapt the loaded maps?"
 
-322 "Windows colours:"
+322 "Window colours:"
 323 "Background"
 324 "Ink"
 325 "Bar"
@@ -400,8 +400,8 @@
 
 350 "Trash can"
 
-351 "Select the hard disk where to install the program and press"
-355 "the INSTALL button, insert the correct path and press ENTER."
+351 "Select the hard disk to install the program on and press"
+355 "the INSTALL button, then enter the path and press ENTER."
 352 "Copyright (c) "
 353 "GAMES/"
 354 "Installation is complete, press any key to finish."
@@ -414,7 +414,7 @@
 359 "Installation disk(s) prepared."
 360 "Executable created in "
 361 " "
-362 "Full disk or there is no disk."
+362 "The disk is full or there is no disk."
 363 "Disk write-protected."
 364 "Unprotect the disk and retry."
 365 "Error: the sound did not initialize \n"
@@ -424,18 +424,18 @@
 369 "Too many processes at the same time."
 370 "Stack overflow."
 371 "The DLL file could not be found."
-372 "The file with the system font is not found."
-373 "The file with the system graphics is not found."
+372 "The system font file was not found."
+373 "The system graphics file was not found."
 374 "Return code: %d"
 375 "Return with exit()"
-376 "Error: Mouse driver is not found, load your mouse driver or mouse.com."
+376 "Error: Mouse driver not found, load your mouse driver or mouse.com."
 377 "There is insufficient free space on the hard disk %c:"
-378 "Some options may not work, %u Kb more of free memory are needed."
+378 "Some options may not work, another %u Kb of free memory are needed."
 379 "Process list:"
 380 "Go to ..."
 381 "Error: "
 383 "Press OK if you see the screen correctly."
-384 "Video-mode test..."
+384 "Video mode test..."
 385 "The video mode will now be changed..."
 386 "If the screen is not seen correctly, wait a few seconds."
 
@@ -501,7 +501,7 @@
 429 "Frames"
 430 "Rotat. (0..360)"
 431 "Persp. (0..90)"
-432 "Illumination: "
+432 "Lighting: "
 433 "Choose texture..."
 434 "Calculating..."
 435 "\#<<"
@@ -541,12 +541,12 @@
 461 "Company:"
 462 "User information ..."
 
-463 "Program registered for"
+463 "Program registered to"
 
 464 "Original idea and program by: Daniel Navarro"
 465 "DX Rebirth & modern ports: Mike Green"
 466 "Auxiliary programming: Juanjo Garrido"
-467 "Program support: Fernando P‚rez"
+467 "Programming support: Fernando P‚rez"
 468 "Examples and tests: Antonio Marchal, Luis Sureda,"
 469 "Manuel Cabanas, Daniel Munoz"
 470 "Graphics: Santiago Garcia, Miguel Angel Carrillo,"
@@ -606,7 +606,7 @@
 
 514 "Generating sprites"
 
-515 "Insert the disk number"
+515 "Insert disk number"
 516 "and press a key to continue."
 517 "Pack files"
 518 "Code for Pentium"
@@ -629,7 +629,7 @@
 532 "There is insufficient space on the selected drive."
 533 "Insufficient memory to create the installation."
 534 "The internal FPG is invalid (missing graphics or control points)."
-535 "A VESA driver was not found (screen controller)."
+535 "A VESA driver was not found (display driver)."
 536 "No hard disk was found to install on."
 
 537 "Error messages from installer"
@@ -772,7 +772,7 @@
         "Clock"
         "Trash can"
         "Calculator"
-        "-Video-mode..."
+        "-Video mode..."
         "Background..."
         "Configuration..."
         "-System information"
@@ -827,7 +827,7 @@
 
 1000    # 3D maps menu
 
-        "maps 3D"
+        "3D maps"
         "3D MAP Menu"
         "New..."
         "Open 3D map..."

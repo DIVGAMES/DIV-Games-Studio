@@ -1881,11 +1881,11 @@ void exer(int e) {
 		
 		switch(e) {
 			case 1: fprintf(stdout,"Out of memory!"); break;
-			case 2: fprintf(stdout,"Too many process!"); break;
+			case 2: fprintf(stdout,"Too many processes!"); break;
 			case 3: fprintf(stdout,"Stack overflow!"); break;
 			case 4: fprintf(stdout,"DLL not found!"); break;
-			case 5: fprintf(stdout,"System font file missed!"); break;
-			case 6: fprintf(stdout,"System graphic file missed!"); break;
+			case 5: fprintf(stdout,"System font file missing!"); break;
+			case 6: fprintf(stdout,"System graphics file missing!"); break;
 			default: fprintf(stdout,"Internal error!"); break;
 		}
 	}

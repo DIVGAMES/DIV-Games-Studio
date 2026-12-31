@@ -43,7 +43,7 @@
 
 {.0,Invalid hypertext link}
 
-Error: There is no help page associated to this link.
+Error: There is no help page associated with this link.
 
 # ÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ
 # Help with using the Help system 
@@ -902,7 +902,7 @@ The graphic will not be changed.
 
 However, if in the 3rd position of the previous table (new_palette[3]) there is a 16 (not a 3),
 when the function is called with the {#1085,offset} of the table,
-the colour 3 will be changed for the colour 16 in the graphic.
+the colour 3 will be changed to the colour 16 in the graphic.
 
 The graphics loaded with the functions {#174,load_map()} or {#174,load_pcx()}
 (or made with {#188,new_map()}) will be used as if they belonged to the first file
@@ -952,13 +952,13 @@ END
 First, {a table is created with the new order}
 of the palette. The colour number 0 (transparent) never changes
 (new_palette[0] will always be 0) and the rest of the colours (from 1 to 255)
-will be changed for the colour that is 16 positions further along in the palette
-(the 1 for 17, the 2 for 18, etc.). The last 16 colours will be changed
-for the first 16 (when the operation {MOD 256} is done the values are truncated,
+will be changed to the colour that is 16 positions further along in the palette
+(1 to 17, 2 to 18, etc.). The last 16 colours will be changed
+to the first 16 (when the operation {MOD 256} is done the values are truncated,
 256 will be 0, 257 will be 1, etc.).
 
-After that, inside the main loop of the program the function will run
-{convert_palette()} and it will change the colours of the ball each time
+After that, inside the main loop of the program, the function
+{convert_palette()} will be executed, changing the colours of the ball each time
 that the space bar is pressed.
 
 {/}See: {#133,load_pal()} - {#154,roll_palette()}
@@ -983,8 +983,8 @@ corresponding parameter of the functions {#163,start_scroll()} or {#162,start_mo
 
 The {region number 0} can't be redefined, because it will always be the entire
 screen, a window at the coordinates (0, 0) and as wide and as high as the screen.
-This is the region in which every process will be displayed,
-because its local variable {#1130,region} always has a value 0.
+This is the region in which every process will be displayed by default,
+because its local variable {#1130,region} is always 0 by default.
 
 {#9999,Example program:}
 PROGRAM example_define_region;
@@ -1083,7 +1083,7 @@ which returns the new text identifier {text_id}.
 
 {Description:}
 
-Finishes an animation {FLI/FLC} shown on screen and frees the memory that was
+Finishes an {FLI/FLC} animation shown on screen and frees the memory that was
 being used.
 
 {FLI/FLC} animations are started with the {#161,start_fli()} function.
@@ -2503,7 +2503,7 @@ or lock keys (shift, alt, control, ...) which are pressed at that moment.
 
 {Description:}
 
-Sends a {#1153,s_kill} signal to every process (except the one that called
+Sends an {#1153,s_kill} signal to every process (except the one that called
 this function) to stop processing.
 
 This function is normally called from the main process when a game has finished,
@@ -2719,10 +2719,10 @@ PRIVATE
 
 BEGIN
 
-    file1 = load_fpg("help/help.fpg"); // The graphics' file is loaded
+    file1 = load_fpg("help/help.fpg"); // The graphics file is loaded
 
     put_screen(file1, 1); // We use graphic 1 of the file
-    write(0, 160, 0, 1, "Graphics' file successfully loaded");
+    write(0, 160, 0, 1, "Graphics file successfully loaded");
     LOOP
         FRAME;
     END
@@ -2817,7 +2817,7 @@ at any time.
 
 {Returns:}
 
-The {sound code} loaded.
+The {code} of the loaded sound.
 
 {Description:}
 
@@ -3292,7 +3292,7 @@ have put does not immediately appear on screen. To solve this problem, you must 
 
 {.140,move_scroll()}
 
-{move_scroll(}<number of scroll>{)}
+{move_scroll(}<scroll number>{)}
 
 {Description:}
 
@@ -3578,8 +3578,8 @@ END
 In the example, a background graphic is put and the main program creates a triangle-shaped
 graphic at the centre of the screen with an angle randomly chosen.
 
-In every step of the loop, the triangle advances and it is checked whether it is still present on
-the screen (region 0) with the {out_region()} function. If so, it is put once again at the centre
+In every step of the loop, the triangle advances and it is checked whether it has left
+the screen (region 0) with the {out_region()} function. If it has, it is put once again at the centre
 of the screen with another angle, also randomly chosen.
 
 {/}See: {#106,define_region()} - {#1130,region} - {#1039,Identifier codes}
@@ -3588,7 +3588,7 @@ of the screen with another angle, also randomly chosen.
 
 {.144,play_cd()}
 
-{play_cd(}<number of track>{,} <mode>{)}
+{play_cd(}<track number>{,} <mode>{)}
 
 {Description:}
 
@@ -3616,7 +3616,7 @@ END
 {-}
 
 In the previous example (for which it is necessary to have a music {Compact disc} inside
-the {CD-ROM} device) an information message is displayed and in every iteration of the loop
+the {CD-ROM} drive) an information message is displayed and in every iteration of the loop
 it is checked whether the space bar was pressed to play the first song with the {play_cd()} function.
 
 {/}
@@ -3695,7 +3695,7 @@ The graphics loaded with the {#174,load_map()} or {#174,load_pcx()}
 (or created with {#188,new_map()}) function will be used as if they belonged to the first file
 (the file with the code 0).
 
-If the centre graphic was not specified (setting its {#1136,control point}
+If the centre of the graphic was not specified (setting its {#1136,control point}
 number 0 from the drawing tool), the coordinates will refer to the position on
 the screen at which the {centre} of the graphic will be located.
 
@@ -3837,7 +3837,7 @@ BEGIN
 END
 {-}
 
-In the example, the graphics' file is loaded and a background graphic (contained in the file with the graphic code number 1) is set with the {#148,put_screen()} function.
+In the example, the graphics file is loaded and a background graphic (contained in the file with the graphic code number 1) is set with the {#148,put_screen()} function.
 
 {/}
 
@@ -3965,7 +3965,7 @@ Notice how, every time the ENTER key and then the space bar are pressed, the sam
 
 {.152,refresh_scroll()}
 
-{refresh_scroll(}<number of scroll>{)}
+{refresh_scroll(}<scroll number>{)}
 
 {Description:}
 
@@ -4096,7 +4096,7 @@ the colours 0, 1, 2, 3, ... , 14, 15, 0, 1, 2, ...).
 
 Then, it is necessary to take care that those colours are not used by other graphics that are going to appear on the screen at the same time, unless you want the effect to be applied to them too.
 
-The {increment} (third parameter) is normally {1} to perform the rotation in a direction and{ -1} to perform it in the opposite direction, but other values may be used to perform the colours cycle at higher speed.
+The {increment} (third parameter) is normally {1} to perform the rotation in one direction and{ -1} to perform it in the opposite direction, but other values may be used to perform the colours cycle at higher speed.
 
 To perform a cycle of colours from {0} to {15}, it would be necessary to specify {0} as <initial colour> and {16} as <number of colours>.
 
@@ -4127,9 +4127,9 @@ be loaded from a file with the function
 
 {/}
 
-To perform other palette effects without replacing some colours by other ones in cycles, the {#110,fade()} function must be used. This function allows us to perform many colour fades and saturations at different speeds.
+To perform other palette effects without replacing some colours with others in cycles, the {#110,fade()} function must be used. This function allows us to perform many colour fades and saturations at different speeds.
 
-There are two simplified versions of this last function that allow us to carry out a fading to black ({#111,fade_off()}) and undo it ({#112,fade_on()}).
+There are two simplified versions of this last function that allow us to carry out a fade to black ({#111,fade_off()}) and undo it ({#112,fade_on()}).
 
 {/}See: {#179,set_color()} - {#133,load_pal()} - {#110,fade()} - {#111,fade_off()} - {#112,fade_on()}
 
@@ -4141,10 +4141,10 @@ There are two simplified versions of this last function that allow us to carry o
 
 {Description:}
 
-Saves a data block from the program memory to a file in the disk, to recover it later, when it is required, with the {#130,load()} function.
+Saves a data block from the program memory to a file on the disk, to recover it later, when it is required, with the {#130,load()} function.
 
 For that, the function requires the {file name}, the offset (inside
-the computer memory) of the variable, table or structure stored in
+the computer memory) of the variable, table or structure to be saved to
 the disk (the variable offset is obtained with {#1085,OFFSET}
 {<variable name>}) and the number of memory positions that this variable occupies (which may be obtained with {#1094,sizeof}{(<variable name>)}).
 
@@ -4184,11 +4184,11 @@ BEGIN
 END
 {-}
 
-At the beginning of the example, a table of 10 positions (from 0 to 9) is created with random values. This table is saved in the disk with the {save()} function.
+At the beginning of the example, a table of 10 positions (from 0 to 9) is created with random values. This table is saved to the disk with the {save()} function.
 
 When the ENTER key is pressed, the table values are reset (the 10 positions are set to 0).
 
-When the space bar is pressed, the table's values stored in the disk are loaded with the {#130,load()} function.
+When the space bar is pressed, the table's values stored on the disk are loaded with the {#130,load()} function.
 
 {/}
 
@@ -4196,7 +4196,7 @@ To save the {table[9]} and the {counter} variable in the same file, the {save()}
 
   {save("help/help.dat", offset table, sizeof(table)+sizeof(counter));}
 
-Do not vary the load statement ({load("help.dat", offset table);}), as it does not require the number of values.
+The load statement would not change ({load("help/help.dat", offset table);}), as it does not require the number of values.
 
 The value returned by {#1094,sizeof()} for any variable (like {counter})
 will always be 1. For a table, this function returns the number of positions that it has. Then, considering that 11 values (10 of the table and 1 of the variable) are going to be saved, the statement to save them could be as follows:
@@ -4308,7 +4308,7 @@ Establishes a new video mode for the game execution. The allowed video modes tha
   {m800x600}  - SVGA VESAú
   {m1024x768} - SVGA VESAú
 
-When a change of the video mode in the program is made, a fading to black (of the program's colour palette) will automatically be performed and in the following displays, the colour palette will gradually be restored. That is to say, {set_mode()} always performs a {#111,fade_off()} just before changing the video mode and a {#112,fade_on()} just after having changed it.
+When a change of the video mode in the program is made, a fade to black (of the program's colour palette) will automatically be performed and in the following displays, the colour palette will gradually be restored. That is to say, {set_mode()} always performs a {#111,fade_off()} just before changing the video mode and a {#112,fade_on()} just after having changed it.
 
 By default, all the programs start with the 320 by 200 pixel mode active ({set_mode(m320x200)}).
 
@@ -4338,7 +4338,7 @@ END
 
 In the example, a screen background and an explanatory text are displayed.
 
-In the iteration of the main loop, if the space bar is pressed, a new video mode will be activated with the {set_mode()} function.
+In each iteration of the main loop, if the space bar is pressed, a new video mode will be activated with the {set_mode()} function.
 
 {/}
 
@@ -4404,11 +4404,11 @@ A process can also send these signals to itself, taking into account that the {#
 
 {signal(}{#1092,id}{,} <signal>{)}
 
-Self-deleting a process in this way, sending a {#1153,s_kill} signal to itself, will not instantaneously destroy the process, but in the following ({#1029,FRAME}) display. The {#1028,RETURN} statement can be used to immediately delete a process.
+If a process deletes itself in this way, by sending itself an {#1153,s_kill} signal, it will not be destroyed instantly, but in the next display ({#1029,FRAME}). The {#1028,RETURN} statement can be used to delete a process immediately.
 
 {All the signals sent to processes will be implemented just before the next display of the game}, in the next {#1029,FRAME} of the game (not instantaneously).
 
-Together with these four signals, there are other four signals that directly correspond to the previous ones. They are: {#1157,s_kill_tree}, {#1159,s_sleep_tree}, {#1160,s_freeze_tree} and {#1158,s_wakeup_tree}.
+Together with these four signals, there are four other signals that directly correspond to the previous ones. They are: {#1157,s_kill_tree}, {#1159,s_sleep_tree}, {#1160,s_freeze_tree} and {#1158,s_wakeup_tree}.
 
 These signals are sent not only to the indicated process, but also {to all the processes that it has created}. That is to say, if a {#1157,s_kill_tree} signal is sent to a process, the latter and all its descendants (sons, grandsons, ...) will be deleted as well as all the processes created by it and the processes created by the latter.
 
@@ -4494,7 +4494,7 @@ It is possible to send a signal to a type of processes, even if no process of th
 
 {/}
 
-{Note:} If you want to delete all the processes except the current one, the {#129,let_me_alone()} function may be used. This function sends a {s_kill} signal to all the processes, except the one that executed this function.
+{Note:} If you want to delete all the processes except the current one, the {#129,let_me_alone()} function may be used. This function sends an {s_kill} signal to all the processes, except the one that executed this function.
 
 {/}See: {#129,let_me_alone()} - {#1039,Identifier codes} - {#1042,Types of processes}
 
@@ -4630,22 +4630,22 @@ The animation's number of frames.
 
 {Description:}
 
-Starts a {FLI/FLC} animation contained in the specified {file}, in the
+Starts an {FLI/FLC} animation contained in the specified {file}, in the
 coordinates ({x}, {y}) (the upper left coordinate of the display window
 must be specified).
 
 The path can be specified in the <file name>. The path is not necessary if the file is in the DIV Games Studio directory or in a subdirectory whose name matches the file extension (for instance, "fli\anima.fli").
 
 The screen must hold the whole animation. That is to say, if the animation
-occupies the whole screen, the video mode must be fixed at first with the
-{#157,set_mode()} function, starting then the animation at the (0, 0) coordinate with the {start_fli()} function.
+occupies the whole screen, the video mode must first be set with the
+{#157,set_mode()} function, and then the animation must be started at the (0, 0) coordinates with the {start_fli()} function.
 
 For your information, the function returns the number of frames that the whole animation comprises.
 
 The system will automatically activate the colour palettes that the {FLI/FLC} animation could have. This
 can cause problems when displaying other graphics or fonts of the program, if they had been drawn with a different palette.
 
-If you want to combine other graphics with animation on-screen, the latter must have just one colour palette (which is normally called "{palette low FLI/FLC}")
+If you want to combine other graphics with the animation on-screen, the latter must have just one colour palette (which is normally called "{palette low FLI/FLC}")
 and the graphics must have been drawn with that same palette.
 
 Once the animation has started, its frames will gradually be shown with respective calls to {#115,frame_fli()}.
@@ -4696,7 +4696,7 @@ The {#153,reset_fli()} function allows us {to rewind} the animation, so that the
 
 {.162,start_mode7()}
 
-{start_mode7(}<number of m7>{,} <file>{,} <graphic>{,} <external graphic>{,}ú
+{start_mode7(}<m7 number>{,} <file>{,} <graphic>{,} <external graphic>{,}ú
             <region number>{,} <height of the horizon>{)}
 
 {Description:}
@@ -4776,7 +4776,7 @@ In the example, the graphics file is loaded and then, a three-dimensional mode 7
 
 {file1} - Code of the file from which the graphics must be taken. This is the code of the {help.fpg} file, that was loaded with the {#132,load_fpg()} function.
 
-{4} - Code of the main graphic to be laid out in perspective in the mode 7. To see this graphic, the file must be loaded with the {Files menu}. Thus, it is possible to observe which one is the graphic with {code 4}.
+{4} - Code of the main graphic to be laid out in perspective in the mode 7. To see this graphic, the file must be loaded with the {FPG Files menu}. Thus, it is possible to observe which one is the graphic with {code 4}.
 
 {0} - Code of the secondary graphic. A 0 indicates that no secondary (external) graphic will appear in the mode 7, so the external graphic will be displayed in the colour indicated by the {m7[0].color} variable. In order to observe the effect of putting an {external graphic}, this parameter can be replaced, for instance, by {100} (that is the code of a 32 by 32 pixel brown ball stored in the {help.fpg} file).
 
@@ -4829,7 +4829,7 @@ If there were several {mode 7} windows, the process would be displayed in all of
 
 For a process to have several graphics (several views), depending on the
 angle from which it is observed, its graphic must be defined with the {#1132,xgraph} local variable (instead of the {#1126,graph} variable).
-To define this variable, it is necessary, at first, to create a table (of any name), first indicating the graphic's {number of views} and then the {graphics codes} for these views, starting with {angle 0} and in an anticlockwise direction. For instance:
+To define this variable, it is first necessary to create a table (of any name), first indicating the graphic's {number of views} and then the {codes of the graphics} for these views, starting with {angle 0} and in an anticlockwise direction. For instance:
 
   {GLOBAL}ú
     {views_car[]=4, 100, 101, 102, 103;}ú
@@ -4850,7 +4850,7 @@ To see an example of all this, examine some of the DIV Games Studio's sample gam
 
 {.163,start_scroll()}
 
-{start_scroll(}<number of scroll>{,} <file>{,} <graphic>{,} <background graphic>{,}ú
+{start_scroll(}<scroll number>{,} <file>{,} <graphic>{,} <background graphic>{,}ú
              <region number>{,} <locking indicator>{)}
 
 {Description:}
@@ -4955,7 +4955,7 @@ In the example, the graphics file is loaded and then, a scroll window is created
 
 {file1} - Code of the file from which the graphics must be taken. This is the code of the file {help.fpg} loaded with the {#132,load_fpg()} function.
 
-{103} - Code of the main graphic (foreground) of the scroll. In order to see this graphic, the file must be loaded with the {Files menu}, being then possible to observe which is the graphic with {code 103}.
+{103} - Code of the main graphic (foreground) of the scroll. In order to see this graphic, the file must be loaded with the {FPG Files menu}, being then possible to observe which is the graphic with {code 103}.
 
 {102} - Code of the secondary graphic (background). This graphic will be shown in the scroll window {behind} the main graphic.
 
@@ -5088,12 +5088,12 @@ The playback volume of cd-audio can be controlled with the
 
 {.165,stop_mode7()}
 
-{stop_mode7(}<number of m7>{)}
+{stop_mode7(}<m7 number>{)}
 
 {Description:}
 
 Deletes the mode 7 window whose number (from 0 to 9) is given as a parameter.
-This <number of m7> is the one indicated as the first parameter of the function
+This <m7 number> is the one indicated as the first parameter of the function
 {#162,start_mode7()}; it is necessary because there can be up to 10 different
 mode 7 windows, and the system needs to know which of them is being deleted.
 
@@ -5155,12 +5155,12 @@ global structure {#1102,m7} (as the variable {m7.camera} used in the example).
 
 {.166,stop_scroll()}
 
-{stop_scroll(}<number of scroll>{)}
+{stop_scroll(}<scroll number>{)}
 
 {Description:}
 
 Deletes the scroll window whose number (from 0 to 9) is given as a parameter.
-This <number of scroll> is the one indicated as the first parameter of the
+This <scroll number> is the one indicated as the first parameter of the
 function {#163,start_scroll()}; it is necessary because there can be up to 10
 different scroll windows, and the system needs to know which of them is being
 deleted.
@@ -5263,7 +5263,7 @@ BEGIN
 END
 {-}
 
-In the example, a background graphic is put and the necessary messages are displayed. At the same time, the sound effect stored in the {help.pcm} file is loaded with the {#134,load_sound()} function, that returns the sound identifier that is stored in the {id_sound} variable. Notice that, in this example, {1} is passed to this function as a second parameter. That is done to indicate that the loaded sound effect must be repeated indefinitely every time it is played (which makes the effect of the {stop_sound()} function).
+In the example, a background graphic is put and the necessary messages are displayed. At the same time, the sound effect stored in the {help.pcm} file is loaded with the {#134,load_sound()} function, that returns the sound identifier that is stored in the {id_sound} variable. Notice that, in this example, {1} is passed to this function as a second parameter. That is done to indicate that the loaded sound effect must be repeated indefinitely every time it is played (this is done to make the effect of the {stop_sound()} function noticeable).
 
 In every step of the loop, it is checked whether the space bar is pressed. In this case, the playback of the sound effect will start with the {#159,sound()} function, which will return the channel number that will be stored in the {channel} variable.
 
@@ -5330,7 +5330,7 @@ On typing EXIT from it, you will return to the program at the point in which thi
 
 {Description:}
 
-Unloads the graphics file whose code is passed as parameter from the memory. This <file code> is the value returned by the {#132,load_fpg()} function when a new graphics file is loaded in the memory.
+Unloads from the memory the graphics file whose code is passed as a parameter. This <file code> is the value returned by the {#132,load_fpg()} function when a new graphics file is loaded in the memory.
 
 After having unloaded a graphics file, {much care must be taken} not to go on using in the program any graphic that was in that file. Otherwise, the program could hang.
 
@@ -5440,11 +5440,11 @@ Here, you must put either 0 when you want to use the system's font
 
 {<centring code>} - This code determines which position of the text the previous coordinates refer to. Its values are:
 
-  {0}-Up left   {1}-Up     {2}-Up rightú
-  {3}-Left      {4}-Centre {5}-Rightú
-  {6}-Down left {7}-Down   {8}-Down rightú
+  {0}-Top left    {1}-Top    {2}-Top rightú
+  {3}-Left        {4}-Centre {5}-Rightú
+  {6}-Bottom left {7}-Bottom {8}-Bottom rightú
 
-For example, if a text is written at the 160, 0 coordinates and with the centring code 1 (Up), then the text will be centred on column 160 and it will be displayed from line 0 downwards. Or, if you want to have a text in the upper left corner, it must be displayed at the 0, 0 coordinates and with centring code 0 (Up left).
+For example, if a text is written at the 160, 0 coordinates and with the centring code 1 (Top), then the text will be centred on column 160 and it will be displayed from line 0 downwards. Or, if you want to have a text in the upper left corner, it must be displayed at the 0, 0 coordinates and with centring code 0 (Top left).
 
 {<text>} - The text to be written as a literal (a text in quotation marks) is specified as the last parameter (see the {#1047,symbols that delimit literals}).
 
@@ -5466,8 +5466,8 @@ BEGIN
     font1 = load_fnt("help/help.fnt");
 
     write(0, 160, 100, 4, "Sample text with the system font.");
-    write(font1, 0, 0, 0, "LEFT UP");
-    write(font1, 320, 200, 8, "RIGHT DOWN");
+    write(font1, 0, 0, 0, "TOP LEFT");
+    write(font1, 320, 200, 8, "BOTTOM RIGHT");
 
     LOOP
         FRAME;
@@ -5522,11 +5522,11 @@ Here, it is necessary to put either 0 when you want to use the system's font
 
 {<centring code>} - This code determines which position of the numeric value the previous coordinates refer to. Its values are:
 
-  {0}-Up left   {1}-Up     {2}-Up rightú
-  {3}-Left      {4}-Centre {5}-Rightú
-  {6}-Down left {7}-Down   {8}-Down rightú
+  {0}-Top left    {1}-Top    {2}-Top rightú
+  {3}-Left        {4}-Centre {5}-Rightú
+  {6}-Bottom left {7}-Bottom {8}-Bottom rightú
 
-For example, if a numeric value is written at the 160, 0 coordinates and with the centring code 1 (Up), then the numeric value will be centred on column 160 and it will be displayed from line 0 downwards. Or, if you want to have a numeric value in the upper left corner, it must be displayed at the 0, 0 coordinates and with centring code 0 (Up left).
+For example, if a numeric value is written at the 160, 0 coordinates and with the centring code 1 (Top), then the numeric value will be centred on column 160 and it will be displayed from line 0 downwards. Or, if you want to have a numeric value in the upper left corner, it must be displayed at the 0, 0 coordinates and with centring code 0 (Top left).
 
 {<OFFSET variable>} - The offset inside the computer's memory of the variable whose value is intended to be displayed, must be specified as last parameter (the offset of the data is obtained with the {#1085,OFFSET} operator).
 
@@ -5572,7 +5572,7 @@ In every step of the loop, if the space bar is pressed, the value of the variabl
 
 The depth plane in which the written texts appear is controlled through the {#1106,text_z} global variable, that is useful to regulate which graphics must be seen above the texts and which ones must be seen below them.
 
-Then, it will be possible to move the texts towards another position if necessary, by using the {#141,move_text()} function, which also requires the {identifier code} returned by {write()} as parameter.
+Then, it will be possible to move the texts towards another position if necessary, by using the {#141,move_text()} function, which also requires the {identifier code} returned by {write_int()} as parameter.
 
 {/}
 
@@ -5690,7 +5690,7 @@ it is easier to use the {#148,put_screen()} function, as it does not require the
 
 {Returns:}
 
-The loaded {graphic code}.
+The {code} of the loaded graphic.
 
 {Description:}
 
@@ -5722,7 +5722,7 @@ PRIVATE
 
 BEGIN
 
-    map1 = load_map("help/help.map"); // A graphic map's file is loaded.
+    map1 = load_map("help/help.map"); // A graphic map file is loaded.
 
     put_screen(0, map1);
     LOOP
@@ -5731,7 +5731,7 @@ BEGIN
 END
 {-}
 
-In the example, a graphic map is loaded with the {load_map()} function, storing the {graphic code} that returns in the {map1} private variable.
+In the example, a graphic map is loaded with the {load_map()} function, storing the {graphic code} that it returns in the {map1} private variable.
 
 This code is later used as a parameter of the {#148,put_screen()} function
 to put the graphic on the background screen.
@@ -5767,7 +5767,7 @@ Advanced function, only for very experienced users. Resets the sound system.
 
 This function is used to activate new parameters of the sound hardware.
 
-The following values of the {#1104,setup global structure} must be established:
+The following values of the {#1104,setup global structure} must be set:
 
     {setup.card}ú
     {setup.port}ú
@@ -5779,7 +5779,7 @@ This function is normally used inside the sound setup programs (see {#1093,setup
 
 {/}
 
-To activate the rest of the values of the setup structure, those referring to the volume of the {mixer}, the {#178,set_volume()} function must be called. The values to establish the volume are the following:
+To activate the rest of the values of the setup structure, those referring to the volume of the {mixer}, the {#178,set_volume()} function must be called. The values that set the volume are the following:
 
     {setup.master}ú
     {setup.sound_fx}ú
@@ -5797,7 +5797,7 @@ To activate the rest of the values of the setup structure, those referring to th
 
 {Description:}
 
-Unloads the graphic whose code is passed as a parameter from the memory.
+Unloads from the memory the graphic whose code is passed as a parameter.
 This <graphic code> is the value returned by the {#174,load_map()}, {#174,load_pcx()}
 or {#188,new_map()} function by loading a new graphic stored in a {MAP or PCX
 file} into the computer's memory.
@@ -5904,7 +5904,7 @@ Font number 0 (the system font, which has 0 as its font code)
 {Description:}
 
 Advanced function, only for very experienced users.
-Adjusts the different volume controls managed by the {mixer} of the system sound.
+Adjusts the different volume controls managed by the {mixer} of the sound system.
 
 To adjust the volume, the following values of the {#1104,setup global structure} must be set:
 
@@ -6159,12 +6159,12 @@ connections (because in these cases there can be only one session).
 
 {.182,stop_mode8()}
 
-{stop_mode8(}<number of m8>{)}
+{stop_mode8(}<m8 number>{)}
 
 {Description:}
 
 Deletes the mode 8 window whose number (from 0 to 9) is given as a parameter. This
-<number of m8> is the one indicated as the first parameter of the function
+<m8 number> is the one indicated as the first parameter of the function
 {#190,start_mode8()}; it is necessary because there can be up to 10 different mode 8
 windows, and the system needs to know which of them is being deleted.
 
@@ -6708,7 +6708,7 @@ map contained in the file {wld_view.wld}, whose textures are in the file
 
 {.190,start_mode8()}
 
-{start_mode8(}<camera identifier>{,} <number of m8>{,} <region number>{)}
+{start_mode8(}<camera identifier>{,} <m8 number>{,} <region number>{)}
 
 {Description:}
 
@@ -6724,7 +6724,7 @@ the mode 8 camera must be placed. The camera will be placed at the coordinates
 {(x,y)}, at the height {(z)} and looking in the direction indicated by {(angle)}
 (all of them are {#1201,predefined local data} of the process).
 
-{<number of m8>} - Up to 10 mode 8 windows can be created on screen, numbered
+{<m8 number>} - Up to 10 mode 8 windows can be created on screen, numbered
 from {0} to {9}; if only one is to be created, it is best to define number {0}.
 This number will be needed later to modify the parameters of the window, as the
 system will need to know which of the {10} possible mode 8 windows is to be
@@ -6822,13 +6822,13 @@ local variable {#1132,xgraph} (instead of the variable {#1126,graph}).
 
 {.191,go_to_flag()}
 
-{go_to_flag(}<number of flag>{)}
+{go_to_flag(}<flag number>{)}
 
 {Description:}
 
 Places a process in a mode 8 region at the position indicated by a flag. The
 process that calls the function is the one placed at that position; the only
-parameter needed is the {<number of flag>}, as a mode 8 region can have more
+parameter needed is the {<flag number>}, as a mode 8 region can have more
 than one predefined flag position.
 
 After the function has been called, in the next {#1029,FRAME} the process will be placed
@@ -6871,7 +6871,7 @@ position indicated by flag number 0 of the sector map.
 
 {.192,set_sector_height()}
 
-{set_sector_height(}<number of sector>{,} <height of the floor>{,}ú
+{set_sector_height(}<sector number>{,} <height of the floor>{,}ú
                   <height of the ceiling>{)}
 
 {Description:}
@@ -6879,7 +6879,7 @@ position indicated by flag number 0 of the sector map.
 Modifies the height of the {floor} or {ceiling} of a mode 8 sector. The following
 parameters are required:
 
-{<number of sector>} - Number of the map sector whose height is to be modified.
+{<sector number>} - Number of the map sector whose height is to be modified.
 This number can be obtained from the three-dimensional map editor,
 as explained in the user's manual.
 
@@ -6947,7 +6947,7 @@ and ceiling heights in a mode 8 sector.
 
 {.193,get_sector_height()}
 
-{get_sector_height(}<number of sector>{,} <OFFSET floor>{,} <OFFSET ceiling>{)}
+{get_sector_height(}<sector number>{,} <OFFSET floor>{,} <OFFSET ceiling>{)}
 
 {Returns:}
 
@@ -6959,7 +6959,7 @@ whose {#1085,offset} is given as the last two parameters).
 This function allows you to determine in a program the height of the floor and
 ceiling of a given sector, inside a mode 8 region.
 
-To do this, the {<number of sector>} is required, and the {#1085,OFFSET} (memory
+To do this, the {<sector number>} is required, and the {#1085,OFFSET} (memory
 address) of the two variables where the result will be returned.
 
 This information can also be obtained in the three-dimensional map editor, as explained in the user's manual.
@@ -6999,14 +6999,14 @@ be used.
 
 {.194,set_point_m8()}
 
-{set_point_m8(}<number of vertex>{,} <x>{,} <y>{)}
+{set_point_m8(}<vertex number>{,} <x>{,} <y>{)}
 
 {Description:}
 
 Modifies the coordinates of a vertex of a three-dimensional map in a mode 8 region.
 The following parameters are required:
 
-{<number of vertex>} - Number of the map vertex whose position is to be modified. This
+{<vertex number>} - Number of the map vertex whose position is to be modified. This
 number can be obtained from the three-dimensional map editor, as explained in the user's manual.
 
 {<x>}, {<y>} - The new coordinates of the vertex must be indicated. The
@@ -7076,7 +7076,7 @@ of a three-dimensional map in a mode 8 region.
 
 {.195,get_point_m8()}
 
-{get_point_m8(}<number of vertex>{,} <OFFSET x>{,} <OFFSET y>{)}
+{get_point_m8(}<vertex number>{,} <OFFSET x>{,} <OFFSET y>{)}
 
 {Returns:}
 
@@ -7088,7 +7088,7 @@ The {coordinates of a vertex} of a mode 8 map (in the variables whose
 This function allows you to determine in a program the coordinates of a specific
 vertex, inside a mode 8 region.
 
-To do this, the {<number of vertex>} is required, and the {#1085,OFFSET} (memory
+To do this, the {<vertex number>} is required, and the {#1085,OFFSET} (memory
 address) of the two variables where the result is stored.
 
 This information can also be obtained from the three-dimensional map editor, as
@@ -7189,7 +7189,7 @@ or the fog colour of a mode 8 region.
 
 {.197,set_sector_texture()}
 
-{set_sector_texture(}<number of sector>{,} <floor texture>{,} <ceiling texture>{,}ú
+{set_sector_texture(}<sector number>{,} <floor texture>{,} <ceiling texture>{,}ú
                    <luminosity>{)}
 
 {Description:}
@@ -7197,7 +7197,7 @@ or the fog colour of a mode 8 region.
 Modifies the {textures of floor and ceiling} of a mode 8 sector. The following
 parameters are required:
 
-{<number of sector>} - Number of the map sector for which textures are to be
+{<sector number>} - Number of the map sector for which textures are to be
 modified. This number can be obtained from the three-dimensional map editor, as
 explained in the user's manual of the program.
 
@@ -7266,7 +7266,7 @@ The function {#199,set_wall_texture()} allows you to set the texture of a wall.
 
 {.198,get_sector_texture()}
 
-{get_sector_texture(}<number of sector>{,} <OFFSET floor texture>{,}ú
+{get_sector_texture(}<sector number>{,} <OFFSET floor texture>{,}ú
                    <OFFSET ceiling texture>{,} <OFFSET luminosity>{)}
 
 {Returns:}
@@ -7279,7 +7279,7 @@ The {luminosity, and the textures of the floor and ceiling} of a mode 8 sector
 This function allows you to determine in a program the textures of the floor and
 the ceiling or the luminosity of a given sector, inside a mode 8 region.
 
-To do this, the {<number of sector>} is required, and the {#1085,OFFSET} (memory
+To do this, the {<sector number>} is required, and the {#1085,OFFSET} (memory
 address) of the variables where the results will be stored.
 
 {#9999,Example program:}
@@ -7323,14 +7323,14 @@ to a mode 8 wall.
 
 {.199,set_wall_texture()}
 
-{set_wall_texture(}<number of wall>{,} <texture>{,} <luminosity>{)}
+{set_wall_texture(}<wall number>{,} <texture>{,} <luminosity>{)}
 
 {Description:}
 
 Modifies the {texture of a wall} of a mode 8 region. The following parameters are
 required:
 
-{<number of wall>} - Number of the map wall whose texture is to be modified.
+{<wall number>} - Number of the map wall whose texture is to be modified.
 This number can be obtained in the three-dimensional map editor, as explained in the user's manual of the program.
 
 {<texture>} - The code of the graphic which is to be assigned as the new wall
@@ -7394,7 +7394,7 @@ floor and ceiling} of a mode 8 sector.
 
 {.200,get_wall_texture()}
 
-{get_wall_texture(}<number of wall>{,} <OFFSET texture>{,} <OFFSET luminosity>{)}
+{get_wall_texture(}<wall number>{,} <OFFSET texture>{,} <OFFSET luminosity>{)}
 
 {Returns:}
 
@@ -7406,7 +7406,7 @@ The {luminosity and the texture} of a mode 8 wall (in the variables whose
 This function allows you to determine in a program the texture and the
 luminosity of a given wall, inside a mode 8 region.
 
-To do this, the {<number of wall>} is required, and the {#1085,OFFSET} (memory
+To do this, the {<wall number>} is required, and the {#1085,OFFSET} (memory
 address) of the variables where the result will be stored.
 
 {#9999,Example program:}
@@ -7761,7 +7761,7 @@ the function {#206,strchr()} must be used.
 
 {Description:}
 
-Searches for one or some {<characters>} in a {<text string>}. It receives the
+Searches for one or more {<characters>} in a {<text string>}. It receives the
 string as the first parameter and, as the second, one or more characters in a
 literal (between quotation marks).
 
@@ -7894,7 +7894,7 @@ GLOBAL
     STRING mystring="This is an example string.";
 
 BEGIN
-    write(0,0,0,0,"content of <mystring> (press space to change it):");
+    write(0,0,0,0,"Content of <mystring> (press space to change it):");
     write(0,0,10,0,mystring);
     LOOP
         IF (key(_space))
@@ -7973,7 +7973,7 @@ This function will not modify those characters which are not lowercase letters.
 
 {/}
 
-The function {#210,lower()} is the opposite to {upper()}, because it converts a
+The function {#210,lower()} is the opposite of {upper()}, because it converts a
 string (or a character) to lowercase.
 
 {/}See: {#202,strcpy()} - {#203,strcat()} - {#204,strlen()} - {#205,strcmp()} - {#206,strchr()}
@@ -8035,7 +8035,7 @@ This function won't modify those characters which are not uppercase letters.
 
 {/}
 
-The function {#209,upper()} is the opposite to {lower()}, because it converts a
+The function {#209,upper()} is the opposite of {lower()}, because it converts a
 string (or a character) to uppercase.
 
 {/}See: {#202,strcpy()} - {#203,strcat()} - {#204,strlen()} - {#205,strcmp()} - {#206,strchr()}
@@ -8658,7 +8658,7 @@ always begin at line 0 of the pattern).
 
 {.221,is_playing_sound()}
 
-{is_playing_sound(}<number of channel>{)}
+{is_playing_sound(}<channel number>{)}
 
 {Returns:}
 
@@ -8667,9 +8667,9 @@ always begin at line 0 of the pattern).
 
 {Description:}
 
-This function allows you to know if one of the {sound channels} is playing a sound or if it is free.
+This function tells you whether one of the {sound channels} is playing a sound or is free.
 
-The {<number of channel>} is required as the parameter; this value is the one returned
+The {<channel number>} is required as the parameter; this value is the one returned
 by the function {#159,sound()} when starting the playback of the sound effect.
 
 {#9999,Example program:}
@@ -9529,7 +9529,7 @@ END
 {-}
 
 This small example asks for information about the file {help.fpg}
-contained in the directory {help}. It can be extracted and debugged (with {F12})
+contained in the directory {help}. It can be extracted and traced (with {F12})
 to see how, after the call to the function, the predefined global structure
 {#1414,fileinfo} has been filled with all the data of the file.
 
@@ -10078,8 +10078,8 @@ not recommended.
 Creates a MAP or PCX file from a graphic loaded in memory.
 
 The function requires the {<file>} and {<graphic>} codes which identify
-the graphic, and the {<name of the file> MAP} or {PCX} which must be created
-on the disk containing that image. The name of the file must be specified
+the graphic, and the {<name of the file>} of the {MAP} or {PCX} file which must
+be created on the disk to contain that image. The name of the file must be specified
 as a literal (text between quotation marks, such as "image.pcx").
 
 Graphics loaded with the functions {#174,load_map()} or {#174,load_pcx()}
@@ -10160,7 +10160,7 @@ GLOBAL
 
 BEGIN
     write(0,0,0,0,"Angles");
-    write(0,160,0,0,"Sins");
+    write(0,160,0,0,"Sines");
     FROM n=0 TO 15;
         angles[n] = rand(0, 360000);
 
@@ -10213,7 +10213,7 @@ GLOBAL
 
 BEGIN
     write(0,0,0,0,"Angles");
-    write(0,160,0,0,"Cos");
+    write(0,160,0,0,"Cosines");
     FROM n=0 TO 15;
         angles[n] = rand(0, 360000);
 
@@ -10268,7 +10268,7 @@ GLOBAL
 
 BEGIN
     write(0,0,0,0,"Angles");
-    write(0,160,0,0,"Tans");
+    write(0,160,0,0,"Tangents");
     FROM n=0 TO 15;
          angles[n] = rand(0, 360000);
 
@@ -10324,8 +10324,8 @@ GLOBAL
     n;
 
 BEGIN
-    write(0,0,0,0,"Sin");
-    write(0,160,0,0,"Asin (angle)");
+    write(0,0,0,0,"Sine");
+    write(0,160,0,0,"Arcsine (angle)");
     FROM n=0 TO 15;
         sine[n] = rand(-1000, 1000);
 
@@ -10380,8 +10380,8 @@ GLOBAL
     n;
 
 BEGIN
-    write(0,0,0,0,"Cos");
-    write(0,160,0,0,"Acos(angle)");
+    write(0,0,0,0,"Cosine");
+    write(0,160,0,0,"Arccosine (angle)");
     FROM n=0 TO 15;
         cosine[n] = rand(-1000, 1000);
 
@@ -10445,8 +10445,8 @@ GLOBAL
     n;
 
 BEGIN
-    write(0,0,0,0,"Tan");
-    write(0,160,0,0,"Atan(angle)");
+    write(0,0,0,0,"Tangent");
+    write(0,160,0,0,"Arctangent (angle)");
     FROM n=0 TO 15;
         tangent[n] = rand(-1000, 1000);
 
@@ -10601,7 +10601,7 @@ END
 
 This example program draws on screen 10 graphic primitives
 whose characteristics are selected randomly with the function
-{#149,rand()}, and after creating an image with {#1029,FRAME}, it then deletes
+{#149,rand()} and, after showing a frame with {#1029,FRAME}, it deletes
 them with the function {#250,delete_draw()}.
 
 The process is repeated until the ESC key is pressed.
@@ -10740,10 +10740,10 @@ END
 {-}
 
 In the example a circular graphic primitive is drawn with the function {#249,draw()},
-and its {identifier of the graphic primitive} is saved in the global variable {id_draw}.
+and its {identifier} is saved in the global variable {id_draw}.
 
 Then, inside a loop, the function {move_draw()} will be used to place the circle at the
-mouse coordinates, and to assign it a randomly chosen colour and opacity in each image.
+mouse coordinates, and to assign it a randomly chosen colour and opacity in each frame.
 
 {/}
 
@@ -10781,9 +10781,9 @@ quotation marks (see the {#1047,symbols that delimit literals}).
 {centre} or {#1136,control point} of the created map will be placed. Its
 possible values are:
 
-  {0}-Up left   {1}-Up     {2}-Up rightú
-  {3}-Left      {4}-Centre {5}-Rightú
-  {6}-Down left {7}-Down   {8}-Down rightú
+  {0}-Top left    {1}-Top    {2}-Top rightú
+  {3}-Left        {4}-Centre {5}-Rightú
+  {6}-Bottom left {7}-Bottom {8}-Bottom rightú
 
 The text will always fit exactly in a new map of its same dimensions, but this
 {#1136,control point} will specify which point of that map will be centred on
@@ -10941,9 +10941,9 @@ BEGIN
 END
 {-}
 
-This example program allows you to enter an expression to a text string
+This example program allows you to enter an expression into a text string
 (see {#1406,STRING}) and then evaluates it with the function
-{calculate()} to show the result of the same string.
+{calculate()} to show the result of that expression.
 
 {/}
 
@@ -10986,7 +10986,7 @@ BEGIN
 
         // Composes a message with text and numbers using itoa()
 
-        message = "Cursor of the mouse in (" + itoa(mouse.x) +
+        message = "Mouse cursor at (" + itoa(mouse.x) +
                   "," + itoa(mouse.y) + ").";
 
         FRAME;
@@ -11238,7 +11238,7 @@ GLOBAL
 
 BEGIN
     write(0,0,  0,0,"Original values");
-    write(0,160,0,0,"encrypted values");
+    write(0,160,0,0,"Encrypted values");
     write(0,0,190,0,"[SPACE] to encrypt/decrypt the values");
 
     // Encrypts the values of the second table
@@ -11612,7 +11612,7 @@ allows you to perform multiple fades and saturations of colour at different spee
 
 {Description:}
 
-Loads an image file {MAP} or {PCX} into the background of the screen.
+Loads the background image of the screen from a {MAP} or {PCX} file.
 
 If the graphic is a different size (in pixels) from the screen, it will simply
 be drawn centred on the screen.
@@ -11776,7 +11776,7 @@ A character that does not belong to any symbol of the language
 and that, moreover, {is not valid} to form a new name was found in the program.
 
 If it is a {#1002,comment} it is necessary to indicate it correctly with a symbol
-// at the beginning of the comments of a line, or the symbols /* and */ to
+// at the beginning of single-line comments, or the symbols /* and */ to
 indicate the beginning and the end, respectively, of comments occupying more than one line.
 
 If you intend to create a {#1001,name} you must replace that character by another one among the characters allowed by the language.
@@ -13244,7 +13244,7 @@ In the language, semicolons must be used to indicate the following points of the
 
 - The end of a {#1009,data declaration}.
 
-- The end of a {#1014,IMPORT declaration}.
+- The end of an {#1014,IMPORT declaration}.
 
 - The end of the following statements:ú
     {#1019,Assignments or increments of data}.ú
@@ -14145,7 +14145,7 @@ BEGIN
 END
 {-}
 
-In the last example the program declares a structure of three fields, and then
+In the previous example, the program declares a structure of three fields, and then
 initialises it as if it had only two fields.
 
 You must check the previous declaration, always remembering that a structure
@@ -15226,24 +15226,24 @@ GLOBAL
 
 BEGIN                   // Beginning of the main code.
 
-    set_mode(m640x480); // Beginning.
+    set_mode(m640x480); // Initialisation.
     set_fps(24, 4);
     // ...              // Loads files, sounds, etc.
 
     REPEAT              // Beginning of the main loop.
 
         option=0;       // Control loop of the options menu.
-        //...           // Begins the options menu.
+        //...           // Initialises the options menu.
         REPEAT
             // ...
-            IF (key(_enter)) option=1; END  // Playing is chosen.
-            IF (key(_esc)) option=2; END    // Finishing is chosen.
+            IF (key(_enter)) option=1; END  // Play is chosen.
+            IF (key(_esc)) option=2; END    // Finish is chosen.
             FRAME;
         UNTIL (option>0);
 
-        IF (option==1)  // If the playing option has been chosen.
+        IF (option==1)  // If the play option has been chosen.
 
-            // Starts regions, scroll, etc.
+            // Initialises regions, scroll, etc.
             // Creates the game processes.
             // Game control loop, waiting for its end.
 
@@ -17018,7 +17018,7 @@ END
 The first loop will be executed {10} times with the {x} variable ranging between {9} and {0} in the different iterations. By default, 1 will be subtracted from the variable each time, as the initial value (9) is greater than the final value (0).
 
 In the second loop, constant {2} is indicated as the increment of the variable. Thus, the loop will be executed {5} times with the {x} variable, whose values will be {0}, {2}, {4}, {6} and {8}, respectively, in the consecutive iterations.
-As can be seen, no iteration will be performed with {x} being equivalent to {9}, even if it is the loop's {final value}.
+As can be seen, no iteration will be performed with {x} being equal to {9}, even if it is the loop's {final value}.
 
 By default, if {2} had not been specified as {#1095,STEP} of the loop,
 {1} would have been added to the {x} variable after each iteration.
@@ -17044,7 +17044,7 @@ If the initial value {is less} than the final value, it is not possible to speci
 
 If the initial value {is bigger} than the final value, it is not possible to specify a positive value in the {#1095,STEP} declaration.
 
-A {#1026,BREAK} statement inside a {FROM} loop will immediately finish it, continuing the program from the following statement to this loop (after the {#1091,END}).
+A {#1026,BREAK} statement inside a {FROM} loop will immediately finish it, and the program will continue from the statement following that loop (after the {#1091,END}).
 
 A {#1027,CONTINUE} statement inside a {FROM} loop will force the program to increment the variable used as a counter immediately and then, if the final value has not been exceeded, to start the following iteration.
 
@@ -17592,7 +17592,7 @@ The {#1019,assignment statements} are used to calculate expressions and {assign 
 If the symbol{ -=} is used instead of {=} to perform the assignment,
 the result of the following {subtraction} will be assigned to the variable:
 
-  [{previous_value_of_the_variable}] + [{result_of_the_expression}]
+  [{previous_value_of_the_variable}] - [{result_of_the_expression}]
 
 Example: {x=4; x-=2;} -> (x=2)
 
@@ -17931,7 +17931,7 @@ It must be used between two numeric expressions, and it returns a logical result
 
 {Examples:}
 
-  {2+2 >= 3} will return {false}.
+  {2+2 >= 5} will return {false}.
   {2+2 >= 4} will return {true}.
 
 {/}See: {#1000,Syntax} - {#1037,Condition}
@@ -17967,7 +17967,7 @@ Will return {n} rotated to the right {m} times. Every rotation to the right is e
 
 Keep in mind that all the numbers used in this language are {integers} (with no decimals). Therefore, an {integer} will always be returned as a result of the division (for instance, 7 divided by 2 will return 3).
 
-Or, what is the same, (the {#145,POW function}{(2, m)} returns {2} raised to {m}):
+Or, what is the same ({#145,POW}{(2, m)} returns {2} raised to the power of {m}):
 
   {n} / POW(2, {m})
 
@@ -17995,7 +17995,7 @@ the result of the following rotation will be assigned to the variable:
 
   [{previous_value_of_the_variable}] >> [{result_of_the_expression}]
 
-Or, what is the same, (the {#145,POW function}{(2, n)} returns {2} raised to {n}):
+Or, what is the same ({#145,POW}{(2, n)} returns {2} raised to the power of {n}):
 
   [{previous_value_of_the_variable}] / POW(2, [{result_of_the_expression}])
 
@@ -19989,7 +19989,7 @@ The graphics must first be created in the {graphic editor} of DIV
 Games Studio (with the option "{New...}" of the maps menu) and then they can be
 saved in a {MAP file} (containing this graphic),
 or in an {FPG file} together with other graphics (it is possible to create a new
-file with the option "{New...}" of the files menu).
+file with the option "{New...}" of the FPG Files menu).
 
 The graphics used in a program may come from a {MAP file} (which contains just one graphic) or from an {FPG file} (which may contain many graphics).
 
@@ -21983,7 +21983,7 @@ They are divided into two groups: the {#2001,new features of the language}
 {Why do I get the message "File type not recognised"?}
 
 You may be trying to load a file with the wrong menu: the palettes menu only
-loads palettes, the files menu only loads graphics files (groups of graphics),
+loads palettes, the FPG Files menu only loads graphics files (groups of graphics),
 the programs menu loads programs or text files, etc.
 
 You may also be trying to load a true colour PCX or BMP map. This version of DIV
@@ -23279,8 +23279,8 @@ be made when working with both groups of functions.
 
 {radius;} // Radius (width) of the mode 8 processes{/}
 
-This predefined variable is {#1007,LOCAL}, that means that each
-process will have their own value in its variable {radius}.
+This predefined variable is {#1007,LOCAL}, which means that each
+process will have its own value in its variable {radius}.
 
 This local variable is used exclusively in mode 8 processes (those that have
 {#1412,c_m8} assigned to {#1122,ctype}).
@@ -23306,7 +23306,7 @@ textures will be seen.
 
 {m8_wall;} // Wall number of the sector map{/}
 
-This predefined variable is {#1007,LOCAL}, that means that each
+This predefined variable is {#1007,LOCAL}, which means that each
 process will have its own value in its variable {m8_wall}.
 
 This local variable is used exclusively in mode 8 processes (those that have
@@ -23332,7 +23332,7 @@ set up regions of this type.
 
 {m8_sector;} // Number of the sector in which the process is located{/}
 
-This predefined variable is {#1007,LOCAL}, that means that each
+This predefined variable is {#1007,LOCAL}, which means that each
 process will have its own value in its variable {m8_sector}.
 
 This local variable is used exclusively in mode 8 processes (those that have
@@ -23358,7 +23358,7 @@ initialise regions of this type.
 
 {m8_nextsector;} // Sector towards which the process is heading{/}
 
-This predefined variable is {#1007,LOCAL}, that means that each
+This predefined variable is {#1007,LOCAL}, which means that each
 process has its own value in its {m8_nextsector} variable.
 
 This local variable is used exclusively in mode 8 processes (those that have
@@ -23388,7 +23388,7 @@ initialise regions of this type.
 
 {m8_step;} // Height that the process can climb{/}
 
-This predefined variable is {#1007,LOCAL}, that means that each
+This predefined variable is {#1007,LOCAL}, which means that each
 process will have its own value in its variable {m8_step}.
 
 This local variable is used exclusively in mode 8 processes (those that have
@@ -23447,8 +23447,8 @@ This text presents the basic concepts, to introduce you to the use of this
 development environment.
 
 A lot of information about this environment can be accessed through this
-electronic help but, even so, learning the programming language and the options
-of the program are only described in the {User's manual}.
+electronic help but, even so, how to learn the programming language and the
+options of the program are only described in the {User's manual}.
 
 {/}
 
@@ -23493,13 +23493,13 @@ environment, which keeps the same philosophy.
 The many opinions, criticisms and suggestions received have allowed us to create
 a DIV which is a little better in every respect. We have tried to improve all
 the facets of the environment, even if only a little. Therefore, there are no
-big differences with the previous version, but there are many small (and very
+big differences from the previous version, but there are many small (and very
 practical) ones.
 
 We would like to thank everyone who has supported our idea and this product in
 any way. At the time of releasing this second version, we still don't know of
-any alternative to this environment which, although it is supposed to please us,
-seems to us as incredible as it is sad.
+any alternative to this environment and, although that is supposed to please us,
+it seems to us as incredible as it is sad.
 
 
 {The DIV Games Studio team.}
@@ -23868,7 +23868,7 @@ to date). You can solve this problem in one of these ways:
 
 {1.} Contact the supplier of your computer to obtain an up-to-date mouse driver.
 
-{2.} Change the resolution of the program (with the option {System\Video-mode})
+{2.} Change the resolution of the program (with the option {System\Video mode})
 to another one in which this problem does not occur.
 
 {3.} (MS-DOS, only for advanced users). Comment out the line of your
@@ -24063,7 +24063,7 @@ possible to mark and unmark a series of graphics on which to perform an
 operation, or to drag graphics out of the file (to the desktop image, other
 files, maps or the trash can). When this checkbox is activated, the codes of the
 graphics and their descriptions can be edited. These FPG files are always
-controlled through the files menu.
+controlled through the FPG Files menu.
 
 The windows of the FPG files are always a direct reflection of the "graphics
 file" contained on the hard disk of the computer; therefore, they can be closed
@@ -24207,7 +24207,7 @@ with it).
 
 {.2010,Setting a video mode}
 
-The option {System \ Video-mode} gives access to a dialog box that makes it
+The option {System \ Video mode} gives access to a dialog box that makes it
 possible to modify the resolution used by the graphical environment of DIV Games
 Studio 2.
 

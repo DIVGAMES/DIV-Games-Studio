@@ -793,7 +793,7 @@ void initialize_environment() {
 ///////////////////////////////////////////////////////////////////////////////
 
 // 1 - Out of memory - (some essential malloc)
-// 2 - Too many process
+// 2 - Too many processes
 // 3 - Stack overflow
 // 4 - DLL not found
 // 5 - grande.fon / pequeño.fon not found

@@ -1572,11 +1572,11 @@ void exer(int e) {
     printf("Error: ");
     switch(e) {
       case 1: printf("Out of memory!"); break;
-      case 2: printf("Too many process!"); break;
+      case 2: printf("Too many processes!"); break;
       case 3: printf("Stack overflow!"); break;
       case 4: printf("DLL not found!"); break;
-      case 5: printf("System font file missed!"); break;
-      case 6: printf("System graphic file missed!"); break;
+      case 5: printf("System font file missing!"); break;
+      case 6: printf("System graphics file missing!"); break;
       default: printf("Internal error!"); break;
     }
   }
