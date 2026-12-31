@@ -68,7 +68,7 @@ float d,dx=x-sprite3d_struct->cx,dy=y-sprite3d_struct->cy,dz=z-sprite3d_struct->
 //  Modify the FOV of the camera
 //─────────────────────────────────────────────────────────────────────────────
 
-void sprite3d_visionangles(sprite3d *sprite3d_struct,float anglex,float angley)
+void sprite3d_viewangles(sprite3d *sprite3d_struct,float anglex,float angley)
 {
 float aspect_ratio;
 float screen_fwidth,screen_fheight;

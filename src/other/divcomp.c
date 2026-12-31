@@ -861,12 +861,12 @@ struct object {
 
 //├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì
 
-byte * vnames=NULL; // Names vector (str_hash:int, piece (or iobj):int, asciiz)
+byte * vnames=NULL; // Name table (str_hash:int, piece (or iobj):int, asciiz)
 union { byte*b; byte**p; } ivnames;
 
 byte * objects_start; // To create the listing of the object table
 
-byte * vhash[256]; // Pointer to the vector of names
+byte * vhash[256]; // Pointers to the name table
 
 //├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì├ì
 
@@ -930,7 +930,7 @@ byte * imemptr;
 
 int iloc_len; // end of the local variables including the private ones
 
-// mem[]        target memory vector
+// mem[]        target memory array
 // imem         pointer for data and code generation
 // imem_max     end of the target memory (maximum index of mem[])
 // iloc         start in mem[] of the local variables (initialized)

@@ -102,7 +102,7 @@ void map_read(M3D_info *m3d);
 void find_first_x(int xi,int y);
 void find_first_x2(int xi,int y,word *polygon);
 void map_sortregions(int free_polys);
-void map_asignregions();
+void map_assignregions();
 void map_boundingbox();
 void map_reduce(int width, int height, char *buffer);
 
@@ -3140,7 +3140,7 @@ void map_save()
 
   map_saveedit(file,my_map);
 
-  map_asignregions();
+  map_assignregions();
 
   //---------------------------------------------------------------------------
   //  Initialize the header
@@ -3891,7 +3891,7 @@ typedef struct type_walls {
   int front;
 } twalls, *lptwalls;
 
-void map_asignregions()
+void map_assignregions()
 {
   int i,j;
   int region_back;

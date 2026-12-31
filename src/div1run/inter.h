@@ -284,7 +284,7 @@ void read_joy(void);
 #define _Father     16 //Id of the process's father (0 if none)
 #define _Son        17 //Id of the last son it created (0 if none)
 #define _SmallBro   18 //Id of the process's younger brother (0 if none)
-#define _BigBro     19 //Id of the process's older (eldest) brother (0 if none)
+#define _BigBro     19 //Id of the process's elder brother (0 if none)
 #define _Priority   20 //Process priority (positive or negative)
 #define _Ctype      21 //Tells whether it is relative to the screen, parallax or mode 7
 #define _X          22 //X coordinate (of the graphic's center of gravity)

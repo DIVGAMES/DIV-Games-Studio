@@ -145,7 +145,7 @@ int x;
         for(x=0;x<768;x++)
                 if(DacCopy[x]!=dac[x])
                 {
-                        CHUNK=SET_PALET;
+                        CHUNK=SET_PALETTE;
                         fwrite(&CHUNK,1,1,RecFile);
                         fwrite(dac,768,1,RecFile);
                         memcpy(DacCopy,dac,768);

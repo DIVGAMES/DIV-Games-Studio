@@ -41,7 +41,7 @@ typedef struct __reserved{
         int     param;         // Pointer to params
         int     ip;            // Program counter to process
         int     executed;      // Process executed
-        int     painted;       // Process painted
+        int     painted;       // Whether the process is drawn
         int     dist1;         // 1st. Process Distance (mode 7)
         int     dist2;         // 2nd. Process Distance (mode 7)
         int     frame;         // Percent of frame
@@ -52,8 +52,8 @@ typedef struct _process{
         _reserved       reserved;       // see above.
         int             father;         // father's id
         int             son;            // son's id
-        int             smallbro;       // small brother's id
-        int             bigbro;         // big brother's id
+        int             smallbro;       // younger brother's id
+        int             bigbro;         // elder brother's id
         int             priority;       // process priority
         int             ctype;          // type of coordinates 
         int             x;              // x of process

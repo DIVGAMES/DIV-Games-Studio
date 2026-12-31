@@ -1,7 +1,7 @@
 
 // *** NOTE *** Put an M8 wherever there is an M7 ...
 
-// *** NOTE *** Remove the OJOIDs from here and from kernel
+// *** NOTE *** Remove the ID NOTEs from here and from kernel
 
 // remove the //net from here and from f.cpp
 

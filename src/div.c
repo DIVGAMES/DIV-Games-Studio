@@ -796,7 +796,7 @@ void initialize_environment() {
 // 2 - Too many processes
 // 3 - Stack overflow
 // 4 - DLL not found
-// 5 - grande.fon / pequeño.fon not found
+// 5 - grande.fon / pequeno.fon not found
 // 6 - graf_p.div / graf_g.div not found
 
 void interr1(void) {

@@ -25,7 +25,7 @@ void sprite3d_create(sprite3d *sprite3d_struct,char *vbuffer,long width,long hei
 void sprite3d_setrotation(sprite3d *sprite3d_struct,float angx,float angy,float angz);
 void sprite3d_setposition(sprite3d *sprite3d_struct,float x,float y,float z);
 void sprite3d_look(sprite3d *sprite3d_struct,float x,float y,float z);
-void sprite3d_visionangles(sprite3d *sprite3d_struct,float anglex,float angley);
+void sprite3d_viewangles(sprite3d *sprite3d_struct,float anglex,float angley);
 void sprite3d_transform(sprite3d *sprite3d_struct);
 
 lpttexture sprite3d_SeekIfTextureLoad(sprite3d *sprite3d_struct,char *name,Resource *res);

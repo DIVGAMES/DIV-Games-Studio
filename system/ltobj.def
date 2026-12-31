@@ -381,7 +381,7 @@ end
 local father=0          // Father identifier
 local son=0             // Identifier of the last son
 local smallbro=0        // Identifier of the younger brother
-local bigbro=0          // Identifier of the older brother
+local bigbro=0          // Identifier of the elder brother
 local priority=0        // Process priority (higher is processed first)
 local ctype=0           // Coordinate type
 local x=0               // X coordinate

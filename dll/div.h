@@ -57,7 +57,7 @@ typedef struct __reserved{
         int32_t     ip;            // Program counter
         int32_t     sp;            // Stack pointer
         int32_t     executed;      // Is process executed?
-        int32_t     painted;       // Is process painted?
+        int32_t     painted;       // Is process drawn?
         int32_t     object;        // Number of object
         int32_t     old_ctype;     // Old coordinate type
         int32_t     frame;         // Percent of frame complete
@@ -70,8 +70,8 @@ typedef struct _process{
         _reserved       reserved;       // See above.
         int32_t             father;         // Father's id
         int32_t             son;            // Son's id
-        int32_t             smallbro;       // Small brother's id
-        int32_t             bigbro;         // Big brother's id
+        int32_t             smallbro;       // Younger brother's id
+        int32_t             bigbro;         // Elder brother's id
         int32_t             priority;       // Process priority
         int32_t             ctype;          // Type of coordinates
         int32_t             x;              // X of process

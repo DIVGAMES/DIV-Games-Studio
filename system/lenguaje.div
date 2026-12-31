@@ -92,10 +92,10 @@
 054     "Activate the new palette?"
 055     "Adapt the map to the current palette?"
 056     "Adapt the palette?"
-057     "Create a map copy?"
+057     "Create a copy of the map?"
 059     "Close the trash can?"
 
-060     "Delete this element?"
+060     "Delete this item?"
 061     "This is not a palette file"
 062     "Create a hardness map?"
 063     "Resize the map"
@@ -165,7 +165,7 @@
 
 113     "\# Test "
 114     "Numbers"
-115     "Capitals"
+115     "Uppercase"
 116     "Lowercase"
 117     "Symbols"
 118     "Extended"
@@ -227,8 +227,8 @@
 165 "Replace text..."
 # More texts
 166 "Num "
-167 "Cap "
-168 "Small "
+167 "Upp "
+168 "Low "
 169 "Sym "
 170 "Ext "
 # Text for the dialog that adapts an FPG file
@@ -266,7 +266,7 @@
 201 "Preparing compilation..."
 202 "Compilation finished..."
 203 "Preloading objects..."
-204 "Generating lists..."
+204 "Generating listings..."
 205 "Saving executable..."
 206 "Program:"
 207 "Error "
@@ -372,7 +372,7 @@
 326 "Program editor:"
 327 "Cursor"
 328 "Font:"
-329 "Paint program:"
+329 "Graphic editor:"
 330 "Memory for undo buffer"
 331 "Explode windows"
 332 "Save and restore the session"
@@ -417,7 +417,7 @@
 362 "The disk is full or there is no disk."
 363 "Disk write-protected."
 364 "Unprotect the disk and retry."
-365 "Error: the sound did not initialize \n"
+365 "Error: the sound could not be initialised\n"
 366 "Message: \""
 367 "DIV - Execution error"
 368 "Insufficient memory."
@@ -437,7 +437,7 @@
 383 "Press OK if you see the screen correctly."
 384 "Video mode test..."
 385 "The video mode will now be changed..."
-386 "If the screen is not seen correctly, wait a few seconds."
+386 "If you do not see the screen correctly, wait a few seconds."
 
 387 "Option not available in the DEMO version."
 388 "This DEMO cannot import PCX, JPG or BMP files."
@@ -650,9 +650,9 @@
 # Reserved for map search
 546 ""
 
-548 "The sound system is deactivated."
+548 "The sound system is disabled."
 
-549 "Could not initialize the sound system."
+549 "Could not initialise the sound system."
 
 550 "Armed"
 551 "Map file is invalid"

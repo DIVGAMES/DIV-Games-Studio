@@ -127,7 +127,7 @@ static int superget = 0;
 static int line0;    // First line number in the debugger window
 static byte *pline0; // Pointer to first line in debugger window
 
-static int mem1, mem2;                         // Current statement span in mem[] vector
+static int mem1, mem2;                         // Current statement span in the mem[] array
 static int line1, column1, line2, column2; // Current statement span
 
 static int line_sel; // Selected line number
@@ -169,7 +169,7 @@ static clock_t system_clock; // = clock();//(void*) 0x46c;
 
 static char get[256];
 
-static char *vnames = NULL; // Names vector
+static char *vnames = NULL; // Name table
 
 #define tnone 0 // Object types in obj[]
 #define tcons 1
@@ -3126,7 +3126,7 @@ static void process_graph(int id, byte *q, int win_width, int w, int h) {
 	if ((buffer = (byte *)malloc(buffer_width * buffer_height)) == NULL) return;
 	memset(buffer, 0, buffer_width * buffer_height);
 
-	// Now paint the sprite in the buffer(clip...)
+	// Now draw the sprite in the buffer(clip...)
 
 	put_collision(buffer, ptr, x, y, xg, yg, angle, mem[id + _Size], mem[id + _Flags]);
 
