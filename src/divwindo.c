@@ -102,7 +102,7 @@ void wbox_in_box(byte*copy_buffer,int real_copy_width,int copy_width,int copy_he
 	}
 */
 	// render ttf to copy_buffer_surface;	
-	// ofset by the window x/y
+	// Offset by the window coordinates
 
 	if (big) {
 		real_copy_width*=2; copy_width*=2; copy_height*=2;
@@ -168,7 +168,7 @@ char gradient[]={
 
 extern char cbs[65],cbn,cgs[65],cgn,crs[65],crn;
 
-void wgra(byte*copy_buffer,int copy_width,int copy_height,byte color,int x,int y,int w,int h) {
+void wgradient(byte*copy_buffer,int copy_width,int copy_height,byte color,int x,int y,int w,int h) {
   int xx,yy,c,m;
   char * cs, cn;
 
@@ -830,7 +830,7 @@ void wwrite_in_box(byte*copy_buffer,int real_copy_width,int copy_width,int copy_
 	}
 	* */
 	// render ttf to copy_buffer_surface;	
-	// ofset by the window x/y
+	// Offset by the window coordinates
 
 	
 	rc.x=x;

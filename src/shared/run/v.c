@@ -434,7 +434,7 @@ void rvmode(void) {
 }
 
 //�����������������������������������������������������������������������������
-//      Dump buffer to VGA
+//      Blit the buffer to VGA
 //�����������������������������������������������������������������������������
 #ifdef GCW
 void blitgcw(byte *p) {
@@ -674,7 +674,7 @@ int save_PCX(byte *map,int w,int h,FILE *f) {
   int ptr=0;
   int cptr=0;
   int Overflow=0;
-  char ActPixel;
+  char CurrentPixel;
   char cntPixel=0;
   char Smallpalette=12;
 
@@ -696,10 +696,10 @@ int save_PCX(byte *map,int w,int h,FILE *f) {
 
         if ((cbuffer=(unsigned char *)malloc(w*h*2))==NULL) return(1);
 
-        ActPixel=map[ptr];
+        CurrentPixel=map[ptr];
         while (ptr < w*h)
         {
-                while((map[ptr]==ActPixel) && (ptr<w*h))
+                while((map[ptr]==CurrentPixel) && (ptr<w*h))
                 {
                         cntPixel++;
                         Overflow++;
@@ -714,16 +714,16 @@ int save_PCX(byte *map,int w,int h,FILE *f) {
                 }
                 if(cntPixel==1)
                 {
-                        if(ActPixel>63)
+                        if(CurrentPixel>63)
                                 cbuffer[cptr++] = 193;
-                        cbuffer[cptr++] = ActPixel;
+                        cbuffer[cptr++] = CurrentPixel;
                 }
                 else
                 {
                         cbuffer[cptr++] = 192+cntPixel;
-                        cbuffer[cptr++] = ActPixel;
+                        cbuffer[cptr++] = CurrentPixel;
                 }
-                ActPixel=map[ptr];
+                CurrentPixel=map[ptr];
                 cntPixel=0;
         }
 
@@ -739,7 +739,7 @@ int save_PCX(byte *map,int w,int h,FILE *f) {
 int save_MAP (byte * map, int w, int h, FILE * f) {
   int y;
   char cwork[32]="";
-  char rules[576];
+  char gradients[576];
 
   fwrite("map\x1a\x0d\x0a\x00\x00",8,1,f);      // +000 Header and version
   fwrite(&w,2,1,f);                   // +008 Width
@@ -750,12 +750,12 @@ int save_MAP (byte * map, int w, int h, FILE * f) {
   fwrite(palette,768,1,f);                          // +048 Palette
 
   for (y=0;y<16;y++) {
-    rules[y*36]=16;
-    rules[y*36+1]=0;
-    rules[y*36+2]=0;
-    rules[y*36+3]=0;
-    memset(&rules[y*36+4],y*16,32);
-  } fwrite(rules,1,sizeof(rules),f);            // +816 Color rules
+    gradients[y*36]=16;
+    gradients[y*36+1]=0;
+    gradients[y*36+2]=0;
+    gradients[y*36+3]=0;
+    memset(&gradients[y*36+4],y*16,32);
+  } fwrite(gradients,1,sizeof(gradients),f);            // +816 Color gradients
 
   y=0; fwrite(&y,2,1,f);                     // +1392 Number of points
   fwrite(map,w*h,1,f);
@@ -873,11 +873,11 @@ void blitpsvga(byte *p) {
 void blitcsvga(byte *p) {
 #ifdef DOS
   int cnt=vga_width*vga_height;
-  int chunk=0,ActPge=0;
+  int chunk=0,CurrentPage=0;
 
   if(LinearMode) memcpy(vga,p,cnt);
   else while(cnt>0) {
-    SV_setBank((signed long)ActPge++);
+    SV_setBank((signed long)CurrentPage++);
     chunk=cnt>65536?65536:cnt;
     memcpy(vga,p,chunk);
     p+=chunk;

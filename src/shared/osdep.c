@@ -159,17 +159,15 @@ Filename,char* Extension)
   // directory is the first part of the path until the
   // last slash appears
   strncpy(Directory,Path,Last);
-  // strncpy doesnt add a '\0'
+  // Terminate the directory name after copying exactly Last characters.
   Directory[Last] = '\0';
-  // Filename is the part behind the last slahs
+  // The filename starts after the last slash.
   strcpy(Filename,CopyOfPath -= Rest);
   // get extension if there is any
   char *ext = Extension;
   while(*Filename != '\0')
   {
-    // the part behind the point is called extension in windows systems
-    // at least that is what i thought apperantly the '.' is used as part
-    // of the extension too .
+    // On Windows the extension includes the leading period.
     if(*Filename == '.')
       {
 		  *Filename = '\0';
@@ -238,9 +236,8 @@ void _makepath(char* Path,const char* Drive,const char* Directory,
 // Abstract:   Change the current working directory
 // Parameters: Directory: The Directory which should be the working directory.
 // Returns:    0 for success , other for error
-// Comment:    The command doesnt fork() , thus the directory is changed for
-//             The actual process and not for a forked one which would be true
-//             for system("cd DIR");
+// This changes the working directory of the current process.
+// Calling system("cd DIR") would only change it in the child process.
 
 int _chdir(const char* Directory)
 {

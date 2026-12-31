@@ -117,7 +117,7 @@ void decompress_MAP (byte * buffer, byte * map, int win) {
 	memcpy(&npoints,buffer+1392,2);
 	
 	if (win) {
-		memcpy(rules,buffer+816,sizeof(rules));
+		memcpy(gradients,buffer+816,sizeof(gradients));
 		if(npoints!=0)
 			memcpy(v_map->points,buffer+1394,npoints*4);
 	}
@@ -138,7 +138,7 @@ int save_MAP (byte * map, FILE * f) {
 
 	fwrite(window[v_window].map->description,32,1,f);// +016 Description
 	fwrite(dac,768,1,f);                          // +048 Palette
-	fwrite(rules,1,sizeof(rules),f);            // +816 Color rules
+	fwrite(gradients,1,sizeof(gradients),f);            // +816 Color gradients
 
 	npoints=0;
 
@@ -476,7 +476,7 @@ int save_PCX(byte *map,FILE *f) {
   int ptr=0;
   int cptr=0;
   int Overflow=0;
-  char ActPixel;
+  char CurrentPixel;
   char cntPixel=0;
   char Smallpalette=12;
 
@@ -502,10 +502,10 @@ int save_PCX(byte *map,FILE *f) {
                 v_text=(char *)texts[45]; dialog((voidReturnType)err0);
                 return(1);
         }
-        ActPixel=map[ptr];
+        CurrentPixel=map[ptr];
         while (ptr < map_width*map_height)
         {
-                while((map[ptr]==ActPixel) && (ptr<map_width*map_height))
+                while((map[ptr]==CurrentPixel) && (ptr<map_width*map_height))
                 {
                         cntPixel++;
                         Overflow++;
@@ -520,16 +520,16 @@ int save_PCX(byte *map,FILE *f) {
                 }
                 if(cntPixel==1)
                 {
-                        if(ActPixel>63)
+                        if(CurrentPixel>63)
                                 cbuffer[cptr++] = 193;
-                        cbuffer[cptr++] = ActPixel;
+                        cbuffer[cptr++] = CurrentPixel;
                 }
                 else
                 {
                         cbuffer[cptr++] = 192+cntPixel;
-                        cbuffer[cptr++] = ActPixel;
+                        cbuffer[cptr++] = CurrentPixel;
                 }
-                ActPixel=map[ptr];
+                CurrentPixel=map[ptr];
                 cntPixel=0;
         }
 

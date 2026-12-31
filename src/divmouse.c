@@ -757,7 +757,7 @@ while(SDL_PollEvent(&event) )
 		}
 			
 		bar_buffer=(byte*)malloc(vga_width*19*big2); //NOTE
-		bar_x=8*big2; bar_y=vga_height-27*big2; rule=0; current_mouse=21; sel_status=0;
+		bar_x=8*big2; bar_y=vga_height-27*big2; current_gradient=0; current_mouse=21; sel_status=0;
 		
 		copy_buffer=(byte*)malloc(vga_width*vga_height+6)+6;
 		svmode();

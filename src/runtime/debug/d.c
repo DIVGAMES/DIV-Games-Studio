@@ -127,7 +127,7 @@ static int superget = 0;
 static int line0;    // First line number in the debugger window
 static byte *pline0; // Pointer to first line in debugger window
 
-static int mem1, mem2;                         // Current statement span in mem[] vector
+static int mem1, mem2;                         // Current statement span in the mem[] array
 static int line1, column1, line2, column2; // Current statement span
 
 static int line_sel; // Selected line number
@@ -169,7 +169,7 @@ static clock_t system_clock; // = clock();//(void*) 0x46c;
 
 static char get[256];
 
-static char *vnames = NULL; // Names vector
+static char *vnames = NULL; // Name table
 
 #define tnone 0 // Object types in obj[]
 #define tcons 1
@@ -2761,7 +2761,7 @@ static void deb2(void) {
 	if (v.active_item == 0) {
 		if (debug_active) {
 			call_to_debug = 1;
-			process_stoped = id;
+			process_stopped = id;
 		}
 		end_dialog = 1;
 	}
@@ -2812,7 +2812,7 @@ void deb(void) {
 
 static int executed_processes(void) {
 	int max = 0x80000000, ide = 0;
-	if (process_stoped) return (0);
+	if (process_stopped) return (0);
 	id = id_old;
 	do {
 		if (mem[id + _Status] == 2 && !mem[id + _Executed] && mem[id + _Priority] > max) {
@@ -2867,10 +2867,10 @@ static void determine_ids(void) {
 
 	// Then the stopped process, if there's any
 
-	if (process_stoped) {
-		mem[process_stoped + _Painted] = 1;
+	if (process_stopped) {
+		mem[process_stopped + _Painted] = 1;
 		if (ids_next == -1) ids_next = iids;
-		if (iids < max_processes) ids[iids++] = process_stoped;
+		if (iids < max_processes) ids[iids++] = process_stopped;
 	}
 
 	// Then adds the processes yet to run
@@ -3126,7 +3126,7 @@ static void process_graph(int id, byte *q, int win_width, int w, int h) {
 	if ((buffer = (byte *)malloc(buffer_width * buffer_height)) == NULL) return;
 	memset(buffer, 0, buffer_width * buffer_height);
 
-	// Now paint the sprite in the buffer(clip...)
+	// Now draw the sprite in the buffer(clip...)
 
 	put_collision(buffer, ptr, x, y, xg, yg, angle, mem[id + _Size], mem[id + _Flags]);
 
@@ -5238,7 +5238,7 @@ static void determine_id(void) { // Determines what must be displayed for "ids_n
 	wwrite_in_box(ptr, w, 46, h, 24, 148 - 16 - 32, 1, (byte *)msg, c0);
 	wwrite_in_box(ptr, w, 46, h, 23, 148 - 16 - 32, 1, (byte *)msg, c34);
 
-	if (process_stoped)
+	if (process_stopped)
 		get_line(ip);
 	else
 		get_line(mem[ids[ids_next] + _IP]); // Obtains line/column/mem 1/2

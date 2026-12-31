@@ -441,58 +441,58 @@ byte average_color(byte a,byte b) {
 }
 
 //═════════════════════════════════════════════════════════════════════════════
-//      Compute which colors of the rule are the nearest to each RGB
+//      Find the nearest gradient color for each sum of RGB components.
 //═════════════════════════════════════════════════════════════════════════════
 
-void make_near_rule(void) {
+void map_gradient_colors(void) {
 
    int n,i,min_dist,dist,c;
 
    for (n=0;n<190;n++) {
      min_dist=192;
-     for (i=0;i<=rules[rule].numcol;i++) {
-       c=(int)rules[rule].col[i]*3;
+     for (i=0;i<=gradients[current_gradient].numcol;i++) {
+       c=(int)gradients[current_gradient].col[i]*3;
        dist=dac[c]+dac[c+1]+dac[c+2];
        if (dist>n) dist=dist-n; else dist=n-dist;
-       if (dist<min_dist) { near_rule[n]=c/3; min_dist=dist; }
+       if (dist<min_dist) { nearest_gradient_color[n]=c/3; min_dist=dist; }
      }
    }
 }
 
 //═════════════════════════════════════════════════════════════════════════════
-//      Compute the intermediate colors of the color rule
+//      Compute the intermediate colors of the gradient.
 //═════════════════════════════════════════════════════════════════════════════
 
-void compute_rule(int n) {
+void compute_gradient(int n) {
 
   int a;
 
-  if (!rules[n].fixed) { // Fixed rules cannot be computed
-    switch(rules[n].type) {
+  if (!gradients[n].fixed) { // Fixed gradients already contain all their colors
+    switch(gradients[n].type) {
       case 0: // Linear, the computation is obvious, the colors are taken in sequence
-        for (a=1;a<32;a++) rules[n].col[a+1]=rules[n].col[a]+1;
+        for (a=1;a<32;a++) gradients[n].col[a+1]=gradients[n].col[a]+1;
         break;
       case 1: // Adaptive every 1 color, there is nothing to compute
         break;
       case 2: // Adaptive every 2 colors, they are filled with the averages
         for (a=0;a<32;a+=2)
-          rules[n].col[a+1]=average_color(rules[n].col[a],rules[n].col[a+2]);
+          gradients[n].col[a+1]=average_color(gradients[n].col[a],gradients[n].col[a+2]);
         break;
       case 4: // Adaptive every 4
         for (a=0;a<32;a+=4) {
-          rules[n].col[a+2]=average_color(rules[n].col[a],rules[n].col[a+4]);
-          rules[n].col[a+1]=average_color(rules[n].col[a],rules[n].col[a+2]);
-          rules[n].col[a+3]=average_color(rules[n].col[a+2],rules[n].col[a+4]);
+          gradients[n].col[a+2]=average_color(gradients[n].col[a],gradients[n].col[a+4]);
+          gradients[n].col[a+1]=average_color(gradients[n].col[a],gradients[n].col[a+2]);
+          gradients[n].col[a+3]=average_color(gradients[n].col[a+2],gradients[n].col[a+4]);
         } break;
       case 8: // Adaptive every 8
         for (a=0;a<32;a+=8) {
-          rules[n].col[a+4]=average_color(rules[n].col[a],rules[n].col[a+8]);
-          rules[n].col[a+2]=average_color(rules[n].col[a],rules[n].col[a+4]);
-          rules[n].col[a+6]=average_color(rules[n].col[a+4],rules[n].col[a+8]);
-          rules[n].col[a+1]=average_color(rules[n].col[a],rules[n].col[a+2]);
-          rules[n].col[a+3]=average_color(rules[n].col[a+2],rules[n].col[a+4]);
-          rules[n].col[a+5]=average_color(rules[n].col[a+4],rules[n].col[a+6]);
-          rules[n].col[a+7]=average_color(rules[n].col[a+6],rules[n].col[a+8]);
+          gradients[n].col[a+4]=average_color(gradients[n].col[a],gradients[n].col[a+8]);
+          gradients[n].col[a+2]=average_color(gradients[n].col[a],gradients[n].col[a+4]);
+          gradients[n].col[a+6]=average_color(gradients[n].col[a+4],gradients[n].col[a+8]);
+          gradients[n].col[a+1]=average_color(gradients[n].col[a],gradients[n].col[a+2]);
+          gradients[n].col[a+3]=average_color(gradients[n].col[a+2],gradients[n].col[a+4]);
+          gradients[n].col[a+5]=average_color(gradients[n].col[a+4],gradients[n].col[a+6]);
+          gradients[n].col[a+7]=average_color(gradients[n].col[a+6],gradients[n].col[a+8]);
         } break;
     }
   }
@@ -641,7 +641,7 @@ int x;
                 fwrite("pal\x1a\x0d\x0a\x00\x00",8,1,f);
                 fwrite(dac,768,1,f);
                 for(x=0;x<16;x++)
-                        fwrite(&rules[x],1,36,f);
+                        fwrite(&gradients[x],1,36,f);
                 fclose(f);
         }
         else
@@ -810,7 +810,7 @@ void RefPalAndDlg(int dont_touch_maps,int save_original)
     wput(ptr,w,h,w-17,2,37);
 
     if (v.type>=100 && !v.state) {
-      wgra(v.ptr,w,h,c1,2,2,w-20,7);
+      wgradient(v.ptr,w,h,c1,2,2,w-20,7);
       if (text_len(v.title)+3>w-20) {
         wwrite_in_box(v.ptr,w,w-19,h,4,2,0,v.title,c0);
         wwrite_in_box(v.ptr,w,w-19,h,3,2,0,v.title,c2);
@@ -819,7 +819,7 @@ void RefPalAndDlg(int dont_touch_maps,int save_original)
         wwrite(v.ptr,w,h,2+(w-20)/2,2,1,v.title,c2);
       }
     } else {
-      wgra(ptr,w,h,c_b_low,2,2,w-20,7);
+      wgradient(ptr,w,h,c_b_low,2,2,w-20,7);
       if (text_len(v.title)+3>w-20) {
         wwrite_in_box(ptr,w,w-19,h,4,2,0,v.title,c1);
         wwrite_in_box(ptr,w,w-19,h,3,2,0,v.title,c4);

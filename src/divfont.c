@@ -59,7 +59,7 @@ int OutLineDir=0;
 int Light[5]={0,1,3,2,4};
 int Shadx=0;
 int Shady=0;
-int Mosaic1=0,Mosaic2=0,Mosaic3=0;
+int Tiled1=0,Tiled2=0,Tiled3=0;
 char MyCharTable[256];
 char cCharsToPrint[128];
 
@@ -486,9 +486,9 @@ void Fonts0(void) {
         OutLineDir=0;
         Shadx=0;
         Shady=0;
-        Mosaic1=0;
-        Mosaic2=0;
-        Mosaic3=0;
+        Tiled1=0;
+        Tiled2=0;
+        Tiled3=0;
 
         strcpy(FontName,(char *)texts[90]);
         strcpy(FontPathName,type[5].path);
@@ -537,9 +537,9 @@ void Fonts0(void) {
         _button(120,7,v.h-14,0);//13
         _button(119,v.w-8,v.h-14,2);//12
 
-        _flag(112,64,112,&Mosaic1);
-        _flag(112,124,112,&Mosaic2);
-        _flag(112,4,112,&Mosaic3);
+        _flag(112,64,112,&Tiled1);
+        _flag(112,124,112,&Tiled2);
+        _flag(112,4,112,&Tiled3);
 
 }
 
@@ -618,17 +618,17 @@ FILE *file;
         ifs.bodyTexWidth=Text3Width;
         ifs.bodyTexHeight=Text3Alt;
         ifs.bodyTexColor=Text3Col;
-        ifs.bodyTexMode=!Mosaic3;
+        ifs.bodyTexMode=!Tiled3;
 
         ifs.shadowTexWidth=Text2Width;
         ifs.shadowTexHeight=Text2Alt;
         ifs.shadowTexColor=Text2Col;
-        ifs.shadowTexMode=!Mosaic2;
+        ifs.shadowTexMode=!Tiled2;
 
         ifs.outTexWidth=Text1Width;
         ifs.outTexHeight=Text1Alt;
         ifs.outTexColor=Text1Col;
-        ifs.outTexMode=!Mosaic1;
+        ifs.outTexMode=!Tiled1;
 
         memcpy(ifs.table,MyCharTable,256);
 
@@ -1686,9 +1686,9 @@ int Save_Font_session(FILE *file,int n)
         n+=fwrite(&Shadx,1,4,file);
         n+=fwrite(&Shady,1,4,file);
 
-        n+=fwrite(&Mosaic1,1,4,file);
-        n+=fwrite(&Mosaic2,1,4,file);
-        n+=fwrite(&Mosaic3,1,4,file);
+        n+=fwrite(&Tiled1,1,4,file);
+        n+=fwrite(&Tiled2,1,4,file);
+        n+=fwrite(&Tiled3,1,4,file);
 
         n+=fwrite(FontName,1,14,file);
         n+=fwrite(FontPathName,1,256,file);
@@ -1843,9 +1843,9 @@ int x,y;
         fread(&Shadx,1,4,file);
         fread(&Shady,1,4,file);
 
-        fread(&Mosaic1,1,4,file);
-        fread(&Mosaic2,1,4,file);
-        fread(&Mosaic3,1,4,file);
+        fread(&Tiled1,1,4,file);
+        fread(&Tiled2,1,4,file);
+        fread(&Tiled3,1,4,file);
 
         fread(FontName,1,14,file);
         fread(FontPathName,1,256,file);
@@ -1876,9 +1876,9 @@ int x,y;
         _button(120,7,v.h-14,0);//13
         _button(119,v.w-8,v.h-14,2);//12
 
-        _flag(112,64,112,&Mosaic1);
-        _flag(112,124,112,&Mosaic2);
-        _flag(112,4,112,&Mosaic3);
+        _flag(112,64,112,&Tiled1);
+        _flag(112,124,112,&Tiled2);
+        _flag(112,4,112,&Tiled3);
 
 
 }

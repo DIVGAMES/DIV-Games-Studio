@@ -747,11 +747,11 @@ void blitcsvga(byte *p) {
 //	printf("divvideo.cpp - blitcsvga\n");
 //#ifdef NOTYET
   int cnt=vga_width*vga_height;
-  int chunk=0,ActPge=0;
+  int chunk=0,CurrentPage=0;
 
   if(LinearMode) memcpy(vga,p,cnt);
   else while(cnt>0) {
-    //SV_setBank((signed long)ActPge++);
+    //SV_setBank((signed long)CurrentPage++);
     chunk=cnt>65536?65536:cnt;
     memcpy(vga,p,chunk);
     p+=chunk;

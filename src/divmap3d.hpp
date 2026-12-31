@@ -77,7 +77,7 @@ typedef int32_t      M8LONG;
 struct ZF_Header {  // Zone file header
   char  IDStr[4];   // Zone file ID string
   M8SHORT NumPoints;  // Number of points
-  M8SHORT NumRegions; // Number of floors
+  M8SHORT NumRegions; // Number of sectors
   M8SHORT NumWalls;   // Number of walls
   M8SHORT NumFlags;   // Number of flags
 };
@@ -89,20 +89,20 @@ struct ZF_Move {  // Used for movement data
 struct ZF_General {     // General information
   char  Title[24];      // Zone name
   char  Palette[9];     // Palette filename
-  int32_t   ScrTex;         // Name of screen texture
-  int32_t   BackTex;        // Background texture name
+  int32_t   ScrTex;         // Screen texture code
+  int32_t   BackTex;        // Background texture code
   char  BackEff[9];     // Background Eff program
   M8SHORT BackAngle;      // Angle of view covered by BackTex
-  M8SHORT ActView;        // Index of view which gets kbd input
+  M8SHORT ActiveView;        // Index of the view that receives keyboard input
   struct ZF_Move Force; // Global force
 };
 
-struct ZF_Flag {    // Flag struture
+struct ZF_Flag {    // Flag structure
   M8LONG  x,y;        // Point coordinates
   int32_t   number;     // Associated number
 };
 
-struct ZF_Point {   // Point struture
+struct ZF_Point {   // Point structure
   M8DWORD Type;       // Type
   M8LONG  x,y;        // Point coordinates
   M8SHORT path;       // Path index
@@ -124,7 +124,7 @@ struct ZF_Region {  // Region structure
 
 struct ZF_Wall {    // Wall structure
   M8DWORD Type;       // Wall type
-  M8SHORT p1, p2;     // Point indeces
+  M8SHORT p1, p2;     // Point indices
   M8SHORT Front;      // Front Region
   M8SHORT Back;       // Back Region
   int32_t   TopTex;     // Top texture name

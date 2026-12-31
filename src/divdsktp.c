@@ -819,7 +819,7 @@ int new_window_load(voidReturnType init_handler,int nx,int ny)
         v.state=1; // It is activated
         for (m=1;m<max_windows;m++) if (window[m].type==v.type && window[m].state) {
           window[m].state=0;
-          wgra(window[m].ptr,window[m].w/big2,window[m].h/big2,c1,2,2,window[m].w/big2-20,7);
+          wgradient(window[m].ptr,window[m].w/big2,window[m].h/big2,c1,2,2,window[m].w/big2-20,7);
           if (text_len(window[m].title)+3>window[m].w/big2-20) {
             wwrite_in_box(window[m].ptr,window[m].w/big2,window[m].w/big2-19,window[m].h/big2,4,2,0,window[m].title,c0);
             wwrite_in_box(window[m].ptr,window[m].w/big2,window[m].w/big2-19,window[m].h/big2,3,2,0,window[m].title,c2);
@@ -904,7 +904,7 @@ int new_window_load(voidReturnType init_handler,int nx,int ny)
 
       wput(ptr,w,h,w-9,2,35);
       wput(ptr,w,h,w-17,2,37);
-      wgra(ptr,w,h,c_b_low,2,2,w-20,7);
+      wgradient(ptr,w,h,c_b_low,2,2,w-20,7);
       if (text_len(v.title)+3>w-20) {
         wwrite_in_box(ptr,w,w-19,h,4,2,0,v.title,c1);
         wwrite_in_box(ptr,w,w-19,h,3,2,0,v.title,c4);
@@ -931,7 +931,7 @@ int new_window_load(voidReturnType init_handler,int nx,int ny)
       }
 
       if (v.type>=100 && v.state==0) {
-        wgra(v.ptr,w,h,c1,2,2,w-20,7);
+        wgradient(v.ptr,w,h,c1,2,2,w-20,7);
         if (text_len(v.title)+3>w-20) {
           wwrite_in_box(v.ptr,w,w-19,h,4,2,0,v.title,c0);
           wwrite_in_box(v.ptr,w,w-19,h,3,2,0,v.title,c2);

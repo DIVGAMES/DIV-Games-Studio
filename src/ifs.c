@@ -163,7 +163,7 @@ short ScaleChar()
     short cx=0,cy=0,flag=0;
     char *ptr=Buffer, *p;
 
-    width2= (float) width * ifs.sizeX / sizeIFS;    // actual width relative
+    width2= (float) width * ifs.sizeX / sizeIFS;    // Scale the character width to the requested font size.
                                                      // to the original size
     height2= (float) height * ifs.sizeY / sizeIFS;
 
@@ -737,7 +737,7 @@ int Jorge_Creates_the_font(int GenCode)
     }
     fwrite("fnt\x1a\x0d\x0a\x00\x00",8,1,fileFNT);
     fwrite(dac,768,1,fileFNT);
-    fwrite(rules,sizeof(rules),1,fileFNT);
+    fwrite(gradients,sizeof(gradients),1,fileFNT);
     fwrite(&GenCode,1,4,fileFNT);
 
     if (fwrite(tableFNT,sizeof(tableFNT),1,fileFNT)<1) {
@@ -841,7 +841,7 @@ int Jorge_Creates_the_font(int GenCode)
 
 //    tableFNT[' '].width=ifs.sizeX;
 
-    fseek(fileFNT,8+768+sizeof(rules)+4,SEEK_SET);
+    fseek(fileFNT,8+768+sizeof(gradients)+4,SEEK_SET);
     fwrite(&tableFNT,sizeof(tableFNT),1,fileFNT);
 
     Progress((char *)texts[217],256,256);
@@ -857,7 +857,7 @@ FILE *fileFnt;
 
         if ((fileFnt=fopen("PREVIEW.FNT","rb"))==NULL)
                 return;
-        fseek(fileFnt,8+768+sizeof(rules)+4,SEEK_SET);
+        fseek(fileFnt,8+768+sizeof(gradients)+4,SEEK_SET);
         if (fread(tableFNT,sizeof(tableFNT),1,fileFnt)<1)
         {
                 fclose(fileFnt);
@@ -876,7 +876,7 @@ void GetCharSizeBuffer(int WhatChar,int *width,int *height,char *buffer)
         *width=4;
         *height=1;
 
-        memcpy(tableFNT,buffer+8+768+sizeof(rules)+4,sizeof(tableFNT));
+        memcpy(tableFNT,buffer+8+768+sizeof(gradients)+4,sizeof(tableFNT));
         *height=tableFNT[WhatChar].incY+tableFNT[WhatChar].height;
         *width=tableFNT[WhatChar].width+1;
 return;
@@ -888,7 +888,7 @@ FILE *fileFnt;
 char *rawBuffer;
         if ((fileFnt=fopen("PREVIEW.FNT","rb"))==NULL)
                 return 4;
-        fseek(fileFnt,8+768+sizeof(rules)+4,SEEK_SET);
+        fseek(fileFnt,8+768+sizeof(gradients)+4,SEEK_SET);
         if (fread(tableFNT,sizeof(tableFNT),1,fileFnt)<1)
         {
                 fclose(fileFnt);
@@ -946,7 +946,7 @@ int ShowCharBuffer(int WhatChar,int cx,int cy,char *ptr,int w,char *buffer)
 {
 int y,iy,x,c;
 char *rawBuffer;
-        memcpy(tableFNT,buffer+8+768+sizeof(rules)+4,sizeof(tableFNT));
+        memcpy(tableFNT,buffer+8+768+sizeof(gradients)+4,sizeof(tableFNT));
         if (tableFNT[WhatChar].width*tableFNT[WhatChar].height)
         {
             rawBuffer=(char *) malloc(tableFNT[WhatChar].width*tableFNT[WhatChar].height);
@@ -992,7 +992,7 @@ byte xlat[256];
         for (x=1;x<256;x++)
                 xlat[x]=find_color_not0(DacFnt[x*3],DacFnt[x*3+1],DacFnt[x*3+2]);
 
-        memcpy(tableFNT,buffer+8+768+sizeof(rules)+4,sizeof(tableFNT));
+        memcpy(tableFNT,buffer+8+768+sizeof(gradients)+4,sizeof(tableFNT));
 
         for(x=0;x<256;x++)
         {

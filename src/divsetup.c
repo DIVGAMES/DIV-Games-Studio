@@ -169,7 +169,7 @@ void Vid_Setup0(void) {
 
 char Desktop_name[_MAX_PATH];
 char Desktop_pathname[_MAX_PATH];
-int Desktop_mosaic;
+int Desktop_tile;
 int Desktop_gradient;
 struct _gcolor old_gradient[9];
 
@@ -324,7 +324,7 @@ void Desktop_Setup2(void) {
 void Desktop_Setup3(void) {
   if(v_accept)
   {
-    Setupfile.Desktop_Tile=Desktop_mosaic;
+    Setupfile.Desktop_Tile=Desktop_tile;
     strcpy(Setupfile.Desktop_Image,Desktop_pathname);
 
     Setupfile.Desktop_Gradient=Desktop_gradient;
@@ -347,7 +347,7 @@ void Desktop_Setup0(void)
   v.h=150;
   w=v.w/big2,h=v.h/big2;
   strcpy(Desktop_pathname,Setupfile.Desktop_Image);
-  Desktop_mosaic=Setupfile.Desktop_Tile;
+  Desktop_tile=Setupfile.Desktop_Tile;
   Desktop_gradient=Setupfile.Desktop_Gradient;
 
   v.paint_handler=(voidReturnType)Desktop_Setup1;
@@ -358,7 +358,7 @@ void Desktop_Setup0(void)
   _button(101,v.w-8,  v.h-14, 2);
   _button(121,v.w-12, 18,      0);
 
-  _flag(179, 4,                            24+8, &Desktop_mosaic);
+  _flag(179, 4,                            24+8, &Desktop_tile);
   _flag(181, v.w-49-text_len(texts[181]), 24+8, &Desktop_gradient);
 
   memcpy(old_gradient,Setupfile.t_gradient,sizeof(old_gradient));
@@ -1000,7 +1000,7 @@ void Cfg_Setup_end(void) {
       wput(ptr,w,h,w-17,2,37);
 
       if (v.type>=100 && !v.state) {
-        wgra(v.ptr,w,h,c1,2,2,w-20,7);
+        wgradient(v.ptr,w,h,c1,2,2,w-20,7);
         if (text_len(v.title)+3>w-20) {
           wwrite_in_box(v.ptr,w,w-19,h,4,2,0,v.title,c0);
           wwrite_in_box(v.ptr,w,w-19,h,3,2,0,v.title,c2);
@@ -1009,7 +1009,7 @@ void Cfg_Setup_end(void) {
           wwrite(v.ptr,w,h,2+(w-20)/2,2,1,v.title,c2);
         }
       } else {
-        wgra(ptr,w,h,c_b_low,2,2,w-20,7);
+        wgradient(ptr,w,h,c_b_low,2,2,w-20,7);
         if (text_len(v.title)+3>w-20) {
           wwrite_in_box(ptr,w,w-19,h,4,2,0,v.title,c1);
           wwrite_in_box(ptr,w,w-19,h,3,2,0,v.title,c4);
@@ -1187,7 +1187,7 @@ void prepare_desktop_temp(void) {
 
 	if(desktop_temp_surface!=NULL) {
 
-		if(Desktop_mosaic) {
+		if(Desktop_tile) {
 			tempsurface = SDL_DisplayFormat(vga);
 			SDL_FillRect(tempsurface,NULL,0);
 			x=0;
@@ -1228,9 +1228,7 @@ void prepare_desktop_temp(void) {
 
 
 
-  // *** NOTE ***
-  // Mosaic/rescale
-  // Open the given map and not always "tapiz.map"
+  // Load the selected desktop image for tiling or resizing.
 
   if ((f=fopen(Desktop_pathname,"rb"))==NULL) return;
   fseek(f,0,SEEK_END); len=ftell(f); fseek(f,0,SEEK_SET);
@@ -1301,9 +1299,9 @@ void prepare_desktop_temp(void) {
 
   if ((p=(byte *)malloc(vga_width*vga_height))==NULL) { free(temp); x_desktop=NULL; return; }
 
-  if (Desktop_mosaic) {
+  if (Desktop_tile) {
     x_desktop_width=vga_width; x_desktop_height=vga_height; x_desktop_map=x_desktop=p;
-    // Do the mosaic
+    // Tile it
 
     for(y=0; y<vga_height; y++)
     {

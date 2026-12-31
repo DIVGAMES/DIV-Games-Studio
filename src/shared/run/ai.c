@@ -15,7 +15,7 @@
 //  Module data
 //様様様様様様様様様様様様様様様様様様様様様様様様様様様様様様様様様様様様様様
 
-#define max_map_size 254 // 128
+#define max_map_size 254
 
 int find_status;    // Tells whether the structures have been initialized
 
@@ -29,7 +29,7 @@ word * next;  // Table with the linked list of cells
 #define dist2(x) (*(distances2+(x)))
 #define next_of(x) (*(next+(x)))
 
-byte *map;          // Pointer to the hardness map (bytes, 0 if free)
+byte *map;          // Search map, one byte per tile (0 for a free tile)
 int w,h;          // Width and height of the map
 
 #define m(x,y) (*(map+(x)+((y)*w)))
@@ -38,7 +38,7 @@ word cx,cy,c;       // Cell currently being explored (x,y and number)
 int ax,ay,bx,by;    // Initial and final cells
 word b;             // Final cell (number)
 int end;            // Tells whether the destination has already been reached
-int tile;           // Tilesize of the map (integer, from 1 onwards)
+int tile;           // Tile size in pixels (1..256)
 int line_collision;   // To determine whether it can go from one point to another
 
 int initial_cell;    // If the first cell is occupied .. free it
@@ -82,7 +82,7 @@ void path_find(void) {
   if (offset<header_len || offset+size>imem_max) { e(e122); return; }
 #endif
 
-  // Tilesize limits
+  // Tile size limits
 
   if (tile<1 || tile>256) { e(151); return; }
 
@@ -504,7 +504,7 @@ void path_line(void) {
 
   opstack[sp]=0; // By default, and until proven otherwise
 
-  if (tile<1 || tile>256) { e(151); return; } // Tilesize limits
+  if (tile<1 || tile>256) { e(151); return; } // Tile size limits
 
   // Check file and code limits
 
@@ -546,7 +546,7 @@ void path_free(void) {
 
   opstack[sp]=0; // By default, and until proven otherwise
 
-  if (tile<1 || tile>256) { e(151); return; } // Tilesize limits
+  if (tile<1 || tile>256) { e(151); return; } // Tile size limits
 
   // Check file and code limits
 

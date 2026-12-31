@@ -533,12 +533,12 @@ max_skips=2;
   joy_timeout=0;
 
   #ifdef DEBUG
-  debugger_step=0; call_to_debug=0; process_stoped=0;
+  debugger_step=0; call_to_debug=0; process_stopped=0;
   #endif
 
   skip_blit=0; skipped_blits=0;
 
-  init_sin_cos(); // Sine and cosine tables for mode7
+  init_sin_cos(); // Sine and cosine tables for mode 7
 
   #ifdef DEBUG
   init_debug(); new_palette=0; new_mode=0;
@@ -686,9 +686,9 @@ void exec_process(void) {
   ide=0; max=0x80000000;
 
   #ifdef DEBUG
-  if (process_stoped) {
-    id=ide=process_stoped;
-    process_stoped=0;
+  if (process_stopped) {
+    id=ide=process_stopped;
+    process_stopped=0;
     goto continue_process;
   }
   #endif
@@ -745,7 +745,7 @@ void exec_process(void) {
       case ldiv:
         if (opstack[sp]==0) {
           opstack[--sp]=0; v_function=-2; e(e145);
-          if (call_to_debug) { process_stoped=id; return; }
+          if (call_to_debug) { process_stopped=id; return; }
         } else {
           opstack[sp-1]/=opstack[sp]; sp--;
         } break;
@@ -761,7 +761,7 @@ void exec_process(void) {
       case lmod:
         if (opstack[sp]==0) {
           opstack[--sp]=0; v_function=-2; e(e145);
-          if (call_to_debug) { process_stoped=id; return; }
+          if (call_to_debug) { process_stopped=id; return; }
         } else {
           opstack[sp-1]%=opstack[sp]; sp--;
         } break;
@@ -780,7 +780,7 @@ void exec_process(void) {
       #ifdef DEBUG
       case lrng: if (opstack[sp]<0 || opstack[sp]>mem[ip]) {
           v_function=-2; e(e140);
-          if (call_to_debug) { ip++; process_stoped=id; return; }
+          if (call_to_debug) { ip++; process_stopped=id; return; }
         } ip++; break;
       #else
       case lrng: ip++; break;
@@ -789,7 +789,7 @@ void exec_process(void) {
       case ljmp: ip=mem[ip];
         if (get_clock()>max_clock) {
           v_function=-2; e(e142); max_clock=max_process_time+get_clock();
-          if (call_to_debug) { process_stoped=id; return; }
+          if (call_to_debug) { process_stopped=id; return; }
         } break;
       #else
       case ljmp: ip=mem[ip]; break;
@@ -798,14 +798,14 @@ void exec_process(void) {
       case ljpf: if (opstack[sp--]&1) ip++; else ip=mem[ip];
         if (get_clock()>max_clock) {
           v_function=-2; e(e142); max_clock=max_process_time+get_clock();
-          if (call_to_debug) { process_stoped=id; return; }
+          if (call_to_debug) { process_stopped=id; return; }
         } break;
       #else
       case ljpf: if (opstack[sp--]&1) ip++; else ip=mem[ip]; break;
       #endif
       case lfun: function();
         #ifdef DEBUG
-        if (call_to_debug) { process_stoped=id; return; }
+        if (call_to_debug) { process_stopped=id; return; }
         #endif
         break;
       case lcal:
@@ -851,7 +851,7 @@ void exec_process(void) {
         if (opstack[sp]==0) {
           mem[opstack[sp-1]]=0;
           opstack[--sp]=0; v_function=-2; e(e145);
-          if (call_to_debug) { process_stoped=id; return; }
+          if (call_to_debug) { process_stopped=id; return; }
         } else {
           opstack[sp-1]=mem[opstack[sp-1]]/=opstack[sp]; sp--;
         } break;
@@ -867,7 +867,7 @@ void exec_process(void) {
         if (opstack[sp]==0) {
           mem[opstack[sp-1]]=0;
           opstack[--sp]=0; v_function=-2; e(e145);
-          if (call_to_debug) { process_stoped=id; return; }
+          if (call_to_debug) { process_stopped=id; return; }
         } else {
           opstack[sp-1]=mem[opstack[sp-1]]%=opstack[sp]; sp--;
         } break;
@@ -929,7 +929,7 @@ printf("lext\n");
         if (opstack[sp]<id_init || opstack[sp]>id_end || opstack[sp]!=mem[opstack[sp]]) {
           v_function=-2; e(e141);
           #ifdef DEBUG
-          if (call_to_debug) { process_stoped=id; return; }
+          if (call_to_debug) { process_stopped=id; return; }
           #endif
         }
         break;
@@ -940,7 +940,7 @@ printf("lext\n");
         if (ibreakpoint<max_breakpoint) { // A breakpoint was reached
           mem[--ip]=breakpoint[ibreakpoint].code;
           breakpoint[ibreakpoint].line=-1;
-          call_to_debug=1; process_stoped=id; return;
+          call_to_debug=1; process_stopped=id; return;
         } deb();
         if (call_to_debug) return;
         #endif
@@ -965,9 +965,9 @@ printf("lext\n");
 void trace_process(void) {
   ide=0; max=0x80000000;
 
-  if (process_stoped) {
-    id=ide=process_stoped;
-    process_stoped=0;
+  if (process_stopped) {
+    id=ide=process_stopped;
+    process_stopped=0;
     goto continue_process;
   }
 
@@ -1006,14 +1006,14 @@ void trace_process(void) {
       case ldiv:
         if (opstack[sp]==0) {
           opstack[--sp]=0; v_function=-2; e(e145);
-          if (call_to_debug) { process_stoped=id; return; }
+          if (call_to_debug) { process_stopped=id; return; }
         } else {
           opstack[sp-1]/=opstack[sp]; sp--;
         } break;
       case lmod:
         if (opstack[sp]==0) {
           opstack[--sp]=0; v_function=-2; e(e145);
-          if (call_to_debug) { process_stoped=id; return; }
+          if (call_to_debug) { process_stopped=id; return; }
         } else {
           opstack[sp-1]%=opstack[sp]; sp--;
         } break;
@@ -1024,20 +1024,20 @@ void trace_process(void) {
       case lcid: opstack[++sp]=id; break;
       case lrng: if (opstack[sp]<0 || opstack[sp]>mem[ip]) {
           v_function=-2; e(e140);
-          if (call_to_debug) { ip++; process_stoped=id; return; }
+          if (call_to_debug) { ip++; process_stopped=id; return; }
         } ip++; break;
       case ljmp: ip=mem[ip];
         if (get_clock()>max_clock) {
           v_function=-2; e(e142); max_clock=max_process_time+get_clock();
-          if (call_to_debug) { process_stoped=id; return; }
+          if (call_to_debug) { process_stopped=id; return; }
         } break;
       case ljpf: if (opstack[sp--]&1) ip++; else ip=mem[ip];
         if (get_clock()>max_clock) {
           v_function=-2; e(e142); max_clock=max_process_time+get_clock();
-          if (call_to_debug) { process_stoped=id; return; }
+          if (call_to_debug) { process_stopped=id; return; }
         } break;
       case lfun: function();
-        if (call_to_debug) { process_stoped=id; return; }
+        if (call_to_debug) { process_stopped=id; return; }
         break;
       case lcal:
 //		printf("Spawning new process %d\n",ip);
@@ -1130,7 +1130,7 @@ printf("lext\n");
       case lchk:
         if (opstack[sp]<id_init || opstack[sp]>id_end || opstack[sp]!=mem[opstack[sp]]) {
           v_function=-2; e(e141);
-          if (call_to_debug) { process_stoped=id; return; }
+          if (call_to_debug) { process_stopped=id; return; }
         } break;
       #else
       case lchk: break;
@@ -1141,9 +1141,9 @@ printf("lext\n");
         if (ibreakpoint<max_breakpoint) { // A breakpoint was reached
           mem[--ip]=breakpoint[ibreakpoint].code;
           breakpoint[ibreakpoint].line=-1;
-        } call_to_debug=1; process_stoped=id; return;
+        } call_to_debug=1; process_stopped=id; return;
 
-    } process_stoped=id; goto end_trace;
+    } process_stopped=id; goto end_trace;
 
     next_process1: mem[ide+_Executed]=1;
     next_process2: ;
@@ -1306,7 +1306,7 @@ void frame_start(void) {
 void dprocess_active_palette(void);
 void dset_video_mode(void);
 void dbuffer_to_video(void);
-void dprocess_sound(char *sound,int sound_lenght);
+void dprocess_sound(char *sound,int sound_length);
 void dpost_process(void);
 void dprocess_active_palette(void);
 void dprocess_palette(void);
@@ -1550,7 +1550,7 @@ void finalization (void) {
 }
 
 //═════════════════════════════════════════════════════════════════════════════
-// Execution error
+// Runtime error
 //═════════════════════════════════════════════════════════════════════════════
 
 void exer(int e) {
@@ -1572,18 +1572,18 @@ void exer(int e) {
     printf("Error: ");
     switch(e) {
       case 1: printf("Out of memory!"); break;
-      case 2: printf("Too many process!"); break;
+      case 2: printf("Too many processes!"); break;
       case 3: printf("Stack overflow!"); break;
       case 4: printf("DLL not found!"); break;
-      case 5: printf("System font file missed!"); break;
-      case 6: printf("System graphic file missed!"); break;
+      case 5: printf("System font file missing!"); break;
+      case 6: printf("System graphics file missing!"); break;
       default: printf("Internal error!"); break;
     }
   }
 
   #endif
 
-  //printf("*** Execution error:\n\n\tcurrent no. of processes = %u\n\tmaximum no. of processes = %u",
+  //printf("*** Runtime error:\n\n\tcurrent no. of processes = %u\n\tmaximum no. of processes = %u",
   //processes,(id_end-id_start)/iloc_len+1);
 
 #ifdef LIBRETRO
@@ -1637,8 +1637,8 @@ void e(char * texts) {
   if (v_function==-1) return;
 
   if (v_function>=0)
-       fprintf(stderr,"DIV Execution error: %s (%s)\n",texts,fname[v_function]);
-  else fprintf(stderr,"DIV Execution error: %s\n",texts);
+       fprintf(stderr,"DIV - Runtime error: %s (%s)\n",texts,fname[v_function]);
+  else fprintf(stderr,"DIV - Runtime error: %s\n",texts);
 
 #ifdef LIBRETRO
   div1_lr_exit(1);

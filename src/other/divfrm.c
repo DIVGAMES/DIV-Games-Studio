@@ -430,16 +430,16 @@ void add_code(int addr, int param, int op);
 #define lstrcpy 95  // Pop si, di, and do strcpy(mem[di],[si]) (leaves di on the stack)
 #define lstrfix 96  // Extend a string before putting a char into it
 #define lstrcat 97  // Concatenate two strings (works like strcpy)
-#define lstradd 98  // Add two strings "in the air" and leave the pointer to the air on the stack
-#define lstrdec 99  // Add or remove characters to/from a string
-#define lstrsub 100 // Remove characters from a string (-=)
+#define lstradd 98  // Concatenate into a temporary string and push its address
+#define lstrdec 99  // Trim or pad a temporary copy of a string
+#define lstrsub 100 // Trim or pad a string in place (-=)
 #define lstrlen 101 // Replace a string with its length
-#define lstrigu 102 // Equality comparison of two strings
-#define lstrdis 103 // Inequality comparison of two strings
-#define lstrmay 104 // Greater string
-#define lstrmen 105 // Lesser string
-#define lstrmei 106 // Lesser or equal string
-#define lstrmai 107 // Greater or equal string
+#define lstrigu 102 // Compare strings for equality
+#define lstrdis 103 // Compare strings for inequality
+#define lstrmay 104 // Compare strings (>)
+#define lstrmen 105 // Compare strings (<)
+#define lstrmei 106 // Compare strings (<=)
+#define lstrmai 107 // Compare strings (>=)
 #define lcpastr 108 // Load a parameter into a string
 
 // Instructions added for handling Words
@@ -616,12 +616,12 @@ struct object {
 
 //═════════════════════════════════════════════════════════════════════════════
 
-byte * vnames=NULL; // Names vector (str_hash:int, piece (or iobj):int, asciiz)
+byte * vnames=NULL; // Name table (str_hash:int, piece (or iobj):int, asciiz)
 union { byte*b; byte**p; } ivnames;
 
 byte * objects_start; // To create the listing of the object table
 
-byte * vhash[256]; // Pointers to the names vector;
+byte * vhash[256]; // Pointers to the name table;
 
 //═════════════════════════════════════════════════════════════════════════════
 
@@ -681,7 +681,7 @@ byte * imemptr;
 
 int iloc_len; // end of the local variables including the private ones
 
-// mem[]        target memory vector
+// mem[]        target memory array
 // imem         pointer for data and code generation
 // imem_max     end of the target memory (maximum index of mem[])
 // iloc         start in mem[] of the local variables (initialized)

@@ -48,7 +48,7 @@ void DrawObject(struct VDraw *pVDraw)
     t=pObject->Fade;
     if (VPE_fog)
     {
-        pp=FIX_INT(FixDiv(pVDraw->px1,CurView->FLen)-CurView->FIni);
+        pp=FIX_INT(FixDiv(pVDraw->px1,CurView->FogLength)-CurView->FogStart);
         if(pp>0) t+=pp;
     }
     if (t>=Pal.PH.NumShades) t=Pal.PH.NumShades-1;

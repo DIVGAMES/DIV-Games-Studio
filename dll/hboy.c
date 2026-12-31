@@ -659,10 +659,10 @@ return;
 SDL_Flip(screen);
 }
 
-void process_sound(char *sound,int32_t sound_lenght) {
+void process_sound(char *sound,int32_t sound_length) {
   int x,y;
 
-  for(x=0;x<sound_lenght-6;x+=6) for(y=x;y<x+6;y++) sound[y]=sound[x];
+  for(x=0;x<sound_length-6;x+=6) for(y=x;y<x+6;y++) sound[y]=sound[x];
 }
 
 void post_process() {

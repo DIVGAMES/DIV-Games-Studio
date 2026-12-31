@@ -6,9 +6,9 @@
 #include "global.h"
 
 void draw_bar(int _w);
-void draw_rule(void);
+void draw_gradient(void);
 void drawing_help(int n);
-void edit_rule(void);
+void edit_gradient(void);
 void select_color(int n);
 void select_fx(int n,int * effect);
 void line(int x0, int y0, int x1, int y1, int inc0);
@@ -73,7 +73,7 @@ struct {
 //      Constants
 //═════════════════════════════════════════════════════════════════════════════
 
-#define _rule_start 96 // Start of the color rule in the edit screen
+#define gradient_start 96 // Start of the color gradient in the edit screen
 #define max_int 65536
 
 extern int quick_close;
@@ -220,11 +220,11 @@ void edit_mode_0(void) {
 
   bar[0]=101+zoom; bar[1]=121;
   for (n=2;n<11;n++) bar[n]=1; bar[11]=166; bar[12]=0;
-  draw_bar(0); draw_rule();
+  draw_bar(0); draw_gradient();
 
   do {
     drawing_help(1295);
-    edit_rule(); select_color(2);
+    edit_gradient(); select_color(2);
     if (((mouse_b&1) && !(old_mouse_b&1)) && mouse_graph>=10) {
       if (!mask[*(map+coord_x+coord_y*map_width)])
       if (*(map+coord_x+coord_y*map_width)!=color) {
@@ -259,11 +259,11 @@ void edit_mode_1(void) {
   for (a=2;a<11;a++) bar[a]=1; bar[11]=166;
   bar[12]=119; bar[13]=0;
 
-  draw_bar(0); draw_rule();
+  draw_bar(0); draw_gradient();
 
   do {
     drawing_help(1295);
-    edit_rule();
+    edit_gradient();
     select_fx(12,&effect1);
     select_color(2);
 
@@ -308,11 +308,11 @@ void edit_mode_2(void) {
   bar[0]=101+zoom; bar[1]=121;
   for (a=2;a<11;a++) bar[a]=1; bar[11]=166;
   bar[12]=119; bar[13]=0; bar[14]=0;
-  draw_bar(22); draw_rule();
+  draw_bar(22); draw_gradient();
 
   s=0; do {
     drawing_help(1295);
-    edit_rule(); select_fx(12,&effect2); select_color(2);
+    edit_gradient(); select_fx(12,&effect2); select_color(2);
 
     if (key(_D)) blur=1;
 
@@ -371,11 +371,11 @@ void edit_mode_3(void) {
   bar[0]=101+zoom; bar[1]=121;
   for (a=2;a<11;a++) bar[a]=1; bar[11]=166;
   bar[12]=119; bar[13]=0; bar[14]=0;
-  draw_bar(22); draw_rule();
+  draw_bar(22); draw_gradient();
 
   s=0; do {
     drawing_help(1295);
-    edit_rule(); select_fx(12,&effect3); select_color(2);
+    edit_gradient(); select_fx(12,&effect3); select_color(2);
 
     if (key(_D)) blur=1;
 
@@ -439,11 +439,11 @@ void edit_mode_4(void) {
   bar[0]=101+zoom; bar[1]=121;
   for (a=2;a<11;a++) bar[a]=1; bar[11]=166;
   bar[12]=119; bar[13]=0;
-  draw_bar(0); draw_rule();
+  draw_bar(0); draw_gradient();
 
   s=0; do {
     drawing_help(1295);
-    edit_rule(); select_fx(12,&effect4); select_color(2);
+    edit_gradient(); select_fx(12,&effect4); select_color(2);
 
     if (key(_D)) blur=1;
 
@@ -531,11 +531,11 @@ void edit_mode_5(void) {
   bar[0]=101+zoom; bar[1]=121;
   for (a=2;a<11;a++) bar[a]=1; bar[11]=166;
   bar[12]=119; bar[13]=0;
-  draw_bar(0); draw_rule();
+  draw_bar(0); draw_gradient();
 
   s=0; do {
     drawing_help(1295);
-    edit_rule(); select_fx(12,&effect5); select_color(2);
+    edit_gradient(); select_fx(12,&effect5); select_color(2);
 
     if (key(_D)) blur=1;
 
@@ -624,7 +624,7 @@ void select_rectangle(int n) {
   r=select_icon(bar_x+48+n*16,icons_rectangle);
   if (r>=0) {
     rectangle_mode=r; bar[13]=icons_rectangle[2+rectangle_mode];
-    draw_bar(22); draw_rule();
+    draw_bar(22); draw_gradient();
   }
 }
 
@@ -637,11 +637,11 @@ void edit_mode_6(void) {
   bar[0]=101+zoom; bar[1]=121;
   for (a=2;a<11;a++) bar[a]=1; bar[11]=166;
   bar[12]=119; bar[13]=icons_rectangle[2+rectangle_mode]; bar[14]=0; bar[15]=0;
-  draw_bar(22); draw_rule();
+  draw_bar(22); draw_gradient();
 
   s=0; do {
     drawing_help(1295);
-    edit_rule(); select_fx(12,&effect6); select_color(2);
+    edit_gradient(); select_fx(12,&effect6); select_color(2);
 
     w=map_width*2; back=0; switch(s) {
       case 0:
@@ -700,7 +700,7 @@ void select_circle(int n) {
   r=select_icon(bar_x+48+n*16,icons_circle);
   if (r>=0) {
     circle_mode=r; bar[13]=icons_circle[2+circle_mode];
-    draw_bar(22); draw_rule();
+    draw_bar(22); draw_gradient();
   }
 }
 
@@ -713,11 +713,11 @@ void edit_mode_7(void) {
   bar[0]=101+zoom; bar[1]=121;
   for (a=2;a<11;a++) bar[a]=1; bar[11]=166;
   bar[12]=119; bar[13]=icons_circle[2+circle_mode]; bar[14]=0; bar[15]=0;
-  draw_bar(22); draw_rule();
+  draw_bar(22); draw_gradient();
 
   s=0; do {
     drawing_help(1295);
-    edit_rule(); select_fx(12,&effect7); select_color(2);
+    edit_gradient(); select_fx(12,&effect7); select_color(2);
 
     w=map_width*2; back=0; switch(s) {
       case 0:
@@ -825,7 +825,7 @@ void select_spray(int n) {
   r=select_icon(bar_x+48+n*16,icons_spray);
   if (r>=0) {
     spray_mode=r; bar[13]=icons_spray[2+spray_mode];
-    draw_bar(0); draw_rule();
+    draw_bar(0); draw_gradient();
   }
 }
 
@@ -845,12 +845,12 @@ void edit_mode_8(void) {
   bar[0]=101+zoom; bar[1]=121;
   for (n=2;n<11;n++) bar[n]=1; bar[11]=166; bar[12]=119;
   bar[13]=icons_spray[2+spray_mode]; bar[14]=0;
-  draw_bar(0); draw_rule();
+  draw_bar(0); draw_gradient();
   init_rnd(0,"");
 
   do {
     drawing_help(1295);
-    edit_rule(); select_color(2); select_fx(12,&effect8);
+    edit_gradient(); select_color(2); select_fx(12,&effect8);
 
     if (key(_D)) blur=1;
 
@@ -924,11 +924,11 @@ void edit_mode_9(void) {
   bar[0]=101+zoom; bar[1]=121;
   for (a=2;a<11;a++) bar[a]=1; bar[11]=166;
   bar[12]=icons_fill[2+fill_mode]; bar[13]=0;
-  draw_bar(0); draw_rule();
+  draw_bar(0); draw_gradient();
 
   do {
     drawing_help(1295);
-    edit_rule(); select_fill(12); select_color(2);
+    edit_gradient(); select_fill(12); select_color(2);
 
     if ((mouse_b&1) && !(old_mouse_b&1) && mouse_graph>=10) {
       if (!mask[*(map+coord_y*map_width+coord_x)] && (*(map+coord_y*map_width+coord_x)!=color || fill_mode==3 || texture_color!=NULL)) {
@@ -959,7 +959,7 @@ void bar_block(int n) {
       bar[11]=166; bar[13]=0; bar[14]=0;
       if (selection_mode<4) bar[12]=135+selection_mode;
       else bar[12]=selection_mode+169-4;
-      draw_bar(22); draw_rule();
+      draw_bar(22); draw_gradient();
       break;
     case 1:
       bar[0]=101+zoom; bar[1]=121; for (a=2;a<11;a++) bar[a]=1;
@@ -968,7 +968,7 @@ void bar_block(int n) {
       bar[13]=171; // Fx
       bar[14]=172; // Window
       bar[15]=0; bar[16]=0;
-      draw_bar(22); draw_rule(); break;
+      draw_bar(22); draw_gradient(); break;
   }
 }
 
@@ -982,7 +982,7 @@ void edit_mode_10(void) {
 
   s=0; do {
     drawing_help(1295);
-    edit_rule(); select_color(2);
+    edit_gradient(); select_color(2);
 
     if (((mouse_b&1) && selected_icon==1) || (scan_code==14 && !key(_L_SHIFT) && !key(_R_SHIFT))) {
       undo_back(); do_zoom=1; do {read_mouse();} while(mouse_b&1);
@@ -1242,21 +1242,21 @@ void selmap_delete(void) {
 }
 
 //═════════════════════════════════════════════════════════════════════════════
-//      Change the bank (with the rule) of a selected zone
+//      Remap the selection to the current gradient by brightness.
 //═════════════════════════════════════════════════════════════════════════════
 
-void selmap_rule(void) {
+void selmap_gradient(void) {
   int x,y;
   int c;
 
   if (save_undo(selmap_x0,selmap_y0,selmap_x1-selmap_x0+1,selmap_y1-selmap_y0+1)) {
-    make_near_rule();
+    map_gradient_colors();
     for (y=selmap_y0;y<=selmap_y1;y++)
       for (x=selmap_x0;x<=selmap_x1;x++)
         if (is_selmap(x,y)) {
           c=(memptrsize)*(map+x+y*map_width)*3;
           c=dac[c]+dac[c+1]+dac[c+2];
-          *(map+x+y*map_width)=near_rule[c];
+          *(map+x+y*map_width)=nearest_gradient_color[c];
         }
   }
 }
@@ -1826,7 +1826,7 @@ void edit_mode_12(void) {
   selection_mode=0; bar[0]=101+zoom; bar[1]=121;
   for (a=2;a<11;a++) bar[a]=1; bar[11]=166;
   bar[12]=119; bar[13]=0;
-  draw_bar(0); draw_rule();
+  draw_bar(0); draw_gradient();
 
   if (x=determine_fnt()) {
 
@@ -1866,7 +1866,7 @@ void edit_mode_12(void) {
 
   do {
     drawing_help(1295);
-    edit_rule(); select_fx(12,&effect12); select_color(2);
+    edit_gradient(); select_fx(12,&effect12); select_color(2);
 
     test_previous(); if (!hotkey) read_key();
 
@@ -2748,29 +2748,29 @@ void circle_scan2(int x,int y,int w) {
 }
 
 //═════════════════════════════════════════════════════════════════════════════
-//      Detect the color rule inside an edit bar
+//      Handle clicks on the gradient in the edit bar.
 //═════════════════════════════════════════════════════════════════════════════
 
-void edit_rule(void) {
+void edit_gradient(void) {
     int n;
 
     read_mouse(); select_zoom(); test_mouse();
     if ((key(_L_SHIFT) || key(_R_SHIFT)) && (mouse_b&1) && mouse_graph>=10) {
       color=*(map+coord_y*map_width+coord_x);
       remove_texture();
-      draw_rule(); mouse_b=0;
+      draw_gradient(); mouse_b=0;
     }
 
-    if ((mouse_b&1) && mouse_in(bar_x+_rule_start,bar_y,bar_x+_rule_start+127,bar_y+18)) {
-      if (editable(&n)) rules[rule].col[n]=color;
-      else color=rules[rule].col[n];
+    if ((mouse_b&1) && mouse_in(bar_x+gradient_start,bar_y,bar_x+gradient_start+127,bar_y+18)) {
+      if (editable(&n)) gradients[current_gradient].col[n]=color;
+      else color=gradients[current_gradient].col[n];
       remove_texture();
-      draw_rule();
+      draw_gradient();
     }
 
     if ((mouse_b&1) && selected_icon==11) {
       do {read_mouse();} while(mouse_b&1);
-      eyedropper(); draw_rule();
+      eyedropper(); draw_gradient();
       do {read_mouse();} while(mouse_b || key(_ESC));
     }
 }
@@ -2994,8 +2994,8 @@ void effects(void) {
       undo_back(); do {read_mouse();} while(mouse_b&1);
     } else if (scan_code==14 && (key(_L_SHIFT)||key(_R_SHIFT))) { undo_next(); do_zoom=1; }
 
-    if ((mouse_b&1) && selected_icon==2) { // Convert to rule
-      selmap_rule(); do_zoom=1;
+    if ((mouse_b&1) && selected_icon==2) { // Apply the current gradient
+      selmap_gradient(); do_zoom=1;
       do {read_mouse();} while(mouse_b&1);
     }
 
@@ -3101,21 +3101,21 @@ void eyedropper(void) {
 }
 
 //═════════════════════════════════════════════════════════════════════════════
-//      Function that tells whether the cursor is over an editable color of the rule
-//      Returns in the parameter the edited color (of the current color rule)
+//      Check whether the mouse pointer is over an editable gradient color.
+//      Store its index in *n.
 //═════════════════════════════════════════════════════════════════════════════
 
 int editable(int *n) {
   int r;
 
-  switch(rules[rule].numcol) {
+  switch(gradients[current_gradient].numcol) {
     case 8: r=16; break; case 16: r=8; break; case 32: r=4; break; }
-  *n=(mouse_x-bar_x-_rule_start)/r+1;
+  *n=(mouse_x-bar_x-gradient_start)/r+1;
 
-  if (!rules[rule].fixed) {
+  if (!gradients[current_gradient].fixed) {
     if (mouse_y>=bar_y+11 && mouse_y<=bar_y+18
-        && mouse_x>=bar_x+_rule_start && mouse_x<bar_x+_rule_start+128) {
-      switch(rules[rule].type) {
+        && mouse_x>=bar_x+gradient_start && mouse_x<bar_x+gradient_start+128) {
+      switch(gradients[current_gradient].type) {
         case 0: if (*n==1) r=1; else r=0; break;
         case 1: r=1; break;
         case 2: if (*n%2==0) r=1; else r=0; break;
@@ -3127,22 +3127,22 @@ int editable(int *n) {
 }
 
 //═════════════════════════════════════════════════════════════════════════════
-//      Function that tells whether the cursor is over an editable color of the rule
-//      Returns in the parameter the edited color (of the current color rule)
-//      - Version for the rule of the select_color window -
+//      Check whether the mouse pointer is over an editable gradient color.
+//      Store its index in *n.
+//      This version uses the coordinates of the color selection window.
 //═════════════════════════════════════════════════════════════════════════════
 
 int editable_selection(int *n,int x,int y) {
   int r;
 
-  switch(rules[rule].numcol) {
+  switch(gradients[current_gradient].numcol) {
     case 8: r=16; break; case 16: r=8; break; case 32: r=4; break; }
   *n=(mouse_x-x)/r+1;
 
-  if (!rules[rule].fixed) {
+  if (!gradients[current_gradient].fixed) {
     if (mouse_y>=y+9 && mouse_y<y+16
         && mouse_x>=x && mouse_x<x+128) {
-      switch(rules[rule].type) {
+      switch(gradients[current_gradient].type) {
         case 0: if (*n==1) r=1; else r=0; break;
         case 1: r=1; break;
         case 2: if (*n%2==0) r=1; else r=0; break;
@@ -3154,10 +3154,10 @@ int editable_selection(int *n,int x,int y) {
 }
 
 //═════════════════════════════════════════════════════════════════════════════
-//      Draw the color rule inside the edit bar
+//      Draw the color gradient inside the edit bar
 //═════════════════════════════════════════════════════════════════════════════
 
-void draw_rule(void) {
+void draw_gradient(void) {
   int x,y;
   int n,mid;
   byte * p,*ptr;
@@ -3165,33 +3165,33 @@ void draw_rule(void) {
 
 
   if (highlighted_background) { dac[0]=(dac[0]+32)%64; dac[1]=(dac[1]+32)%64; dac[2]=(dac[2]+32)%64; }
-  compute_rule(rule);
+  compute_gradient(current_gradient);
   if (highlighted_background) { dac[0]=(dac[0]+32)%64; dac[1]=(dac[1]+32)%64; dac[2]=(dac[2]+32)%64; }
 
   p=copy_buffer; copy_buffer=bar_buffer;
 
-  switch (rules[rule].numcol) {
+  switch (gradients[current_gradient].numcol) {
     case 8: s0=16; s1=5; break;
     case 16: s0=8; s1=1; break;
     case 32: s0=4; s1=-1; break;
   }
 
-  for (a=_rule_start;a<_rule_start+128;a+=s0) {
-    n=rules[rule].col[(a-_rule_start)/s0+1];
+  for (a=gradient_start;a<gradient_start+128;a+=s0) {
+    n=gradients[current_gradient].col[(a-gradient_start)/s0+1];
     wbox(bar_buffer,vga_width/big2,19,n,a,2,s0-1,15);
     wbox(bar_buffer,vga_width/big2,19,c0,a+s0-1,2,1,15);
     if (n==color) {
       wbox(bar_buffer,vga_width/big2,19,c4,a,2,s0-1,1);
       wbox(bar_buffer,vga_width/big2,19,c0,a,3,s0-1,1);
     }
-    if (!rules[rule].fixed)
-      if (rules[rule].type) {
-        if (((a-_rule_start)/s0+1)%rules[rule].type==0) {
+    if (!gradients[current_gradient].fixed)
+      if (gradients[current_gradient].type) {
+        if (((a-gradient_start)/s0+1)%gradients[current_gradient].type==0) {
           wbox(bar_buffer,vga_width/big2,19,c0,a,10,s0-1,1); wbox(bar_buffer,vga_width/big2,19,c2,a,11,s0-1,6);
           wput(bar_buffer,vga_width/big2,19,a+s1,11,32);
           wbox(bar_buffer,vga_width/big2,19,c0,a-1,11,1,6); wbox(bar_buffer,vga_width/big2,19,c0,a+s0-1,11,1,6);
         }
-      } else if (a==_rule_start) {
+      } else if (a==gradient_start) {
         wbox(bar_buffer,vga_width/big2,19,c0,a,10,s0-1,1); wbox(bar_buffer,vga_width/big2,19,c2,a,11,s0-1,6);
         wput(bar_buffer,vga_width/big2,19,a+s1,11,32);
         wbox(bar_buffer,vga_width/big2,19,c0,a-1,11,1,6); wbox(bar_buffer,vga_width/big2,19,c0,a+s0-1,11,1,6);
@@ -3243,29 +3243,29 @@ void draw_rule(void) {
 }
 
 //═════════════════════════════════════════════════════════════════════════════
-//      Draw the color rule inside the color selection window
+//      Draw the color gradient inside the color selection window
 //═════════════════════════════════════════════════════════════════════════════
 
-void draw_rule_selection(byte * p, int c, int d, int x, int y) {
+void draw_gradient_selection(byte * p, int c, int d, int x, int y) {
   int n,s0,s1;
 
-  switch (rules[rule].numcol) {
+  switch (gradients[current_gradient].numcol) {
     case 8: s0=16; s1=5; break;
     case 16: s0=8; s1=1; break;
     case 32: s0=4; s1=-1; break;
   }
 
   for (a=x;a<x+128;a+=s0) {
-    n=rules[rule].col[(a-x)/s0+1];
+    n=gradients[current_gradient].col[(a-x)/s0+1];
     wbox(p,c,d,n,a,y,s0-1,15);
     wbox(p,c,d,c0,a+s0-1,y,1,15);
     if (n==color) {
       wbox(p,c,d,c4,a,y,s0-1,1);
       wbox(p,c,d,c0,a,y+1,s0-1,1);
     }
-    if (!rules[rule].fixed)
-      if (rules[rule].type) {
-        if (((a-x)/s0+1)%rules[rule].type==0) {
+    if (!gradients[current_gradient].fixed)
+      if (gradients[current_gradient].type) {
+        if (((a-x)/s0+1)%gradients[current_gradient].type==0) {
           wbox(p,c,d,c0,a,y+8,s0-1,1);
           wbox(p,c,d,c2,a,y+9,s0-1,6);
           wput(p,c,d,a+s1,y+9,32);
@@ -3282,20 +3282,20 @@ void draw_rule_selection(byte * p, int c, int d, int x, int y) {
   }
 
   wbox(p,c,d,c2,x+128,y,47,7);
-  switch(rules[rule].numcol) {
+  switch(gradients[current_gradient].numcol) {
     case 8: wwrite(p,c,d,x+128+23,y,1,texts[310],c3); break;
     case 16: wwrite(p,c,d,x+128+23,y,1,texts[311],c3); break;
     case 32: wwrite(p,c,d,x+128+23,y,1,texts[312],c3); break;
   }
 
   wbox(p,c,d,c2,x+128+48,y,47,7);
-  switch(rules[rule].fixed) {
+  switch(gradients[current_gradient].fixed) {
     case 0: wwrite(p,c,d,x+128+71,y,1,texts[313],c3); break;
     case 1: wwrite(p,c,d,x+128+71,y,1,texts[314],c3); break;
   }
 
   wbox(p,c,d,c2,x+128,y+8,95,7);
-  switch(rules[rule].type) {
+  switch(gradients[current_gradient].type) {
     case 0: wwrite(p,c,d,x+128+48,y+8,1,texts[315],c3); break;
     case 1: wwrite(p,c,d,x+128+48,y+8,1,texts[316],c3); break;
     case 2: wwrite(p,c,d,x+128+48,y+8,1,texts[317],c3); break;
@@ -3328,7 +3328,7 @@ void drawing_help(int n) {
           if (window[m].click_handler==program2) {
             if (window[m].prg==old_prg && window[m].foreground<2) {
               window[m].state=1;
-              wgra(window[m].ptr,window[m].w/big2,window[m].h/big2,c_b_low,2,2,window[m].w/big2-20,7);
+              wgradient(window[m].ptr,window[m].w/big2,window[m].h/big2,c_b_low,2,2,window[m].w/big2-20,7);
               if (text_len(window[m].title)+3>window[m].w/big2-20) {
                 wwrite_in_box(window[m].ptr,window[m].w/big2,window[m].w/big2-19,window[m].h/big2,4,2,0,window[m].title,c1);
                 wwrite_in_box(window[m].ptr,window[m].w/big2,window[m].w/big2-19,window[m].h/big2,3,2,0,window[m].title,c4);
@@ -3590,7 +3590,7 @@ void select_fx(int n,int * effect) {
 
       wrectangle(p,c,d,c2,0,0,c,d);
       wbox(p,c,d,c0,1,1,c-2,d-2);
-      wgra(p,c,d,c_b_low,2,2,c-12,7);
+      wgradient(p,c,d,c_b_low,2,2,c-12,7);
       wput(p,c,d,c-9,2,35);
 
       wput(p,c,d,2,10,33);
@@ -3729,7 +3729,7 @@ int select_icon(int icon_x,int * icons) {
 
       wrectangle(p,c,d,c2,0,0,c,d);
       wbox(p,c,d,c0,1,1,c-2,d-2);
-      wgra(p,c,d,c_b_low,2,2,c-12,7);
+      wgradient(p,c,d,c_b_low,2,2,c-12,7);
       wput(p,c,d,c-9,2,35);
 
       r=0; while (r<num) {
@@ -3878,7 +3878,7 @@ void select_mask(int n) {
         col=(mouse_x-a-2)/8+((mouse_y-b-10)/8)*16;
         if (mouse_b&1) {
           if (col!=oldcol || !(old_mouse_b&1)) mask[col]^=1;
-          draw_rule();
+          draw_gradient();
         }
       }
 
@@ -3898,7 +3898,7 @@ void select_mask(int n) {
       if ((mouse_b&1) && !mouse_in(a,b,a+c-1,b+d-1))
         if (mouse_graph>=10) {
           mask[*(map+coord_y*map_width+coord_x)]=1;
-          draw_rule();
+          draw_gradient();
         } else do_exit=1;
 
       blit_mouse_a();
@@ -3942,7 +3942,7 @@ void draw_window_mask(byte * p,int c,int d) {
 
   wrectangle(p,c,d,c2,0,0,c,d); // Window
   wbox(p,c,d,c0,1,1,c-2,d-2);
-  wgra(p,c,d,c_b_low,2,2,c-12,7);
+  wgradient(p,c,d,c_b_low,2,2,c-12,7);
   wput(p,c,d,c-9,2,35);
 
   // Box and palette
@@ -4140,8 +4140,8 @@ void select_color(int n) { // Number of "icon" as a parameter
   int x,y,col,oldcol,ix,iy;
   int a,b,c,d;
   int do_exit,blit;
-  int _rule,button;
-  byte reg[33];
+  int previous_gradient,button;
+  byte gradient_colors[33];
   byte pal[768],xchg[256];
   byte * p;
   int num_tex, tex_code;
@@ -4212,7 +4212,7 @@ void select_color(int n) { // Number of "icon" as a parameter
       texture_y=0;
     }
     memcpy(&ltexturesbr, &copy_br, sizeof(ltexturesbr));
-    draw_rule();
+    draw_gradient();
   }
 
   if ((key(_C)&&hotkey) || (mouse_in(bar_x+48+n*16,bar_y+2,bar_x+55+n*16,bar_y+10) && (mouse_b&1))) {
@@ -4223,7 +4223,7 @@ void select_color(int n) { // Number of "icon" as a parameter
       v_text=(char *)texts[45]; dialog(err0); return; }
     adjust_box(&a,&b,&c,&d); c/=big2; d/=big2;
 
-    do_exit=0; blit=1; _rule=-1; button=-1; col=color;
+    do_exit=0; blit=1; previous_gradient=-1; button=-1; col=color;
 
     do { read_mouse(); } while (mouse_b || key(_C));
 
@@ -4256,12 +4256,12 @@ void select_color(int n) { // Number of "icon" as a parameter
 
       if (mouse_in(a+10,b+10,a+128+9,b+128+9)) {
         col=(mouse_x-a-10)/8+((mouse_y-b-10)/8)*16;
-        if (mouse_b&1) { color=col; remove_texture(); draw_rule(); blit=1; }
+        if (mouse_b&1) { color=col; remove_texture(); draw_gradient(); blit=1; }
         else if (col!=oldcol && blit!=1) blit=2;
       } else if (col!=oldcol && blit!=1) blit=2;
 
       if ((mouse_b&1) && mouse_in(a+170,b+10,a+233,b+128+9)) {
-        rule=(mouse_y-b-10)/8; draw_rule(); blit=1;
+        current_gradient=(mouse_y-b-10)/8; draw_gradient(); blit=1;
       }
 
       if ((mouse_b&1) && mouse_in(a+138,b+140,a+138+95,b+140+15)) {
@@ -4269,53 +4269,53 @@ void select_color(int n) { // Number of "icon" as a parameter
         if (mouse_y>=b+132+16) x=2;
         else if (mouse_x<a+138+48) x=0; else x=1;
 
-        if (rule!=_rule || x!=button) {
-          _rule=rule; button=x;
-          switch(rules[rule].numcol) {
-            case 32: for(x=0;x<=32;x++) reg[x]=rules[rule].col[x];
+        if (current_gradient!=previous_gradient || x!=button) {
+          previous_gradient=current_gradient; button=x;
+          switch(gradients[current_gradient].numcol) {
+            case 32: for(x=0;x<=32;x++) gradient_colors[x]=gradients[current_gradient].col[x];
               break;
-            case 16: for (x=0;x<=32;x+=2) reg[x]=rules[rule].col[x/2];
+            case 16: for (x=0;x<=32;x+=2) gradient_colors[x]=gradients[current_gradient].col[x/2];
               for (x=0;x<32;x+=2) 
-                reg[x+1]=average_color(reg[x],reg[x+2]);
+                gradient_colors[x+1]=average_color(gradient_colors[x],gradient_colors[x+2]);
               break;
-            case 8: for (x=0;x<=32;x+=4) reg[x]=rules[rule].col[x/4];
+            case 8: for (x=0;x<=32;x+=4) gradient_colors[x]=gradients[current_gradient].col[x/4];
               for (x=0;x<32;x+=4) {
-                reg[x+2]=average_color(reg[x],reg[x+4]);
-                reg[x+1]=average_color(reg[x],reg[x+2]);
-                reg[x+3]=average_color(reg[x+2],reg[x+4]);
+                gradient_colors[x+2]=average_color(gradient_colors[x],gradient_colors[x+4]);
+                gradient_colors[x+1]=average_color(gradient_colors[x],gradient_colors[x+2]);
+                gradient_colors[x+3]=average_color(gradient_colors[x+2],gradient_colors[x+4]);
               } break;
-          } reg[1]=rules[rule].col[1];
+          } gradient_colors[1]=gradients[current_gradient].col[1];
         }
 
         if (button==2) {
-          switch(rules[rule].type) {
-            case 0: rules[rule].type=1; break;
-            case 1: rules[rule].type=2; break;
-            case 2: rules[rule].type=4; break;
-            case 4: rules[rule].type=8; break;
-            case 8: rules[rule].type=0; break;
-	  } rules[rule].fixed=0;
+          switch(gradients[current_gradient].type) {
+            case 0: gradients[current_gradient].type=1; break;
+            case 1: gradients[current_gradient].type=2; break;
+            case 2: gradients[current_gradient].type=4; break;
+            case 4: gradients[current_gradient].type=8; break;
+            case 8: gradients[current_gradient].type=0; break;
+	  } gradients[current_gradient].fixed=0;
         } else if (button==0) {
-          switch(rules[rule].numcol) {
-            case 8: rules[rule].numcol=16; break;
-            case 16: rules[rule].numcol=32; break;
-            case 32: rules[rule].numcol=8; break;
-	  } rules[rule].fixed=0;
-        } else rules[rule].fixed^=1;
+          switch(gradients[current_gradient].numcol) {
+            case 8: gradients[current_gradient].numcol=16; break;
+            case 16: gradients[current_gradient].numcol=32; break;
+            case 32: gradients[current_gradient].numcol=8; break;
+	  } gradients[current_gradient].fixed=0;
+        } else gradients[current_gradient].fixed^=1;
 
-        if (button==0 || button==2) switch(rules[rule].numcol) {
+        if (button==0 || button==2) switch(gradients[current_gradient].numcol) {
           case 8:
-            for (x=2;x<=8;x++) rules[rule].col[x]=reg[x*4];
-            rules[rule].col[1]=reg[1]; break;
+            for (x=2;x<=8;x++) gradients[current_gradient].col[x]=gradient_colors[x*4];
+            gradients[current_gradient].col[1]=gradient_colors[1]; break;
           case 16:
-            for (x=2;x<=16;x++) rules[rule].col[x]=reg[x*2];
-            rules[rule].col[1]=reg[1]; break;
+            for (x=2;x<=16;x++) gradients[current_gradient].col[x]=gradient_colors[x*2];
+            gradients[current_gradient].col[1]=gradient_colors[1]; break;
           case 32:
-            for (x=2;x<=32;x++) rules[rule].col[x]=reg[x];
-            rules[rule].col[1]=reg[1]; break;
+            for (x=2;x<=32;x++) gradients[current_gradient].col[x]=gradient_colors[x];
+            gradients[current_gradient].col[1]=gradient_colors[1]; break;
         }
 
-        draw_rule(); blit=1;
+        draw_gradient(); blit=1;
         do read_mouse(); while (mouse_b&1);
       } else if (!mouse_in(a+138,b+140,a+138+95,b+140+15)) button=-1;
 
@@ -4357,30 +4357,30 @@ void select_color(int n) { // Number of "icon" as a parameter
       blit_partial(a+x*big2,b+y*big2,9*big2,9*big2);
 
       if ((mouse_b&1) && mouse_in(a+10,b+132+8,a+137,b+147+8)) {
-        if (editable_selection(&x,a+10,b+132+8)) rules[rule].col[x]=color;
+        if (editable_selection(&x,a+10,b+132+8)) gradients[current_gradient].col[x]=color;
         else {
-          color=rules[rule].col[x];
+          color=gradients[current_gradient].col[x];
           remove_texture();
         }
-        draw_rule(); blit=1;
+        draw_gradient(); blit=1;
       }
 
       if ((mouse_b&1) && !mouse_in(a,b,a+c-1,b+d-1))
         if (mouse_in(bar_x,bar_y,bar_x+bar_width-1,bar_y+18)) {
-          if (mouse_in(bar_x+_rule_start,bar_y,bar_x+_rule_start+127,bar_y+18)) {
-            if (editable(&x)) rules[rule].col[x]=color; else {
-              color=rules[rule].col[x];
+          if (mouse_in(bar_x+gradient_start,bar_y,bar_x+gradient_start+127,bar_y+18)) {
+            if (editable(&x)) gradients[current_gradient].col[x]=color; else {
+              color=gradients[current_gradient].col[x];
               remove_texture();
             }
-            draw_rule(); blit=1;
-          } else if (mouse_in(bar_x+_rule_start-8,bar_y,bar_x+_rule_start-1,bar_y+18)) {
+            draw_gradient(); blit=1;
+          } else if (mouse_in(bar_x+gradient_start-8,bar_y,bar_x+gradient_start-1,bar_y+18)) {
             if (texture_color!=NULL) {
               remove_texture();
               if (color!=0) { color_c0=color; color=0; }
             } else {
               if (color==0) color=color_c0; else { color_c0=color; color=0; }
             }
-            draw_rule(); do {read_mouse();} while (mouse_b); blit=1;
+            draw_gradient(); do {read_mouse();} while (mouse_b); blit=1;
           } else do_exit=1;
         } else do_exit=1;
 
@@ -4406,23 +4406,23 @@ void select_color(int n) { // Number of "icon" as a parameter
     } else {
       if (color==0) color=color_c0; else { color_c0=color; color=0; }
     }
-    draw_rule(); do {read_mouse();} while (mouse_b);
+    draw_gradient(); do {read_mouse();} while (mouse_b);
   } else if (scan_code==_S && hotkey) {
-    if (key(_L_SHIFT) || key(_R_SHIFT)) rule=(rule+1)%16; else color_up();
-    draw_rule();
+    if (key(_L_SHIFT) || key(_R_SHIFT)) current_gradient=(current_gradient+1)%16; else color_up();
+    draw_gradient();
   } else if (scan_code==_W && hotkey) {
-    if (key(_L_SHIFT) || key(_R_SHIFT)) { if (!rule--) rule=15; } else color_down();
-    draw_rule();
+    if (key(_L_SHIFT) || key(_R_SHIFT)) { if (!current_gradient--) current_gradient=15; } else color_down();
+    draw_gradient();
   } else if ((shift_status&4) && hotkey) {
     if ((key(_RIGHT) && scan_code) || scan_code==_P) color_up();
     if ((key(_LEFT) && scan_code) || scan_code==_O) color_down();
     if (key(_DOWN) || scan_code==_A) {
-      rule=(rule+1)%16; do { read_key(); } while (key(_DOWN));
+      current_gradient=(current_gradient+1)%16; do { read_key(); } while (key(_DOWN));
     }
     if (key(_UP) || scan_code==_Q) {
-      if (!rule--) rule=15; do { read_key(); } while (key(_UP));
+      if (!current_gradient--) current_gradient=15; do { read_key(); } while (key(_UP));
     }
-    draw_rule();
+    draw_gradient();
   } else select_mask(n);
 
 }
@@ -4486,20 +4486,20 @@ void change_map(int forward) {
 
 void color_up(void) {
   int n,c=0;
-  for (n=1;n<=rules[rule].numcol;n++)
-    if (rules[rule].col[n]==color) c=n;
+  for (n=1;n<=gradients[current_gradient].numcol;n++)
+    if (gradients[current_gradient].col[n]==color) c=n;
   if (c) {
-    if (c<rules[rule].numcol) color=rules[rule].col[c+1];
-  } else color=rules[rule].col[1];
+    if (c<gradients[current_gradient].numcol) color=gradients[current_gradient].col[c+1];
+  } else color=gradients[current_gradient].col[1];
   remove_texture();
 }
 void color_down(void) {
   int n,c=0;
-  for (n=rules[rule].numcol;n>=1;n--)
-    if (rules[rule].col[n]==color) c=n;
+  for (n=gradients[current_gradient].numcol;n>=1;n--)
+    if (gradients[current_gradient].col[n]==color) c=n;
   if (c) {
-    if (c>1) color=rules[rule].col[c-1];
-  } else color=rules[rule].col[rules[rule].numcol];
+    if (c>1) color=gradients[current_gradient].col[c-1];
+  } else color=gradients[current_gradient].col[gradients[current_gradient].numcol];
   remove_texture();
 }
 
@@ -4514,7 +4514,7 @@ void draw_window_colors(byte * p,int c,int d) {
 
   wrectangle(p,c,d,c2,0,0,c,d); // Window
   wbox(p,c,d,c0,1,1,c-2,d-2);
-  wgra(p,c,d,c_b_low,2,2,c-12,7);
+  wgradient(p,c,d,c_b_low,2,2,c-12,7);
   wput(p,c,d,c-9,2,35);
 
   // Box and palette
@@ -4533,34 +4533,34 @@ void draw_window_colors(byte * p,int c,int d) {
 
   wbox(p,c,d,c2,138,10,31,63);
 
-  // Rules
+  // Gradients
 
   for (y=0;y<16;y++) {
     wbox(p,c,d,c1,170,10+y*8,4,7);
-    switch(rules[y].numcol) {
+    switch(gradients[y].numcol) {
       case 32: for (x=0;x<32;x++)
-          wbox(p,c,d,rules[y].col[x+1],175+x,10+y*8,1,7); break;
+          wbox(p,c,d,gradients[y].col[x+1],175+x,10+y*8,1,7); break;
       case 16: for (x=0;x<16;x++)
-          wbox(p,c,d,rules[y].col[x+1],175+x*2,10+y*8,2,7); break;
+          wbox(p,c,d,gradients[y].col[x+1],175+x*2,10+y*8,2,7); break;
       case 8: for (x=0;x<8;x++)
-          wbox(p,c,d,rules[y].col[x+1],175+x*4,10+y*8,4,7); break;
+          wbox(p,c,d,gradients[y].col[x+1],175+x*4,10+y*8,4,7); break;
     }
-    wbox(p,c,d,c2,208,10+y*8,11,7); x=rules[y].numcol;
+    wbox(p,c,d,c2,208,10+y*8,11,7); x=gradients[y].numcol;
     num[2]=0; num[1]=x%10+48; num[0]=(x/10)%10+48;
     wwrite(p,c,d,209,10+y*8,0,(byte *)num,c3);
-    wbox(p,c,d,c2,220,10+y*8,6,7); x=rules[y].type;
+    wbox(p,c,d,c2,220,10+y*8,6,7); x=gradients[y].type;
     num[1]=0; num[0]=x+48;
     wwrite(p,c,d,221,10+y*8,0,(byte *)num,c3);
     wbox(p,c,d,c2,227,10+y*8,6,7);
-    if (!rules[y].fixed) wwrite(p,c,d,228,10+y*8,0,(byte *)"E",c3);
+    if (!gradients[y].fixed) wwrite(p,c,d,228,10+y*8,0,(byte *)"E",c3);
     else wwrite(p,c,d,228,10+y*8,0,(byte *)"F",c3);
-  } wput(p,c,d,170,10+rule*8,36);
+  } wput(p,c,d,170,10+current_gradient*8,36);
 
   wrectangle(p,c,d,c0,139,65+8,9,65);
   wrectangle(p,c,d,c0,149,65+8,9,65);
   wrectangle(p,c,d,c0,159,65+8,9,65);
 
-  draw_rule_selection(p,c,d,10,128+12);
+  draw_gradient_selection(p,c,d,10,128+12);
 
 }
 
@@ -4770,7 +4770,7 @@ void draw_bar(int _w) {
   wrectangle(bar_buffer,vga_width/big2,19,c2,0,0,bar_width,19);
 //  for (a=0;a<bar_width;a++) { bar[a]=c2; bar[a+vga_width*18]=c2; }
 //  for (a=1;a<18;a++) { bar[a*vga_width]=c2; bar[a*vga_width+bar_width-1]=c2; }
-  wgra(bar_buffer,vga_width/big2,19,c_b_low,2,2,7,7);
+  wgradient(bar_buffer,vga_width/big2,19,c_b_low,2,2,7,7);
 
 //**** NOTE ****
 
@@ -4866,7 +4866,7 @@ int new_bar(int w, int h) {
 
   wrectangle(bars[n].ptr,w,h,c2,0,0,w,h);
   wbox(bars[n].ptr,w,h,c0,1,1,w-2,h-2);
-  wgra(bars[n].ptr,w,h,c_b_low,2,2,w-12,7);
+  wgradient(bars[n].ptr,w,h,c_b_low,2,2,w-12,7);
   wput(bars[n].ptr,w,h,w-9,2,35);
 
   return(0);
@@ -4901,7 +4901,7 @@ int select_icon(int icon_x,int * icons) {
 
       wrectangle(p,c,d,c2,0,0,c,d);
       wbox(p,c,d,c0,1,1,c-2,d-2);
-      wgra(p,c,d,c_b_low,2,2,c-12,7);
+      wgradient(p,c,d,c_b_low,2,2,c-12,7);
       wput(p,c,d,c-9,2,35);
 
       r=0; while (r<num) {

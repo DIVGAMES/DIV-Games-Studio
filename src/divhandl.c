@@ -627,7 +627,7 @@ void update_title(void)
   int w=v.w,h=v.h;
   if (big) { w/=2; h/=2; }
 
-  wgra(v.ptr,w,h,c_b_low,2,2,w-20,7);
+  wgradient(v.ptr,w,h,c_b_low,2,2,w-20,7);
   if (text_len(v.title)+3>w-20) {
     wwrite_in_box(v.ptr,w,w-19,h,4,2,0,v.title,c1);
     wwrite_in_box(v.ptr,w,w-19,h,3,2,0,v.title,c4);
@@ -1066,12 +1066,12 @@ void imp_fontmap(void) {
   buffer_len=1356+256*16+map_width*map_height; // Request enough memory for the FNT
 
   if ((buffer=(char*)malloc(buffer_len))==NULL) {
-    v_text=(char *)texts[45]; dialog(err0); return; // Not enought memory, close ...
+    v_text=(char *)texts[45]; dialog(err0); return; // Not enough memory
   }
 
   memcpy(buffer,"fnt\x1a\x0d\x0a\x00",8);
   memcpy(buffer+8,dac,768);
-  memcpy(buffer+776,rules,sizeof(rules));
+  memcpy(buffer+776,gradients,sizeof(gradients));
   memset(buffer+1356,0,256*16);
 
   di=buffer+1356+256*16; color=*map; chars=0; p=(int*)(buffer+1356);
@@ -1789,7 +1789,7 @@ void map2(void) {
     map_code=v.map->code;
     zoom_background=0; v.type=0; v.foreground=0; v.state=0;
 
-    wgra(v.ptr,w,h,c1,2,2,w-20,7);
+    wgradient(v.ptr,w,h,c1,2,2,w-20,7);
     if (text_len(v.title)+3>w-20) {
       wwrite_in_box(v.ptr,w,w-19,h,4,2,0,v.title,c0);
       wwrite_in_box(v.ptr,w,w-19,h,3,2,0,v.title,c2);
@@ -1886,7 +1886,7 @@ void map2(void) {
 
     compute_foreground();
 
-    wgra(v.ptr,w,h,c_b_low,2,2,w-20,7);
+    wgradient(v.ptr,w,h,c_b_low,2,2,w-20,7);
     if (text_len(v.title)+3>w-20) {
       wwrite_in_box(v.ptr,w,w-19,h,4,2,0,v.title,c1);
       wwrite_in_box(v.ptr,w,w-19,h,3,2,0,v.title,c4);
@@ -3051,7 +3051,7 @@ void save_map(void) {
   if (!e) { // The path and name of the saved map/window must change
     strcpy(window[v_window].map->path,type[v_type].path);
     strcpy(window[v_window].map->filename,input);
-    wgra(window[v_window].ptr,w,h,c_b_low,2,2,w-20,7);
+    wgradient(window[v_window].ptr,w,h,c_b_low,2,2,w-20,7);
     if (text_len(window[v_window].title)+3>w-20) {
       wwrite_in_box(window[v_window].ptr,w,w-19,h,4,2,0,window[v_window].title,c1);
       wwrite_in_box(window[v_window].ptr,w,w-19,h,3,2,0,window[v_window].title,c4);
@@ -3063,8 +3063,7 @@ void save_map(void) {
 }
 
 //═════════════════════════════════════════════════════════════════════════════
-//      Create a new map reduced by rendering, optionally converted to grayscale
-//      used to create a hardness map
+//      Resize a map and optionally convert it to grayscale.
 //═════════════════════════════════════════════════════════════════════════════
 char cWidth[5];
 char cHeight[5];
@@ -3295,15 +3294,14 @@ int Colors[9],min_dist,i,dist;
 }
 
 //═════════════════════════════════════════════════════════════════════════════
-//      Create a search map of up to 128x128 tiles
-//      used to create a hardness map
+//      Create a search map of up to 254x254 tiles from the selected map.
 //═════════════════════════════════════════════════════════════════════════════
 
 char ctiletext[32];
 char ctile[5];
 
 char ccolor[5];
-int minimums=0;
+int ignore_sparse_tiles=0;
 int mintile,maxtile;
 int itile,icolor;
 
@@ -3342,13 +3340,13 @@ void searchmap0() {
   _get(546,4,11,64+40,(byte *)ctile,5,mintile,maxtile);
   _get(402,4,30,64+40,(byte *)ccolor,5,0,255);
 
-  _flag(403,4,49,&minimums);
+  _flag(403,4,49,&ignore_sparse_tiles);
 
   _button(100,7,v.h-14,0);
   _button(101,v.w-8,v.h-14,2);
 }
 
-#define max_map_size 254 // 128
+#define max_map_size 254
 
 void search_map() {
   int mw,mh;
@@ -3359,7 +3357,7 @@ void search_map() {
 
   mw=map_width; mh=map_height; ma=map; // Original map ma(mw,mh)
 
-  if (mw>mh) { // Get the limits of the "tile"
+  if (mw>mh) { // Determine the range of valid tile sizes
     mintile=(mw+max_map_size-1)/max_map_size;
     if (mh<256) maxtile=mh; else maxtile=256;
   } else {
@@ -3395,7 +3393,7 @@ void search_map() {
           }
         }
       }
-      if (minimums) {
+      if (ignore_sparse_tiles) { // Ignore tiles with less than one fifth coverage (rounded down).
         if (c<(itile*itile)/5) c=0; else c=c4;
       } else if (c) c=c4;
       *(map+(x/itile)+(y/itile)*map_width)=c;

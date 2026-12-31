@@ -372,7 +372,7 @@ void SetActiveView(int height,int object,int w,int h,VPEByte *buf_ptr,int buf_wi
   VPEByte *ptr;
   VPEFixed t;
   int i;
-  struct View *pv=ActView;
+  struct View *pv=ActiveView;
 
   pv->Buffer=buf_ptr;
   pv->Width=w;

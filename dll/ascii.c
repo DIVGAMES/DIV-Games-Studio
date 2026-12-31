@@ -121,7 +121,7 @@ void ascii_load(){
 
                                 // And another line....
                                 linestoread++; 
-                                // Read the enter and the 10....
+                                // Read the carriage return and the line feed (10)....
                                 fread(character,1,1,diskfile);                                
                         }
                         if (feof(diskfile)!=NULL){        
@@ -175,7 +175,7 @@ void ascii_save() {
         if ((diskfile=div_fopen(inname,"ab"))!=NULL)
         {                
                 fwrite(variable2,1,strlen(variable2),diskfile);
-                // An enter code must be entered 
+                // A carriage return and a line feed must be written 
                 *enter_code=13;
                 fwrite(enter_code,1,1,diskfile);
                 *enter_code=10;
@@ -191,7 +191,7 @@ void ascii_save() {
         if ((diskfile=div_fopen(inname,"wb"))!=NULL)
         {                
                 fwrite(variable2,1,strlen(variable2),diskfile);
-                // An enter code must be entered 
+                // A carriage return and a line feed must be written 
                 *enter_code=13;
                 fwrite(enter_code,1,1,diskfile);
                 *enter_code=10;

@@ -56,10 +56,10 @@ int cnum_nodes; // Number of nodes used in clex_sym
 int iscomment; // Tells whether it is inside a comment.
 int numrem;   // Number of /* minus number of */
 
-byte * cvnames=NULL; // Names vector (str_hash:int, piece (or iobj):int, asciiz)
+byte * cvnames=NULL; // Name table (str_hash:int, piece (or iobj):int, asciiz)
 union { byte*b; byte**p; } icvnames;
 
-byte * cvhash[256]; // Pointers to the names vector;
+byte * cvhash[256]; // Pointers to the name table;
 
 int cpiece;
 
@@ -281,7 +281,7 @@ void col_analyze_ltlex(void){
 }
 
 //═════════════════════════════════════════════════════════════════════════════
-//  Add the predefined words to the hash vector
+//  Add the predefined words to the hash table
 //═════════════════════════════════════════════════════════════════════════════
 
 void col_analyze_ltobj(void){

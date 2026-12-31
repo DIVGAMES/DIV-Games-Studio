@@ -45,15 +45,15 @@ const g_y_center=3      // Y center
 
 const c_screen=0        // Screen coordinate type
 const c_scroll=1        // Scroll coordinate type
-const c_m7=2            // m7 coordinate type
-const c_m8=3            // m8 coordinate type
+const c_m7=2            // Mode 7 coordinate type
+const c_m8=3            // Mode 8 coordinate type
 
-const partial_dump=0    // Partial dump (dump_type)
-const complete_dump=1   // Full dump (dump_type)
+const partial_dump=0    // Partial screen update (dump_type)
+const complete_dump=1   // Full screen update (dump_type)
 
 const no_restore=-1      // Do not restore the background (restore_type)
-const partial_restore=0  // Partial background restore
-const complete_restore=1 // Full background restore
+const partial_restore=0  // Partial background restoration
+const complete_restore=1 // Full background restoration
 
 const c_0=1             // Flags of a scroll/m7 plane (for cnumber)
 const c_1=2
@@ -228,7 +228,7 @@ end
 
 global struct scroll[9]
         z               // Drawing priority
-        camera          // Id of the process followed by the scroll (default 0-n/a)
+        camera          // Identifier of the process followed by the scroll (default 0-n/a)
         ratio           // Background speed ratio (default 200, half of the first one)
         speed           // Maximum scroll speed (foreground) (default 0-No limit)
         region1         // Scroll lock region (default -1)
@@ -241,12 +241,12 @@ end
 
 global struct m7[9]
         z               // Drawing priority
-        camera          // Id of the process followed by the camera
+        camera          // Identifier of the process followed by the camera
         height          // Camera height
-        distance        // Distance from the camera to the followed process
+        distance        // Distance from the camera to the process it follows
         horizon         // Horizon height
         focus           // Camera focal length (0..512)
-        color           // Color for the outside of mode-7
+        color           // Color beyond the main mode 7 graphic
 end
 
 global struct joy[0]
@@ -282,13 +282,13 @@ global struct net[0]
         init            // Modem init string. e.g. net.init="ATZ"
         mode            // 0-1 depending on pulse or tone (modem)
         server          // Tells whether it is the server (do not touch)
-        max_players     // Maximum number of players (2..16)
-        num_players     // Current number of players (2..16)
+        max_players     // Maximum number of players (1..16)
+        num_players     // Current number of connected players
 end
 
 global struct m8[9]
         z               // Drawing priority
-        camera          // Id of the process followed by the camera
+        camera          // Identifier of the process followed by the camera
         height          // Height of the camera relative to the process
         angle           // Camera up - down angle (-128,128)
 end
@@ -333,8 +333,8 @@ global scan_code=0      // Scan code of last key pressed
 global joy_filter=10    // Filter applied to the joystick (0..100%)
 global joy_status=1     // Joystick state (0-off, 1-on, 2-forced)
 
-global restore_type=1   // -1 Does not restore, 0 Partially, 1 Completely
-global dump_type=1      // 0 Partial dump, 1 Full dump
+global restore_type=1   // Background restoration (-1 none, 0 partial, 1 full)
+global dump_type=1      // Screen update (0 partial, 1 full)
 
 global max_process_time=500 // Maximum execution time for a process
 
@@ -370,10 +370,10 @@ local struct reserved[0]
         m8_object=-1    // Object inside the m8 world (Do not touch)
         old_ctype=0     // Old Ctype (Do not touch)
         frame_percent=0 // Percentage of frame elapsed
-        box_x0=0        // Box occupied by the sprite each
-        box_y0=0        //  time it is drawn, to perform
-        box_x1=0        //  the partial dump and restore of
-        box_y1=0        //  the background (dump_type==partial_dump)
+        box_x0=0        // Left edge of the sprite on screen
+        box_y0=0        // Top edge of the sprite on screen
+        box_x1=0        // Right edge of the sprite on screen
+        box_y1=0        // Bottom edge of the sprite on screen
         f_count=0       // Function nesting counter
         caller_id=0     // Calling process or function (0 if it was the kernel)
 end
@@ -381,7 +381,7 @@ end
 local father=0          // Father identifier
 local son=0             // Identifier of the last son
 local smallbro=0        // Identifier of the younger brother
-local bigbro=0          // Identifier of the older brother
+local bigbro=0          // Identifier of the elder brother
 local priority=0        // Process priority (higher is processed first)
 local ctype=0           // Coordinate type
 local x=0               // X coordinate
@@ -394,7 +394,7 @@ local angle=0           // Angle of the process
 local region=0          // Clipping region for this process
 local file=0            // File to take the graphics from
 local xgraph=0          // Pointer to table: num_graphics, graph_angle_0, ...
-local height=1          // Height of the processes in mode-7 (pix/4)
+local height=1          // Process height in mode 7 (quarter pixels)
 local cnumber=0         // Number of the scroll or m7 it is in (0 in all, or else: +1 in 0, +2 in 1, +4 in 2, ...)
 local resolution=0      // Resolution of the x,y coordinates (0,10,100,...)
 
@@ -423,11 +423,11 @@ function 012 int get_angle(0)                      // Return the angle towards a
 function 013 int get_dist(0)                       // Return the distance to another process (id)
 function 014 int fade(0,0,0,0)                     // Screen fade (%r,%g,%b,speed(1-slow .. 10-fast))
 function 015 int load_fnt(0)                       // Load a character set (256 colors, var. width) ("file.fnt")
-function 016 int write(0,0,0,0,0)                  // Write a text (font,x,y,center,text)
+function 016 int write(0,0,0,0,0)                  // Display text (font,x,y,centering code,text)
 function 017 int write_int(0,0,0,0,0)              // Write a number (font,x,y,center,&variable)
-function 018 int delete_text(0)                    // Delete a text by its (id), or all of them if (all_text)
-function 019 int move_text(0,0,0)                  // Set new coordinates for a text (t,x,y)
-function 020 int unload_fpg(0)                     // Unload an fpg file from memory (fpg_code)
+function 018 int delete_text(0)                    // Delete text by identifier, or use all_text to delete all text
+function 019 int move_text(0,0,0)                  // Move text (identifier,x,y)
+function 020 int unload_fpg(0)                     // Unload an FPG file (file code)
 function 021 int rand(0,0)                         // Return a random number (min,max) both inclusive
 function 022 int define_region(0,0,0,0,0)          // Define a screen region (n(1..max_region),x,y,w,h)
 function 023 int xput(0,0,0,0,0,0,0,0)             // Draw a graphic on screen (file,graph,x,y)
@@ -461,8 +461,8 @@ function 050 int fget_angle(0,0,0,0)               // Return the angle from A to
 function 051 int play_cd(0,0)                      // Play an audio track (track,0:only the track 1:from it onwards)
 function 052 int stop_cd()                         // Stop the cd
 function 053 int is_playing_cd()                   // Tells whether a song is being played (to implement the loop)
-function 054 int start_mode7(0,0,0,0,0,0)          // Create an m7 window (number 0..9,file,graph1,graph2,region,horizon)
-function 055 int stop_mode7(0)                     // Delete the m7 window (number 0..9)
+function 054 int start_mode7(0,0,0,0,0,0)          // Create a mode 7 window (number 0..9,file,graph1,graph2,region,horizon)
+function 055 int stop_mode7(0)                     // Close the mode 7 window (number 0..9)
 function 056 int advance(0)                        // Advance the process "n" in its angle (n)
 function 057 int abs(0)                            // Return the absolute value of an integer (n)
 function 058 int fade_on()                         // Turn the screen on, without waiting ()
@@ -501,9 +501,9 @@ function 081 int stop_mode8(0)                     // Stop a mode 8 window (wind
 function 082 int xadvance(0,0)                     // Advance (angle,distance)
 function 083 int char(0)                           // Return the (first) character contained in the string (string)
 
-function 084 int path_find(0,0,0,0,0,0,0,0)        // Find the path between two points (mode,file,code,tilesize,x,y,offset,sizeof)
-function 085 int path_line(0,0,0,0,0)              // Determine whether it can go in a straight line (file,code,tilesize,x,y)
-function 086 int path_free(0,0,0,0,0)              // Determine whether a point is free (file,code,tilesize,x,y)
+function 084 int path_find(0,0,0,0,0,0,0,0)        // Find a path to (x,y) on a search map (mode,file,code,tile size,x,y,offset,size)
+function 085 int path_line(0,0,0,0,0)              // Check for a clear straight path to (x,y) (file,code,tile size,x,y)
+function 086 int path_free(0,0,0,0,0)              // Check whether a tile is free (file,code,tile size,x,y)
 function 087 int new_map(0,0,0,0,0)                // Create a new map (width,height,center_x,center_y,color)
 
 function 088 int load_wld(0,0)                     // Load a mode 8 map ("file_name",fpg_number)
@@ -543,12 +543,12 @@ function 119 int get_song_line()                   // Return the line being play
 function 120 int is_playing_sound(0)               // Tells whether a sound is playing on a given channel
 function 121 int is_playing_song()                 // Tells whether a music module is playing (MOD, S3M, XM)
 
-function 122 int fopen(0,0)                        // Almost as in C (filename,"rwa+") (always binary mode)
-function 123 int fclose(0)                         // Almost as in C (handle) but if handle is 0 it does an fcloseall
-function 124 int fread(0,0,0)                      // Almost as in C (&buffer,length(in ints),handle) but with only a length in ints
-function 125 int fwrite(0,0,0)                     // Inverse of fread (&buffer,length,handle)
-function 126 int fseek(0,0,0)                      // Identical to C (handle,position,mode) (mode seek_set/cur/end)
-function 127 int ftell(0)                          // Identical to C (handle)
+function 122 int fopen(0,0)                        // Open a binary file (filename,mode)
+function 123 int fclose(0)                         // Close a file by handle, or pass 0 to close all files
+function 124 int fread(0,0,0)                      // Read data into a buffer (&buffer,length,handle)
+function 125 int fwrite(0,0,0)                     // Write data from a buffer (&buffer,length,handle)
+function 126 int fseek(0,0,0)                      // Set the file position (handle,position,mode) relative to seek_set, seek_cur or seek_end
+function 127 int ftell(0)                          // Return the current file position (handle)
 function 128 int filelength(0)                     // Length of an open file (handle)
 function 129 int flush()                           // Flush write buffers and return the number of open files
 function 130 int get_dirinfo(0,0)                  // Read a directory ("dir\*.pr?",_hidden+_system+_subdir) into the dirinfo(files,name[]) structure and return "files" (number)
@@ -559,33 +559,33 @@ function 134 int chdir(0)                          // Change the current directo
 function 135 int mkdir(0)                          // Create a new directory (relative to the cwd)
 function 136 int remove(0)                         // Delete files or directories (wildcards are accepted) (auto rmdir)
 
-function 137 int disk_free(0)                      // Free space on a drive (in Kbs)
-function 138 int memory_free()                     // Available memory (in Kbs)
-function 139 int ignore_error(0)                   // Ignore an execution error (number)
+function 137 int disk_free(0)                      // Free space on a drive (in KB)
+function 138 int memory_free()                     // Available memory (in KB)
+function 139 int ignore_error(0)                   // Ignore a runtime error (number)
 
 function 140 int save_pcx(0,0,0)                   // Save a map as pcx (file,graph,"file.pcx");
 
-function 141 int sin(0)                            // Return the sine of a given angle in thousandths
-function 142 int cos(0)                            // Return the cosine of a given angle in thousandths
-function 143 int tan(0)                            // Return the tangent of a given angle in thousandths
-function 144 int asin(0)                           // Returns ...
-function 145 int acos(0)                           // Returns ...
-function 146 int atan(0)                           // Returns ...
-function 147 int atan2(0,0)                        // Returns ...
+function 141 int sin(0)                            // Return the sine of the angle scaled by 1000
+function 142 int cos(0)                            // Return the cosine of the angle scaled by 1000
+function 143 int tan(0)                            // Return the tangent of the angle scaled by 1000
+function 144 int asin(0)                           // Return the arcsine in thousandths of a degree (sine scaled by 1000)
+function 145 int acos(0)                           // Return the arccosine in thousandths of a degree (cosine scaled by 1000)
+function 146 int atan(0)                           // Return the arctangent in thousandths of a degree (tangent scaled by 1000)
+function 147 int atan2(0,0)                        // Return the angle of the vector (x,y) in thousandths of a degree (arguments y,x)
 
-function 148 int draw(0,0,0,0,0,0,0,0)             // Draw a primitive of "type" and "color" within some coordinates taking "region" into account (type, color, percentage 0..15, region, x0, y0, x1, y1)
-function 149 int delete_draw(0)                    // Delete a primitive (identifier)
-function 150 int move_draw(0,0,0,0,0,0,0)          // Modify a primitive (identifier, color, percentage 0..15, x0, y0, x1, y1)
+function 148 int draw(0,0,0,0,0,0,0,0)             // Draw a graphic primitive (type,color,opacity 0..15,region,x0,y0,x1,y1)
+function 149 int delete_draw(0)                    // Delete a graphic primitive (identifier)
+function 150 int move_draw(0,0,0,0,0,0,0)          // Modify a graphic primitive (identifier,color,opacity 0..15,x0,y0,x1,y1)
 
-function 151 int save_map(0,0,0)                   // Save a map as map (file,graph,"file.map")
-function 152 int write_in_map(0,0,0)               // Draw a text on a map (font,text,centered) and return map_id
+function 151 int save_map(0,0,0)                   // Save a graphic as a MAP file (file,graph,"file.map")
+function 152 int write_in_map(0,0,0)               // Draw text on a new map and return its graphic code (font,text,centering code)
 
 function 153 int calculate(0)                      // Returns 0 on error, otherwise the result
-function 154 int itoa(0)                           // (int) Returns the string
+function 154 int itoa(0)                           // Convert an integer to a string
 
 function 155 int change_channel(0,0,0)             // Modify a channel (channel_id,volume,panning)
 
-function 156 int malloc(0)                         // Allocate dynamic memory. Returns a mem index.
+function 156 int malloc(0)                         // Allocate a block of memory and return its offset
 function 157 int free(0)                           // Free dynamic memory. Returns 0 or 1.
 
 function 158 int encode(0,0,0)                     // encode(offset, size, key) Returns 0 or 1
@@ -595,6 +595,6 @@ function 160 int decode_file(0,0)                  // decode_file("*.*", key) Re
 function 161 int compress_file(0)                  // compress_file("*.*") Returns 0 or 1
 function 162 int uncompress_file(0)                // uncompress_file("*.*") Returns 0 or 1
 
-function 163 int find_color(0,0,0)                 // Define a palette color (r,g,b) from 0..63
+function 163 int find_color(0,0,0)                 // Find the nearest palette color (r,g,b from 0 to 63)
 function 164 int load_screen(0)                    // Load a background image (filename)
 function 165 int force_pal(0)                      // Activate a palette and adapt the files loaded afterwards (filename)

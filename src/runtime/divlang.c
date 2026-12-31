@@ -1,6 +1,6 @@
 
 //═════════════════════════════════════════════════════════════════════════════
-//      Module for managing texts (lenguaje.div) and encryption
+//      Module for managing texts (lenguaje.int) and encryption
 //═════════════════════════════════════════════════════════════════════════════
 
 #include "inter.h"
@@ -17,9 +17,9 @@ byte *p_lang,*q_lang; // Read and write pointers respectively.
 ///////////////////////////////////////////////////////////////////////////////
 void analyze_texts(void);
 void coder(byte * ptr, int len, char * cipher_key);
-void number_width(void);
-void text_width(void);
-void comment_width(void);
+void analyze_number(void);
+void analyze_text(void);
+void skip_comment(void);
 
 
 //═════════════════════════════════════════════════════════════════════════════
@@ -86,13 +86,13 @@ void analyze_texts(void) {
   }
 
   while(p_lang<end_texts)
-    if (*p_lang>='0' && *p_lang<='9') number_width();
-    else if (*p_lang=='"') text_width();
-    else if (*p_lang=='#') comment_width();
+    if (*p_lang>='0' && *p_lang<='9') analyze_number();
+    else if (*p_lang=='"') analyze_text();
+    else if (*p_lang=='#') skip_comment();
     else p_lang++;
 }
 
-void number_width(void) {
+void analyze_number(void) {
 
   number=0; do {
     number=number*10+*p_lang-'0'; p_lang++;
@@ -100,12 +100,12 @@ void number_width(void) {
   if (number>=max_system_texts) number=0;
 }
 
-void comment_width(void) {
+void skip_comment(void) {
 
   while (*p_lang!=13 && p_lang<end_texts) p_lang++;
 }
 
-void text_width(void) {
+void analyze_text(void) {
 
   text[number]=q_lang; p_lang++; number++;
   while (*p_lang!='"' && p_lang<end_texts && *p_lang!=13) {

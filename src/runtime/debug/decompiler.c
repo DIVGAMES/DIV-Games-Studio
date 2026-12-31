@@ -400,16 +400,16 @@ local struct reserved[0]
         distance_1     // Distance 1 of the process (reserved for mode 7)
         distance_2     // Distance 2 of the process (ditto)
         frame_percent  // Percentage of frame elapsed
-        box_x0         // Box occupied by the sprite each
-        box_y0         // time it is drawn, to perform
-        box_x1         // partial dump and background restore
-        box_y1         // partial (dump_type==partial_dump)
+        box_x0         // Left edge of the sprite on screen
+        box_y0         // Top edge of the sprite on screen
+        box_x1         // Right edge of the sprite on screen
+        box_y1         // Bottom edge of the sprite on screen
 end
 
 local father=0          // Father identifier
 local son=0             // Identifier of the last son
 local smallbro=0        // Identifier of the younger brother
-local bigbro=0          // Identifier of the older brother
+local bigbro=0          // Identifier of the elder brother
 local priority=0        // Process priority (higher is processed first)
 local ctype=0           // Coordinate type
 local x=0               // X coordinate
@@ -422,7 +422,7 @@ local angle=0           // Angle of the process
 local region=0          // Clipping region for this process
 local file=0            // File to take the graphics from
 local xgraph=0          // Pointer to table: num_graphics, graph_angle_0, ...
-local height=1          // Height of the processes in mode-7 (pix/4)
+local height=1          // Process height in mode 7 (quarter pixels)
 local cnumber=0         // Number of the scroll or m7 it is in (0 in all, or else: +1 in 0, +2 in 1, +4 in 2, ...)
 local resolution=0 
 

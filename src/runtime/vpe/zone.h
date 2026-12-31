@@ -42,7 +42,7 @@
 struct ZF_Header {    // Zone file header
   char  IDStr[4];     // Zone file ID string
   VPEShort NumPoints;    // Number of points
-  VPEShort NumRegions;   // Number of floors
+  VPEShort NumRegions;   // Number of sectors
   VPEShort NumWalls;     // Number of walls
   VPEShort NumFlags;     // Number of flags
 };
@@ -54,21 +54,21 @@ struct ZF_Move {    // Used for movement data
 struct ZF_General {     // General information
   char  Title[24];      // Zone name
   char  Palette[9];     // Palette filename
-  int   ScrTex;         // Name of screen texture
-  int   BackTex;        // Background texture name
+  int   ScrTex;         // Screen texture code
+  int   BackTex;        // Background texture code
   char  BackEff[9];     // Background Eff program
   VPEShort BackAngle;      // Angle of view covered by BackTex
-  VPEShort ActView;        // Index of view which gets kbd input
+  VPEShort ActiveView;        // Index of the view that receives keyboard input
   struct ZF_Move Force; // Global force
 };
 
 
-struct ZF_Flag {   // Point struture
+struct ZF_Flag {   // Point structure
   VPELong  x,y;      // Point coordinates
   int   number;
 };
 
-struct ZF_Point {   // Point struture
+struct ZF_Point {   // Point structure
   VPEDword Type;     // Type
   VPELong  x,y;      // Point coordinates
   VPEShort path;     // Path index
@@ -90,7 +90,7 @@ struct ZF_Region {  // Region structure
 
 struct ZF_Wall {    // Wall structure
   VPEDword Type;       // Wall type
-  VPEShort p1, p2;     // Point indeces
+  VPEShort p1, p2;     // Point indices
   VPEShort Front;      // Front Region
   VPEShort Back;       // Back Region
   int   TopTex;     // Top texture name

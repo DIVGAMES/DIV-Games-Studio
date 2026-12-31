@@ -103,7 +103,7 @@ buffer_sprite3d *viewer_init(lptviewer render_data)
   if (num_mallocs==0) return(NULL);
   sprite3d_setposition(&camera,0,100,-800);
   sprite3d_setrotation(&camera,0,0,0);
-  sprite3d_visionangles(&camera,30,20);
+  sprite3d_viewangles(&camera,30,20);
   sprite3d_look(&camera,0,100,0);
 
   hlrender_create(&world_camera,&camera);

@@ -163,7 +163,7 @@ extern int debug_active;
 void memcpyb(byte * di, byte * si, int n);
 //void call(int *(*func)() );
 
-// Mode8 (vpe/vpedll.cpp)
+// Mode 8 (vpe/vpedll.c)
 
 void loop_mode8(void);
 
@@ -292,16 +292,16 @@ void finalize_texts(void);
 #define lstrcpy 95 // Pop si, di, and do strcpy(mem[di],[si]) (leaves di on the stack)
 #define lstrfix 96 // Extend a string before putting a char into it
 #define lstrcat 97 // Concatenate two strings (works like strcpy)
-#define lstradd 98 // Add two strings "in the air" and leave the pointer to the air on the stack
-#define lstrdec 99  // Add or remove characters to/from a string
-#define lstrsub 100 // Remove characters from a string (-=)
+#define lstradd 98 // Concatenate into a temporary string and push its address
+#define lstrdec 99  // Trim or pad a temporary copy of a string
+#define lstrsub 100 // Trim or pad a string in place (-=)
 #define lstrlen 101 // Replace a string with its length
-#define lstrigu 102 // Equality comparison of two strings
-#define lstrdis 103 // Inequality comparison of two strings
-#define lstrmay 104 // Greater string
-#define lstrmen 105 // Lesser string
-#define lstrmei 106 // Lesser or equal string
-#define lstrmai 107 // Greater or equal string
+#define lstrigu 102 // Compare strings for equality
+#define lstrdis 103 // Compare strings for inequality
+#define lstrmay 104 // Compare strings (>)
+#define lstrmen 105 // Compare strings (<)
+#define lstrmei 106 // Compare strings (<=)
+#define lstrmai 107 // Compare strings (>=)
 #define lcpastr 108 // Load a parameter into a string
 
 // Instructions added for handling Words
@@ -370,8 +370,8 @@ GLOBAL struct _setup * setup;
 struct _net { // x1
   int device,com,speed;
   int phone,string_start;
-  int tones,server,num_players;
-  int act_players;
+  int tones,server,max_players;
+  int num_players;
 };
 
 GLOBAL struct _net * net;
@@ -481,18 +481,18 @@ void read_joy(void);
 #define _M8_Object  11 //Object inside the m8 world
 #define _Old_Ctype  12 //Old _Ctype
 
-#define _Frame      13 //How much frame the process has accumulated (frame(n))
-#define _x0         14 //Box occupied by the sprite each
-#define _y0         15 // time it is drawn, to perform
-#define _x1         16 // partial dump and background restore
-#define _y1         17 // (dump_type==0 and restore_background==0)
+#define _Frame      13 //Accumulated frame percentage (frame(n))
+#define _x0         14 // Left edge of the sprite on screen
+#define _y0         15 // Top edge of the sprite on screen
+#define _x1         16 // Right edge of the sprite on screen
+#define _y1         17 // Bottom edge of the sprite on screen
 #define _FCount     18 //Count of function calls (to skip returns in frame)
 #define _Caller     19   //ID of the calling process or function (0 if it was the kernel)
 
-#define _Father     20 //Id of the process's father (0 if none)
-#define _Son        21 //Id of the last son it created (0 if none)
-#define _SmallBro   22 //Id of the process's younger brother (0 if none)
-#define _BigBro     23 //Id of the process's older (eldest) brother (0 if none)
+#define _Father     20 //Identifier of the process's father (0 if none)
+#define _Son        21 //Identifier of the last son it created (0 if none)
+#define _SmallBro   22 //Identifier of the process's younger brother (0 if none)
+#define _BigBro     23 //Identifier of the process's elder brother (0 if none)
 #define _Priority   24 //Process priority (positive or negative)
 #define _Ctype      25 //Tells whether it is relative to the screen, parallax or mode 7
 #define _X          26 //X coordinate (of the graphic's center of gravity)
@@ -604,7 +604,7 @@ GLOBAL byte * squares;
 // Output texts, in translatable format
 //═════════════════════════════════════════════════════════════════════════════
 
-#define max_system_texts 256         // Max number of allowed texts (lenguaje.div)
+#define max_system_texts 256         // Max number of allowed texts (lenguaje.int)
 
 GLOBAL byte *text[max_system_texts];
 GLOBAL int  num_error;
@@ -714,7 +714,7 @@ GLOBAL t_text texts[max_texts+1];
 typedef struct _t_drawing {
   int type;     // Primitive type 0-n/a, 1-line, ...
   int color;    // color of the primitive
-  int percentage; // 0 Minimum ... 15 Opaque
+  int opacity; // 0 minimum, 15 opaque
   int region;   // Clipping region
   int x0,y0;    // Top/left coordinate of the primitive
   int x1,y1;    // Bottom/right coordinate of the primitive
@@ -845,7 +845,7 @@ GLOBAL int buffer_width,buffer_height;         // Width & Height of buffer
 
 // char     8   header "fpg\x1a\x0d\x0a\x00\x00"
 // char   768   dac
-// char 16*36   color rules
+// char 16*36   color gradients
 // --------------------- 1 ---------------------------
 // int      1   graphic code (000-999)
 // int      1   graphic length including header
@@ -942,7 +942,7 @@ GLOBAL int v_accept;                   // Accept / Cancel
 
 GLOBAL int end_dialog;
 
-GLOBAL int debugger_step,call_to_debug,process_stoped;
+GLOBAL int debugger_step,call_to_debug,process_stopped;
 
 //════════════════════════════════════════════════════════════════════════════
 //      Debug functions
@@ -1030,11 +1030,11 @@ GLOBAL void (*set_video_mode)();
 GLOBAL void (*process_palette)();
 GLOBAL void (*process_active_palette)();
 
-GLOBAL void (*process_sound)(char * sound, int sound_lenght);
+GLOBAL void (*process_sound)(char * sound, int sound_length);
 
-GLOBAL void (*process_fpg)(char * fpg, int fpg_lenght);
-GLOBAL void (*process_map)(char * map, int map_lenght);
-GLOBAL void (*process_fnt)(char * fnt, int fnt_lenght);
+GLOBAL void (*process_fpg)(char * fpg, int fpg_length);
+GLOBAL void (*process_map)(char * map, int map_length);
+GLOBAL void (*process_fnt)(char * fnt, int fnt_length);
 
 GLOBAL void (*background_to_buffer)();
 GLOBAL void (*buffer_to_video)();

@@ -650,8 +650,8 @@ void LoadZone(char *Buffer)
   view->ObjHeight =0;
   view->VAngle=0;
   view->HAngle=0;
-  view->FIni   =INT_FIX(0);
-  view->FLen   =INT_FIX(100);
+  view->FogStart   =INT_FIX(0);
+  view->FogLength   =INT_FIX(100);
   view->Table=0;
   view->Size=0;
   view->Buffer=NULL;
@@ -677,7 +677,7 @@ void LoadZone(char *Buffer)
   Gen.GlobalForce.Z=INT_FIX(zgen->Force.z);
   t1=zgen->Force.t*DEG90/90;
   Gen.GlobalForce.T=INT_FIX(t1);
-  ActView=(struct View *)Views.ptr[0];
+  ActiveView=(struct View *)Views.ptr[0];
 
   //---------------------------------------------------------------------------
   // Initialize the palette and the associated tables
